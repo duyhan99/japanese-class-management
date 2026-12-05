@@ -15,10 +15,12 @@ Status: **NOT RUN YET** — needs the owner's Netlify and Supabase accounts. Fil
 - [ ] Copy Project URL, publishable key, secret key (Settings → API Keys).
 
 ### Netlify (Free plan)
-- [ ] Import the GitHub repo; production branch `main`.
-- [ ] Site configuration → Build & deploy → **Deploy Previews: Don't deploy**, **Branch deploys: production branch only** (also enforced by `ignore` in `netlify.toml`).
-- [ ] Functions region: same continent as the Supabase region (Site configuration → Functions → Region, if available on the plan). Record it below.
-- [ ] Environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (all scopes); `SUPABASE_SECRET_KEY` (scope **Functions** only).
+- [ ] Add new project → Import an existing project → GitHub → this repo; production branch `main`. Build settings come from `netlify.toml`.
+- [ ] Project configuration → Build & deploy (newer UI: Developer settings) → Continuous deployment → **Branches and deploy contexts** → Configure: Branch deploys = **Deploy only the production branch**; Deploy Previews = **Don't deploy Deploy Previews**. (`ignore` in `netlify.toml` also skips non-production builds.)
+- [ ] Functions region: **cannot be changed on Free** (Pro+ only). New projects run functions in `cmh` (US East, Ohio). Check it at Cloud compute → Functions → Region and record it below — it drives the Supabase region choice (OPS-08, §3).
+- [ ] Project configuration → Environment variables → Add a variable: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same value for all deploy contexts). Scopes cannot be restricted on Free.
+- [ ] **Do not add `SUPABASE_SECRET_KEY` in Phase 1** — no code uses it yet, and on Free it would be visible to every scope including builds. Add it in Phase 2 when invites/bootstrap need it.
+- [ ] Deploys → Trigger deploy → **Clear cache and deploy site** (`NEXT_PUBLIC_*` values are baked in at build time).
 
 ### GitHub
 - [ ] Repository stays **private** (OPS-07).
@@ -52,6 +54,6 @@ Latency from Viet Nam — run `scripts/measure-latency.sh https://<site>.netlify
 
 ## 3. Decision
 
-- Region chosen: …
+- Region chosen: … (Netlify Free functions are fixed in US East/Ohio. Supabase `us-east-2` (Ohio) keeps server→DB round trips short; Singapore is closer to users but every DB query from the server crosses the Pacific. Decide from the measurements; the DB is empty, so recreating the project in another region is cheap now.)
 - Netlify Free acceptable for production? … (fallbacks: Cloudflare Workers via OpenNext, or a paid plan — `phase-0/ARCHITECTURE.md` §3)
 - Free SMTP provider for auth emails (if OD-14 needs email): quota checked … (RISK-T05)
