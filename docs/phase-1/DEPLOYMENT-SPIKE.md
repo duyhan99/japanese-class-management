@@ -27,7 +27,7 @@ Status: **RUN 05-Dec-2026** — functional checks passed; latency from Viet Nam 
 
 ### GitHub
 - [ ] Repository stays **private** (OPS-07).
-- [ ] Settings → Secrets → Actions: `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY` (keep-alive, OPS-01). Run "Keep-alive" manually once → green.
+- [ ] **Deferred to Phase 9 (owner, 05-Dec-2026):** Settings → Secrets → Actions: `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY` (keep-alive, OPS-01). Run "Keep-alive" manually once → `Response: "ok"`.
 - [ ] Settings → Branches: protect `main`, require CI jobs to pass.
 - [ ] Settings → Code security: enable Dependabot alerts and security updates.
 
