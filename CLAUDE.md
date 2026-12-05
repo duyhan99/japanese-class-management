@@ -10,6 +10,12 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 - Decided so far: OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND.
 - Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
 
+## Deferred to Phase 9 — remind the owner when Phase 9 starts (or earlier if production must stay up)
+
+- **OD-35 production region:** Supabase is in Singapore, Netlify Free functions in Ohio (~1 s per DB call). Decide before any real student data is entered.
+- **Keep-alive secrets (OPS-01):** add GitHub Actions secrets `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`, then run the "Keep-alive (OPS-01)" workflow manually once and check `Response: "ok"`. Until then the workflow skips with a warning and the Free project may pause after ~1 week idle.
+- Production latency from Viet Nam (`scripts/measure-latency.sh`) — deferred by owner in Phase 1.
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · react-hook-form · Supabase (Postgres, Auth, Storage) via `@supabase/ssr` · date-fns + @date-fns/tz (added when calendar arithmetic is needed) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Netlify Free + Supabase Free. ADRs in `docs/adr/`.
