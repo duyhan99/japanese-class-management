@@ -2,7 +2,7 @@
 
 Goal: prove that Next.js 16 + Supabase Auth + a Server Action work on **Netlify Free**, measure latency from Viet Nam, and choose the Supabase region.
 
-Status: **NOT RUN YET** — needs the owner's Netlify and Supabase accounts. Fill in the tables below and commit.
+Status: **RUN 05-Dec-2026** — functional checks passed; latency from Viet Nam deferred by owner; region decision OPEN (see §3).
 
 ## 1. Setup checklist
 
@@ -35,19 +35,19 @@ Status: **NOT RUN YET** — needs the owner's Netlify and Supabase accounts. Fil
 
 | Check (AC1.5) | Result | Notes |
 |---|---|---|
-| Sign in on production | ☐ | |
-| Protected page `/spike` loads after sign-in, redirects when signed out | ☐ | |
-| Server action "Chạy server action" returns OK | ☐ | |
-| Sign out | ☐ | |
-| Security headers present (`curl -I`) | ☐ | |
+| Sign in on production | ✅ | After fixing key copy + Email provider toggle |
+| Protected page `/spike` loads after sign-in, redirects when signed out | ✅ | |
+| Server action "Chạy server action" returns OK | ✅ | |
+| Sign out | ✅ | |
+| Security headers present (`curl -I`) | ☐ | Not checked (also covered by E2E in CI) |
 
 | Setting (OPS-08) | Value |
 |---|---|
-| Supabase region | |
-| Netlify functions region | |
-| `/spike` "Thời gian gọi CSDL" (DB round trip seen by the server) | |
+| Supabase region | Southeast Asia (Singapore) |
+| Netlify functions region | Not checked; Free plan default `cmh` (US East, Ohio) |
+| `/spike` "Thời gian gọi CSDL" (DB round trip seen by the server) | **1085 ms** page load, **854 ms** server action (one `health_check()` call each) |
 
-Latency from Viet Nam — run `scripts/measure-latency.sh https://<site>.netlify.app 20 "<cookie>"` from a Vietnamese connection (home Wi-Fi and 4G):
+Latency from Viet Nam — **deferred by owner (05-Dec-2026)**. To run later: `scripts/measure-latency.sh https://<site>.netlify.app 20 "<cookie>"` from a Vietnamese connection (home Wi-Fi and 4G):
 
 | Path | Network | Median TTFB | Min | Max | Date |
 |---|---|---|---|---|---|
