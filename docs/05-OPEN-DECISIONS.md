@@ -1,12 +1,12 @@
 # Open Decisions Register
 
-> Mirror of the claude.ai Project document (version 0.3, 05-Dec-2026). The Project copy is authoritative; update both together.
+> Mirror of the claude.ai Project document (version 0.4, 05-Dec-2026). The Project copy is authoritative; update both together.
 
 ## Japanese Class Management System
 
 | Field | Value |
 |---|---|
-| Document version | 0.3 — Working Draft (OD-15, OD-16, OD-17, OD-26 decided) |
+| Document version | 0.4 — Working Draft (OD-15, OD-16, OD-17, OD-26 decided; OD-35 added) |
 | Status | Open; decisions require project owner approval |
 | Purpose | Track unresolved business and technical decisions |
 
@@ -186,6 +186,20 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 Define how long to retain inactive student accounts, attendance, grades, payment records, and uploaded files. Define whether deletion means hard delete, soft delete, or anonymization.
 
 **Status:** OPEN.
+
+### OD-35 — Production Region (Supabase / Netlify functions)
+
+**Question:** Where should production run so that server-to-database round trips are short?
+
+**Context (Phase 1 spike, 05-Dec-2026):** Netlify Free runs functions in US East (Ohio) and the region cannot be changed on the Free plan; the Supabase project is in Southeast Asia (Singapore). Measured: one `health_check()` call took ~0.9–1.1 s from the server. Pages with 2–5 queries would take 2–5 s.
+
+Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. Keep Singapore and pay for Netlify Pro to move functions to Singapore. 3. Keep as is.
+
+**Interim decision (owner, 05-Dec-2026):** keep Singapore for now; development uses the local Supabase stack, so this does not affect Phases 2–8. Later phases keep queries per page low (RPCs/views). Both regions are outside Viet Nam, so the cross-border personal-data check (RISK-B06) applies either way.
+
+**Deadline:** decide before any real student data is entered (start of Phase 9). Moving later requires a new project plus migration of DB, auth users and storage files.
+
+**Status:** OPEN (deferred to Phase 9 gate).
 
 ## 5. Decision Log
 
