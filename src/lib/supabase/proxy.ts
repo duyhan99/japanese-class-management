@@ -3,8 +3,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { getSupabasePublicEnv } from '@/lib/env';
 
-/** Paths that require a signed-in user. Role routing (/t, /s) is added in Phase 2. */
-const PROTECTED_PREFIXES = ['/spike', '/t', '/s'];
+/**
+ * Paths that require a signed-in user. Role checks (teacher vs student, forced
+ * password change) happen in the /t and /s layouts, which read profiles.role —
+ * the proxy stays free of database queries (OD-35 latency).
+ */
+const PROTECTED_PREFIXES = ['/t', '/s', '/change-password'];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

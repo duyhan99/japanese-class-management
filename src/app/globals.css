@@ -1,34 +1,75 @@
 @import 'tailwindcss';
 
-/* Design tokens (shadcn/ui-compatible). Components are added with `npx shadcn add <name>`. */
+/*
+ * Design tokens — "Aqua Splash" identity (UI mockup canvas, 05-Dec-2026).
+ * Aqua Splash (PANTONE 14-4812, #85CED1) is light: text on it is always ink,
+ * never white. Buttons and links use the deep teal (white text ≥ 7:1).
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --radius: 0.625rem;
+  --background: #f7f6f2; /* washi paper */
+  --foreground: #1b2328; /* sumi ink */
+  --muted-foreground: #4e5a63;
+  --card: #ffffff;
+  --border: #e2dfd6;
+  --input: #c9d3d6;
+
+  --brand: #85ced1; /* Aqua Splash — surfaces, highlights */
+  --brand-ink: #0f3f42; /* text on Aqua Splash */
+  --brand-soft: #e4f4f4; /* selected / hover background */
+  --primary: #0f5c60; /* deep teal — buttons, links */
+  --primary-hover: #0a4245;
+  --primary-foreground: #ffffff;
+
+  --success-bg: #ddf1e8;
+  --success: #1e5b43;
+  --warning-bg: #fff0d4;
+  --warning: #774700;
+  --danger-bg: #fbe3de;
+  --danger: #8a2a1b;
+  --neutral-bg: #eceff2;
+  --neutral: #3b4852;
+
+  --radius: 0.75rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-card: var(--card);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success-bg: var(--success-bg);
+  --color-success: var(--success);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning: var(--warning);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger: var(--danger);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral: var(--neutral);
   --radius-md: var(--radius);
-  --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', Arial, sans-serif;
+  --font-sans: var(--font-be-vietnam), var(--font-noto-jp), system-ui, sans-serif;
+  --font-jp: var(--font-noto-jp), var(--font-be-vietnam), sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  line-height: 1.6; /* room for Vietnamese diacritics */
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }

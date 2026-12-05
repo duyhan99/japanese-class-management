@@ -1,20 +1,11 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-import { vi } from '@/lib/i18n/vi';
+import { CHANGE_PASSWORD_PATH, LOGIN_PATH, homePathForRole } from '@/features/auth/logic';
+import { getCurrentUser } from '@/lib/auth/session';
 
-export default function HomePage() {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{vi.app.name}</h1>
-        <p className="text-muted-foreground">{vi.app.tagline}</p>
-      </div>
-      <Link
-        href="/login"
-        className="bg-primary text-primary-foreground inline-flex h-11 items-center justify-center rounded-md px-4 font-medium"
-      >
-        {vi.auth.signIn}
-      </Link>
-    </main>
-  );
+// "/" only routes: signed-in users go to their role's home (AC2.1), others to sign-in.
+export default async function RootPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect(LOGIN_PATH);
+  redirect(user.mustChangePassword ? CHANGE_PASSWORD_PATH : homePathForRole(user.role));
 }

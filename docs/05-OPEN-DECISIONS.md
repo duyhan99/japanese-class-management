@@ -151,7 +151,9 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Can Students self-register?
 - How does a Student securely receive their first login credentials?
 
-**Status:** OPEN.
+**Status:** DECIDED — 05 December 2026.
+
+**Decision:** Teacher-provisioned accounts with a temporary password. The Teacher creates the Student account and sets a temporary password, hands it over in person or via chat, and the Student must change it at first sign-in. Public self-registration stays disabled. Forgotten passwords are reset by the Teacher. No email delivery (SMTP) is needed for the MVP; an email-invite flow may be added later without redesign. The teacher account is created by a bootstrap script; the teacher email is supplied at run time and is not stored in the repository. See ADR-012.
 
 Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-0/BUSINESS-RULES-REVIEW.md` §5 (claude.ai Project).
 
@@ -208,4 +210,5 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
+| OD-14 | Teacher creates student accounts with a temporary password; forced change at first sign-in; no public sign-up; teacher resets forgotten passwords | Project owner | 2026-12-05 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
