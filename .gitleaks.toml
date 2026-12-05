@@ -8,4 +8,6 @@ regexes = [
   '''ci-canary-secret-value-must-not-leak-[0-9a-f]+''',
   # Local-only seed password (supabase/seed.sql, tests/e2e); never used in production.
   '''MatKhau-Local-2026''',
+  # Character set for temporary passwords (src/features/accounts/logic.ts), not a key.
+  '''ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789''',
 ]

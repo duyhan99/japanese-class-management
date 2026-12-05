@@ -29,7 +29,7 @@ reset role;
 
 Create users by inserting into `auth.users`; the `on_auth_user_created` trigger makes their `profiles` row (always `student`). Make the teacher with `update public.profiles set role = 'teacher'` as the owner, exactly like the bootstrap script.
 
-Fixed UUIDs used so far: teacher `11111111-…`, student A `22222222-…`, student B `33333333-…`, inactive `44444444-…` (see `010_profiles_students_rls.test.sql`).
+Fixed UUIDs used so far: teacher `f1111111-…`, student A `f2222222-…`, student B `f3333333-…`, inactive `f4444444-…` (see `010_profiles_students_rls.test.sql`). `supabase/seed.sql` is loaded before the tests (CI and `supabase db reset`), so never reuse seed ids or emails, and count only your own fixtures.
 
 ### What "denied" looks like
 

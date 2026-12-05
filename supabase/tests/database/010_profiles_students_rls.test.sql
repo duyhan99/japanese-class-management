@@ -14,36 +14,37 @@ select plan(42);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the owner). Fixed UUIDs:
---   T teacher 11111111-…  A student 22222222-…  B student 33333333-…  I inactive 44444444-…
+--   T teacher f1111111-…  A student f2222222-…  B student f3333333-…  I inactive f4444444-…
+-- (prefix f… so they never collide with supabase/seed.sql, which CI loads first)
 -- A tries to spoof the teacher role through user_metadata.
 -- ---------------------------------------------------------------------------
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('11111111-1111-4111-8111-111111111111', 'teacher@test.local', '{"display_name":"Cô Huế"}'),
-  ('22222222-2222-4222-8222-222222222222', 'a@test.local', '{"display_name":"Học viên A","role":"teacher"}'),
-  ('33333333-3333-4333-8333-333333333333', 'b@test.local', '{"display_name":"Học viên B"}'),
-  ('44444444-4444-4444-8444-444444444444', 'i@test.local', '{"display_name":"Đã nghỉ"}');
+  ('f1111111-1111-4111-8111-111111111111', 'teacher@test.local', '{"display_name":"Cô Huế"}'),
+  ('f2222222-2222-4222-8222-222222222222', 'a@test.local', '{"display_name":"Học viên A","role":"teacher"}'),
+  ('f3333333-3333-4333-8333-333333333333', 'b@test.local', '{"display_name":"Học viên B"}'),
+  ('f4444444-4444-4444-8444-444444444444', 'i@test.local', '{"display_name":"Đã nghỉ"}');
 
-update public.profiles set role = 'teacher' where id = '11111111-1111-4111-8111-111111111111';
-update public.profiles set status = 'inactive' where id = '44444444-4444-4444-8444-444444444444';
+update public.profiles set role = 'teacher' where id = 'f1111111-1111-4111-8111-111111111111';
+update public.profiles set status = 'inactive' where id = 'f4444444-4444-4444-8444-444444444444';
 
 insert into public.students (id, profile_id, full_name, email) values
-  ('aaaaaaaa-0000-4000-8000-00000000000a', '22222222-2222-4222-8222-222222222222', 'Học viên A', 'a@test.local'),
-  ('bbbbbbbb-0000-4000-8000-00000000000b', '33333333-3333-4333-8333-333333333333', 'Học viên B', 'b@test.local'),
-  ('cccccccc-0000-4000-8000-00000000000c', '44444444-4444-4444-8444-444444444444', 'Đã nghỉ', 'i@test.local');
+  ('aaaaaaaa-0000-4000-8000-00000000000a', 'f2222222-2222-4222-8222-222222222222', 'Học viên A', 'a@test.local'),
+  ('bbbbbbbb-0000-4000-8000-00000000000b', 'f3333333-3333-4333-8333-333333333333', 'Học viên B', 'b@test.local'),
+  ('cccccccc-0000-4000-8000-00000000000c', 'f4444444-4444-4444-8444-444444444444', 'Đã nghỉ', 'i@test.local');
 
 -- 1–4: provisioning trigger
 select is(
-  (select role::text from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
+  (select role::text from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'),
   'student',
   'new auth user is always a student, even with role in user_metadata'
 );
 select is(
-  (select display_name from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
+  (select display_name from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'),
   'Học viên A',
   'display_name is taken from metadata'
 );
 select ok(
-  (select must_change_password from public.profiles where id = '33333333-3333-4333-8333-333333333333'),
+  (select must_change_password from public.profiles where id = 'f3333333-3333-4333-8333-333333333333'),
   'new account must change its password (OD-14)'
 );
 select throws_ok(
@@ -70,12 +71,20 @@ reset role;
 -- ---------------------------------------------------------------------------
 -- teacher
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"f1111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 set local role authenticated;
 
 select ok((select app.is_teacher()), 'teacher: is_teacher() is true');
-select is((select count(*)::int from public.profiles), 4, 'teacher: sees all profiles');
-select is((select count(*)::int from public.students), 3, 'teacher: sees all students');
+select is(
+  (select count(*)::int from public.profiles where id::text like 'f%'),
+  4,
+  'teacher: sees all fixture profiles, active and inactive'
+);
+select is(
+  (select count(*)::int from public.students where email like '%@test.local'),
+  3,
+  'teacher: sees all fixture students'
+);
 select lives_ok(
   $$insert into public.students (full_name) values ('Học viên chưa có tài khoản')$$,
   'teacher: inserts a student'
@@ -86,23 +95,23 @@ select lives_ok(
 );
 select lives_ok(
   $$update public.profiles set must_change_password = true, display_name = 'Học viên A2'
-    where id = '22222222-2222-4222-8222-222222222222'$$,
+    where id = 'f2222222-2222-4222-8222-222222222222'$$,
   'teacher: resets a student''s password flag and name'
 );
 select throws_ok(
-  $$update public.profiles set role = 'teacher' where id = '22222222-2222-4222-8222-222222222222'$$,
+  $$update public.profiles set role = 'teacher' where id = 'f2222222-2222-4222-8222-222222222222'$$,
   '42501', null,
   'teacher: cannot change roles (column privilege)'
 );
 select throws_ok(
-  $$update public.profiles set status = 'inactive' where id = '11111111-1111-4111-8111-111111111111'$$,
+  $$update public.profiles set status = 'inactive' where id = 'f1111111-1111-4111-8111-111111111111'$$,
   'P0001', null,
   'teacher: cannot deactivate own account'
 );
 select throws_ok('delete from public.students', '42501', null, 'teacher: no hard delete of students');
 select throws_ok('delete from public.profiles', '42501', null, 'teacher: no delete of profiles');
 select throws_ok(
-  $$insert into public.profiles (id, display_name) values ('22222222-2222-4222-8222-222222222222', 'x')$$,
+  $$insert into public.profiles (id, display_name) values ('f2222222-2222-4222-8222-222222222222', 'x')$$,
   '42501', null,
   'teacher: profiles are created only by the auth trigger'
 );
@@ -110,12 +119,12 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 -- student A
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"f2222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
 
 select is((select count(*)::int from public.profiles), 1, 'student A: sees exactly one profile');
 select is(
   (select id from public.profiles),
-  '22222222-2222-4222-8222-222222222222'::uuid,
+  'f2222222-2222-4222-8222-222222222222'::uuid,
   'student A: the visible profile is their own'
 );
 select ok(not (select app.is_teacher()), 'student A: is_teacher() is false');
@@ -126,11 +135,11 @@ select is(
 );
 select is_empty('select * from public.students', 'student A: no direct read of students (Phase 3 view)');
 select is_empty(
-  $$update public.profiles set display_name = 'Hacked' where id = '22222222-2222-4222-8222-222222222222' returning id$$,
+  $$update public.profiles set display_name = 'Hacked' where id = 'f2222222-2222-4222-8222-222222222222' returning id$$,
   'student A: cannot update own profile directly'
 );
 select throws_ok(
-  $$update public.profiles set role = 'teacher' where id = '22222222-2222-4222-8222-222222222222'$$,
+  $$update public.profiles set role = 'teacher' where id = 'f2222222-2222-4222-8222-222222222222'$$,
   '42501', null,
   'student A: cannot change role (AC2.3)'
 );
@@ -149,10 +158,10 @@ select lives_ok('select public.mark_password_changed()', 'student A: can clear o
 -- ---------------------------------------------------------------------------
 -- student B (other student)
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"f3333333-3333-4333-8333-333333333333","role":"authenticated"}', true);
 
 select is_empty(
-  $$select * from public.profiles where id = '22222222-2222-4222-8222-222222222222'$$,
+  $$select * from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'$$,
   'student B: cannot read student A''s profile'
 );
 select is_empty(
@@ -163,7 +172,7 @@ select is_empty(
 -- ---------------------------------------------------------------------------
 -- inactive user with a still-valid token (AC2.4)
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"f4444444-4444-4444-8444-444444444444","role":"authenticated"}', true);
 
 select is_empty('select * from public.profiles', 'inactive: sees no profiles, not even their own');
 select is_empty('select * from public.students', 'inactive: sees no students');
@@ -176,20 +185,20 @@ reset role;
 -- Effects checked as the owner
 -- ---------------------------------------------------------------------------
 select is(
-  (select display_name from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
+  (select display_name from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'),
   'Học viên A2',
   'student A''s own update had no effect; teacher''s did'
 );
 select ok(
-  not (select must_change_password from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
+  not (select must_change_password from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'),
   'mark_password_changed cleared the flag for student A'
 );
 select ok(
-  (select must_change_password from public.profiles where id = '44444444-4444-4444-8444-444444444444'),
+  (select must_change_password from public.profiles where id = 'f4444444-4444-4444-8444-444444444444'),
   'mark_password_changed did nothing for the inactive user'
 );
 select is(
-  (select role::text from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
+  (select role::text from public.profiles where id = 'f2222222-2222-4222-8222-222222222222'),
   'student',
   'student A is still a student'
 );
