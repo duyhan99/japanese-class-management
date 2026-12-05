@@ -1,0 +1,57 @@
+# CLAUDE.md — Working rules for this repository
+
+Japanese Class Management System — one teacher (Huế), < 50 students, Teacher/Student roles.
+Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECISIONS.md`, `phase-0/*`); the ones the code needs are mirrored in `docs/` (see `docs/README.md`).
+
+## Source of truth and decisions
+
+- BRD, MVP Scope and Business Rules are the source of truth. Never invent or silently change a business rule.
+- Before implementing anything touching an **OPEN** decision (see `docs/05-OPEN-DECISIONS.md` and the Project's `phase-0/BUSINESS-RULES-REVIEW.md` §5), stop and ask, or implement the documented policy-neutral form (settings / manual input) and say so in the PR.
+- Decided so far: OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND.
+- Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · react-hook-form · Supabase (Postgres, Auth, Storage) via `@supabase/ssr` · date-fns + @date-fns/tz (added when calendar arithmetic is needed) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Netlify Free + Supabase Free. ADRs in `docs/adr/`.
+
+## Security rules (non-negotiable)
+
+- RLS enabled on **every** table and on `storage.objects`; default deny. Every new table ships with policies **and** pgTAP RLS tests in the same PR (CI fails otherwise; `supabase/tests/database/000_security_baseline.test.sql` guards the whole schema).
+- Business operations use the user's session client (`src/lib/supabase/server.ts`). The secret key is used only in `src/lib/supabase/admin.ts` (`import 'server-only'`) for invites/bootstrap. Never in `NEXT_PUBLIC_*`. ESLint blocks reading it elsewhere.
+- Authorization: never trust client-supplied user IDs or roles. Role comes from `profiles.role`, never `user_metadata`. On the server use `getClaims()`/`getUser()`, not `getSession()`.
+- `SECURITY DEFINER` functions: `SET search_path = ''`, fully-qualified names, explicit `auth.uid()` checks, `REVOKE EXECUTE ... FROM public, anon`.
+- Views: always `WITH (security_invoker = true)`.
+- Storage buckets private; downloads via short-lived signed URLs.
+- No hard deletes of enrollment, attendance, tuition, payment history. Payments are append-only (void with reason).
+- Redirect targets from user input go through `safeRedirectPath()` (`src/features/auth/logic.ts`).
+
+## Data conventions
+
+- Money: `bigint` VND, integer đồng. Never floats. Format/parse with `src/lib/money.ts`.
+- Time: `timestamptz` for instants; `date`/`time` for local calendar concepts. All "today/this month" logic via `src/lib/time.ts` (`BUSINESS_TZ = 'Asia/Ho_Chi_Minh'`). Never use `new Date().getMonth()` etc. for business logic (ESLint enforces). Never hard-code `+07:00`.
+- UI text in Vietnamese, from the string dictionary (`src/lib/i18n/vi.ts`), not inline literals.
+- IDs: uuid. Tables snake_case plural.
+
+## Code layout
+
+- `src/features/<domain>/{actions,queries,schemas,logic}.ts` + `components/`.
+- `logic.ts` = pure functions only (unit-tested with Vitest).
+- Server Actions: authenticate → Zod parse → RPC/table op → revalidate. Return typed results, no thrown raw DB errors to the UI.
+- Migrations: SQL in `supabase/migrations/`, forward-only, reviewed. Take a production dump before applying (OPS-04).
+- `src/app/(spike)/` and `src/features/spike/` are the Phase 1 deployment spike — delete in Phase 2.
+
+## Tests (OD-17)
+
+- Vitest: business logic in `logic.ts` and `lib/*` → `tests/unit/`.
+- pgTAP (`supabase test db`): constraints, functions, RLS matrix {anon, teacher, student A, student B, inactive} × {select, insert, update, delete} → `supabase/tests/database/`.
+- Playwright: only the ≈ 5 smoke journeys in `docs/phase-0/DEVELOPMENT-PLAN.md` §3.3 → `tests/e2e/`.
+
+## Commands
+
+- `npm run dev` · `npm run lint` · `npm run format` · `npm run typecheck` · `npm test` · `npm run test:tz` · `npm run test:db` · `npm run test:e2e` · `npm run check:bundle` (after build)
+- `npx supabase start` / `npm run db:reset` / `npm run db:types`
+
+## Git
+
+- Branch from `main`; PRs to `main`; CI must be green. Netlify deploys `main` only.
+- Never commit `.env*` except `.env.example`.

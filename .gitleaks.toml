@@ -1,0 +1,7 @@
+# gitleaks (SEC-15): default rules plus one allowlisted test value.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "CI canary used by the client-bundle check (AC1.4); not a real secret"
+regexes = ['''ci-canary-secret-value-must-not-leak-[0-9a-f]+''']

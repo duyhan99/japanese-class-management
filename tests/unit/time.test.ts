@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BUSINESS_TZ,
+  billingMonthOf,
+  formatBillingMonth,
+  formatDate,
+  formatDateTime,
+  formatLocalDate,
+  formatTime,
+  parseLocalDate,
+  parseLocalTime,
+  todayLocalDate,
+  toLocalDate,
+  zonedToInstant,
+} from '../../src/lib/time';
+
+// AC1.3: these tests are run under TZ=UTC and TZ=America/New_York
+// (`npm run test:tz`, and in CI). Expected values must never change.
+
+describe('time — machine time zone independence', () => {
+  it('reports which TZ the process runs in (diagnostic)', () => {
+    expect(BUSINESS_TZ).toBe('Asia/Ho_Chi_Minh');
+  });
+
+  it('formatDateTime renders an instant in Asia/Ho_Chi_Minh', () => {
+    // 2026-12-05T07:36:00Z is 14:36 in Viet Nam.
+    expect(formatDateTime('2026-12-05T07:36:00Z')).toBe('05/12/2026 14:36');
+    expect(formatDateTime(new Date(Date.UTC(2026, 11, 5, 7, 36)))).toBe('05/12/2026 14:36');
+    expect(formatDateTime(Date.UTC(2026, 11, 5, 7, 36))).toBe('05/12/2026 14:36');
+  });
+
+  it('crosses the local midnight correctly', () => {
+    // 17:00Z is 00:00 next day in Viet Nam; 16:59Z is still the same day.
+    expect(formatDateTime('2026-12-31T16:59:00Z')).toBe('31/12/2026 23:59');
+    expect(formatDateTime('2026-12-31T17:00:00Z')).toBe('01/01/2027 00:00');
+  });
+
+  it('uses 24h time, never 24:00', () => {
+    expect(formatTime('2026-06-01T17:00:00Z')).toBe('00:00');
+    expect(formatTime('2026-06-01T11:00:00Z')).toBe('18:00');
+  });
+
+  it('formatDate is dd/MM/yyyy', () => {
+    expect(formatDate('2027-03-09T01:00:00Z')).toBe('09/03/2027');
+  });
+
+  it('rejects invalid instants', () => {
+    expect(() => formatDateTime('not a date')).toThrow(RangeError);
+  });
+});
+
+describe('time — business calendar', () => {
+  it('todayLocalDate uses business TZ', () => {
+    expect(todayLocalDate('2026-12-05T16:59:59Z')).toBe('2026-12-05');
+    expect(todayLocalDate('2026-12-05T17:00:00Z')).toBe('2026-12-06');
+  });
+
+  it('billing month is derived in business TZ (AC7.7)', () => {
+    // 23:30 on 31/01 local time belongs to January.
+    expect(billingMonthOf(zonedToInstant('2027-01-31', '23:30'))).toBe('2027-01');
+    expect(billingMonthOf('2027-01-31T16:30:00Z')).toBe('2027-01');
+    // 00:00 on 01/02 local time belongs to February, although it is still 31/01 in UTC.
+    expect(billingMonthOf('2027-01-31T17:00:00Z')).toBe('2027-02');
+  });
+
+  it('zonedToInstant maps local wall time to UTC (AC5.2)', () => {
+    expect(zonedToInstant('2026-12-07', '18:00').toISOString()).toBe('2026-12-07T11:00:00.000Z');
+    expect(zonedToInstant('2026-12-07', '19:30').toISOString()).toBe('2026-12-07T12:30:00.000Z');
+    expect(zonedToInstant('2026-12-07', '00:00:00').toISOString()).toBe('2026-12-06T17:00:00.000Z');
+    expect(formatTime(zonedToInstant('2026-12-07', '18:00'))).toBe('18:00');
+  });
+
+  it('round-trips local date', () => {
+    const instant = zonedToInstant('2028-02-29', '23:15');
+    expect(toLocalDate(instant)).toBe('2028-02-29');
+  });
+
+  it('validates local dates and times', () => {
+    expect(() => parseLocalDate('2026-02-30')).toThrow(RangeError);
+    expect(() => parseLocalDate('05/12/2026')).toThrow(RangeError);
+    expect(() => parseLocalTime('24:00')).toThrow(RangeError);
+    expect(() => parseLocalTime('9:00')).toThrow(RangeError);
+    expect(parseLocalTime('09:05')).toEqual({ hour: 9, minute: 5, second: 0 });
+  });
+
+  it('formats stored local dates and billing months without TZ conversion', () => {
+    expect(formatLocalDate('2026-12-05')).toBe('05/12/2026');
+    expect(formatBillingMonth('2026-12')).toBe('12/2026');
+  });
+});

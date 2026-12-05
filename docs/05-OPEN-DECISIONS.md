@@ -1,0 +1,197 @@
+# Open Decisions Register
+
+> Mirror of the claude.ai Project document (version 0.3, 05-Dec-2026). The Project copy is authoritative; update both together.
+
+## Japanese Class Management System
+
+| Field | Value |
+|---|---|
+| Document version | 0.3 — Working Draft (OD-15, OD-16, OD-17, OD-26 decided) |
+| Status | Open; decisions require project owner approval |
+| Purpose | Track unresolved business and technical decisions |
+
+## 1. Instructions
+
+This document contains decisions that have not yet been confirmed by the project owner.
+
+Claude must:
+- Keep each item marked OPEN until the owner decides.
+- Explain the options, trade-offs, and implementation impact.
+- Recommend an option when useful, but do not treat the recommendation as approval.
+- Update this document only after the owner explicitly confirms a decision.
+
+## 2. Business Decisions
+
+### OD-01 — First-Month Tuition for Mid-Month Enrollment
+
+**Question:** If a Student starts a class partway through a month, how should the first month's tuition be calculated?
+
+Options: 1. Charge the full monthly tuition. 2. Prorate based on remaining lessons or sessions. 3. Start tuition from the following month. 4. Teacher decides case by case.
+
+**Impact:** Tuition calculation, enrollment workflow, billing records, and student expectations.
+
+**Status:** OPEN.
+
+### OD-02 — Monthly Tuition Generation
+
+**Question:** How should monthly tuition records be created?
+
+Options: 1. Teacher creates each monthly tuition record manually. 2. System generates monthly tuition records automatically. 3. Support both automatic generation and Teacher review/manual creation.
+
+**Impact:** Scheduling jobs, billing workflow, duplicate prevention, reminders, and operational effort.
+
+**Status:** OPEN.
+
+### OD-03 — Student Self-Check-In Window
+
+**Question:** When may a Student self-check-in for a lesson?
+
+Options: 1. A configurable window, for example 30 minutes before until 15 minutes after the session starts. 2. Any time during the lesson session. 3. No strict time limit; Teacher reviews and confirms later.
+
+**Impact:** Attendance validation, timezone handling, user experience, and abuse prevention.
+
+**Status:** OPEN.
+
+### OD-04 — Attendance Confirmation
+
+**Question:** What happens after a Student self-checks in?
+
+Options: 1. Check-in creates a Pending record; Teacher must confirm it before it counts as attendance. 2. Check-in immediately marks the Student Present; Teacher may correct it later. 3. Use another workflow defined by the Teacher.
+
+**Impact:** Attendance statuses, dashboard counts, attendance reports, and Teacher workload.
+
+**Status:** OPEN.
+
+### OD-05 — Withdrawal and Mid-Month Refund
+
+**Question:** If a Student withdraws during a month, how should already accrued tuition be handled?
+
+Options: 1. No refund for the already accrued month. 2. Prorated refund based on remaining lessons or time. 3. Teacher decides case by case. 4. Another policy.
+
+**Impact:** Tuition adjustments, refunds, audit history, and payment balance calculations.
+
+**Status:** OPEN.
+
+### OD-06 — Tuition Fee Changes
+
+**Question:** How should a change to a class's monthly fee affect existing Students?
+
+Options: 1. Keep the fee captured at enrollment for the entire course. 2. Allow the Teacher to set a future effective date for the new fee. 3. Allow individual fee overrides for specific Students. 4. Another policy.
+
+**Impact:** Enrollment fee snapshots, monthly tuition generation, historical billing, and student communication.
+
+**Status:** OPEN.
+
+## 3. Additional Business Clarifications
+
+These items have not been fully specified and should be reviewed during Phase 0.
+
+### OD-07 — Class Capacity
+
+- Is capacity mandatory for every class?
+- Can the Teacher approve an over-capacity enrollment by exception?
+- Do waitlists need to be supported?
+
+**Status:** OPEN.
+
+### OD-08 — Enrollment Withdrawal and Reactivation
+
+- Can a Student withdraw from an active class?
+- Who can initiate withdrawal?
+- Can a withdrawn Student re-enroll in the same class?
+- How should historical enrollment and attendance remain accessible?
+
+**Status:** OPEN.
+
+### OD-09 — Flexible Session Booking
+
+- Who proposes a flexible lesson time: Teacher, Student, or both?
+- Does a Student need to request or confirm a session?
+- How are cancellations and no-shows handled?
+
+**Status:** OPEN.
+
+### OD-10 — Attendance Correction
+
+- Can the Teacher edit attendance after a lesson date has passed?
+- Should a reason be mandatory?
+- Should the system retain before/after values in an audit log?
+
+**Status:** OPEN.
+
+### OD-11 — Assignment Rules
+
+- Are late submissions allowed?
+- Can Students resubmit?
+- Are due dates mandatory?
+- Which file types and maximum upload sizes are allowed?
+
+**Status:** OPEN.
+
+### OD-12 — Currency and Payment Methods
+
+- Confirm the currency. **Answered 05 December 2026 via OD-26: VND.**
+- Which payment methods should be recorded?
+- Is proof-of-payment attachment required?
+- How should refunds, reversals, and mistaken payment entries be handled?
+
+**Status:** PARTIALLY DECIDED — currency is VND; the other questions remain OPEN.
+
+### OD-13 — Notifications
+
+- Are in-app notifications required in the first release?
+- Are email, SMS, or messaging-app notifications needed?
+- Which events should trigger notifications?
+
+**Status:** OPEN.
+
+### OD-14 — Account Provisioning
+
+- Does the Teacher create Student accounts?
+- Can Students self-register?
+- How does a Student securely receive their first login credentials?
+
+**Status:** OPEN.
+
+Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-0/BUSINESS-RULES-REVIEW.md` §5 (claude.ai Project).
+
+## 4. Technical Decisions for Phase 0
+
+### OD-15 — Final Technology Stack
+
+**Status:** DECIDED — 05 December 2026.
+
+**Decision:** Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Supabase (PostgreSQL, Auth, Storage). Details and conditions in `phase-0/ARCHITECTURE.md` §3.
+
+### OD-16 — Deployment and Environments
+
+**Status:** DECIDED — 05 December 2026.
+
+**Decision:** Run on free tiers. Web on Netlify Free (`*.netlify.app` subdomain; custom domain optional later); database, auth and storage on Supabase Free. Environments: local (Supabase CLI) + production only; no permanent staging. Deploy only from `main`; deploy previews disabled. The mandatory free-tier operating rules (keep-alive job, daily off-platform backups, restore drill) are defined in `phase-0/ARCHITECTURE.md` §9.1.
+
+**Rationale:** Fewer than 50 students; usage is far below free quotas. Vercel Hobby was rejected because it is limited to non-commercial use. Moving to paid plans later requires no code change (upgrade triggers in `phase-0/ARCHITECTURE.md` §9).
+
+### OD-17 — Testing Toolchain
+
+**Status:** DECIDED — 05 December 2026 (reduced scope, owner asked to drop anything unnecessary).
+
+**Decision:** Vitest for pure business logic; pgTAP for database constraints, functions and the full RLS matrix; Playwright for about 5 smoke journeys only (Chromium, desktop + mobile viewport); GitHub Actions as the single CI pipeline, plus gitleaks. Dropped: separate integration-test layer, multi-browser matrix, nightly full E2E, coverage percentage thresholds, Renovate. See `phase-0/ARCHITECTURE.md` §10.
+
+### OD-18 — Backup and Recovery
+
+**Status:** OPEN. (Proposal aligned with OD-16: daily encrypted `pg_dump` off-platform, monthly file sync, restore drill; see `phase-0/ARCHITECTURE.md` §9.1.)
+
+### OD-19 — Data Retention and Deletion
+
+Define how long to retain inactive student accounts, attendance, grades, payment records, and uploaded files. Define whether deletion means hard delete, soft delete, or anonymization.
+
+**Status:** OPEN.
+
+## 5. Decision Log
+
+| Decision ID | Final decision | Approved by | Date |
+|---|---|---|---|
+| OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
+| OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only | Project owner | 2026-12-05 |
+| OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
+| OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
