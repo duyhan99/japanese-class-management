@@ -15,3 +15,4 @@ One file per decision. Status: **Accepted** (owner decision recorded) · **Propo
 | [009](009-integer-vnd-and-explicit-business-timezone.md) | Integer VND and explicit business timezone | Accepted (OD-26 for VND/format, 05-Dec-2026); storage approach Proposed |
 | [010](010-free-tier-hosting-with-self-managed-operations.md) | Free-tier hosting with self-managed operations | Accepted (OD-16, 05-Dec-2026) |
 | [011](011-reduced-test-toolchain.md) | Reduced test toolchain | Accepted (OD-17, 05-Dec-2026) |
+| [012](012-teacher-provisioned-accounts-with-temporary-passwords.md) | Teacher-provisioned accounts with temporary passwords | Accepted (OD-14, 05-Dec-2026) |

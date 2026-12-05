@@ -4,7 +4,7 @@
 # Usage:
 #   scripts/measure-latency.sh https://<site>.netlify.app [runs] [cookie-header]
 #
-# Without a cookie it measures the public home page and the redirect of /spike.
+# Without a cookie it measures the public home page and the sign-in page; with a cookie also the student home /s.
 # To measure the protected page, copy the "Cookie" request header from the
 # browser's DevTools after signing in and pass it as the 3rd argument.
 # Record the results in docs/phase-1/DEPLOYMENT-SPIKE.md.
@@ -33,7 +33,7 @@ echo "Target: $BASE_URL  ($(date -u +%FT%TZ))"
 measure /
 measure /login
 if [ -n "$COOKIE" ]; then
-  measure /spike -H "Cookie: $COOKIE"
+  measure /s -H "Cookie: $COOKIE"
 else
-  echo "(no cookie given — skipping authenticated /spike)"
+  echo "(no cookie given — skipping authenticated /s)"
 fi

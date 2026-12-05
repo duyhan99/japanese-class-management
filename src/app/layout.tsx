@@ -1,8 +1,24 @@
 import type { Metadata, Viewport } from 'next';
+import { Be_Vietnam_Pro, Noto_Sans_JP } from 'next/font/google';
 
 import { vi } from '@/lib/i18n/vi';
 
 import './globals.css';
+
+const beVietnam = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-be-vietnam',
+  display: 'swap',
+});
+
+// Japanese glyphs (class names, materials). Not preloaded: only needed where kana/kanji appear.
+const notoJp = Noto_Sans_JP({
+  weight: ['500'],
+  variable: '--font-noto-jp',
+  display: 'swap',
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: vi.app.name,
@@ -13,11 +29,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#85CED1',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={`${beVietnam.variable} ${notoJp.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

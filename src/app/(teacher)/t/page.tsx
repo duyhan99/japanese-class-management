@@ -1,0 +1,27 @@
+import Link from 'next/link';
+
+import { ui } from '@/components/ui/styles';
+import { requireRole } from '@/lib/auth/session';
+import { vi } from '@/lib/i18n/vi';
+import { todayLongDate } from '@/lib/time';
+
+export default async function TeacherDashboardPage() {
+  const user = await requireRole('teacher');
+  return (
+    <div className="flex max-w-4xl flex-col gap-6">
+      <div>
+        <p className="text-sm text-muted-foreground">{todayLongDate()}</p>
+        <h1 className="mt-1 text-3xl font-bold">{vi.teacher.dashboard.title}</h1>
+      </div>
+      <section className="flex flex-col gap-3 rounded-2xl bg-brand p-6">
+        <p className="text-lg font-semibold text-foreground">
+          {vi.teacher.dashboard.greeting(user.displayName)}
+        </p>
+        <p className="text-brand-ink">{vi.teacher.dashboard.upcoming}</p>
+        <Link href="/t/students" className={`${ui.btnPrimary} self-start no-underline`}>
+          {vi.teacher.dashboard.manageStudents}
+        </Link>
+      </section>
+    </div>
+  );
+}

@@ -3,5 +3,9 @@
 useDefault = true
 
 [allowlist]
-description = "CI canary used by the client-bundle check (AC1.4); not a real secret"
-regexes = ['''ci-canary-secret-value-must-not-leak-[0-9a-f]+''']
+description = "Test-only values: CI canary (AC1.4) and the local seed password"
+regexes = [
+  '''ci-canary-secret-value-must-not-leak-[0-9a-f]+''',
+  # Local-only seed password (supabase/seed.sql, tests/e2e); never used in production.
+  '''MatKhau-Local-2026''',
+]

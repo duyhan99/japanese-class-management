@@ -38,6 +38,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - name: Every table has an RLS matrix test (§3.2)
+        run: npm run check:rls
       # AC1.3 — identical results under several machine time zones.
       - run: npm run test:tz
 

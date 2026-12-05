@@ -118,6 +118,33 @@ export function formatBillingMonth(month: BillingMonth): string {
   return `${m[2]}/${m[1]}`;
 }
 
+const VI_WEEKDAYS = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+] as const;
+
+/** Vietnamese weekday of a local date (`yyyy-MM-dd`), e.g. "Thứ Hai". */
+export function weekdayVi(localDate: LocalDate): string {
+  const { year, month, day } = parseLocalDate(localDate);
+  return VI_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+}
+
+/** "Thứ Hai, 07/12/2026" for an instant in BUSINESS_TZ. */
+export function formatLongDate(instant: Instant): string {
+  const local = toLocalDate(instant);
+  return `${weekdayVi(local)}, ${formatLocalDate(local)}`;
+}
+
+/** Today's long date in BUSINESS_TZ (keeps Date.now() out of React render code). */
+export function todayLongDate(): string {
+  return formatLongDate(Date.now());
+}
+
 // ---------------------------------------------------------------------------
 // Business calendar
 // ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@ Responsive web app for one Japanese-language teacher in Huế: classes, enrollme
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · Supabase (PostgreSQL, Auth, Storage) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Netlify Free + Supabase Free.
 
-Status: **Phase 1 — Foundation & tooling.** See [`docs/`](docs/README.md) for the plan, decisions and ADRs, and [`CLAUDE.md`](CLAUDE.md) for the working rules.
+Status: **Phase 2 — Authentication, profiles, RBAC.** See [`docs/`](docs/README.md) for the plan, decisions and ADRs, and [`CLAUDE.md`](CLAUDE.md) for the working rules.
 
 ## Prerequisites
 
@@ -33,7 +33,15 @@ npm run dev                      # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (older CLI: anon key)                  |
 | `SUPABASE_SECRET_KEY`                  | Secret key (older CLI: service_role key) — server only |
 
-Public sign-up is disabled (OD-14 open). To sign in locally, open Studio at http://127.0.0.1:54323 → Authentication → **Add user** (auto-confirm, password ≥ 10 chars), then visit http://localhost:3000/login. After sign-in you land on `/spike`, the temporary Phase 1 check page.
+Public sign-up is disabled (OD-14: the teacher creates accounts). The local database is seeded with test accounts, all with the password `MatKhau-Local-2026` (local only):
+
+| Email                                            | Role            | Lands on       |
+| ------------------------------------------------ | --------------- | -------------- |
+| `co.giao@example.com`                            | teacher         | `/t`           |
+| `hocvien.a@example.com`, `hocvien.b@example.com` | student         | `/s`           |
+| `hocvien.nghi@example.com`                       | student, locked | cannot sign in |
+
+The teacher creates student accounts on **Học viên** (`/t/students`): each new account gets a temporary password shown once, and the student must set a new password at first sign-in.
 
 Local auth emails (password reset, invites) land in the local mail UI — its URL is printed by `npx supabase status`.
 
@@ -58,7 +66,7 @@ Local auth emails (password reset, invites) land in the local mail UI — its UR
 
 ```text
 src/
-  app/                 # routes: (auth)/login, (spike)/spike [Phase 1 only], later (teacher)/t, (student)/s
+  app/                 # routes: (auth)/login, (auth)/change-password, (teacher)/t/*, (student)/s/*
   proxy.ts             # Next.js 16 proxy: session refresh + coarse gating (not a security boundary)
   features/<domain>/   # actions.ts · queries.ts · schemas.ts · logic.ts (pure) · components/
   lib/time.ts          # business time zone Asia/Ho_Chi_Minh — all date logic goes here
@@ -90,6 +98,18 @@ npx supabase db push
 ```
 
 First-time production setup and the latency measurement are in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
+
+### Teacher account (production)
+
+Put the production URL and secret key in a local, never-committed `.env.production.local` (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`), then:
+
+```bash
+node --env-file=.env.production.local scripts/bootstrap-teacher.mjs --email <teacher email> --name "Cô Huế"
+# lost password / recovery:
+node --env-file=.env.production.local scripts/bootstrap-teacher.mjs --email <teacher email> --reset
+```
+
+The script prints a temporary password once; the teacher sets a new one at first sign-in. The email is not stored in the repository. Netlify also needs `SUPABASE_SECRET_KEY` from Phase 2 on (account provisioning).
 
 ## Security rules in one line each
 

@@ -5,12 +5,14 @@ import {
   formatBillingMonth,
   formatDate,
   formatDateTime,
+  formatLongDate,
   formatLocalDate,
   formatTime,
   parseLocalDate,
   parseLocalTime,
   todayLocalDate,
   toLocalDate,
+  weekdayVi,
   zonedToInstant,
 } from '../../src/lib/time';
 
@@ -86,5 +88,18 @@ describe('time — business calendar', () => {
   it('formats stored local dates and billing months without TZ conversion', () => {
     expect(formatLocalDate('2026-12-05')).toBe('05/12/2026');
     expect(formatBillingMonth('2026-12')).toBe('12/2026');
+  });
+});
+
+describe('time — Vietnamese long dates', () => {
+  it('names weekdays in Vietnamese', () => {
+    expect(weekdayVi('2026-12-07')).toBe('Thứ Hai');
+    expect(weekdayVi('2026-12-06')).toBe('Chủ Nhật');
+    expect(weekdayVi('2026-12-05')).toBe('Thứ Bảy');
+  });
+
+  it('uses the business date, not the machine date', () => {
+    // 2026-12-06T17:30Z is already Monday 07/12 00:30 in Viet Nam.
+    expect(formatLongDate('2026-12-06T17:30:00Z')).toBe('Thứ Hai, 07/12/2026');
   });
 });
