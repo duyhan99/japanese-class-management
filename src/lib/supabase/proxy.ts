@@ -1,0 +1,49 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+
+import { getSupabasePublicEnv } from '@/lib/env';
+
+/** Paths that require a signed-in user. Role routing (/t, /s) is added in Phase 2. */
+const PROTECTED_PREFIXES = ['/spike', '/t', '/s'];
+
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/**
+ * Refreshes the Supabase auth cookies and performs coarse route gating.
+ * This is NOT a security boundary (RLS is) — it only gives a clean redirect.
+ */
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const { url, publishableKey } = getSupabasePublicEnv();
+
+  const supabase = createServerClient(url, publishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  // Do not run code between createServerClient and getClaims (session refresh).
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = !!data?.claims;
+
+  if (!signedIn && isProtectedPath(request.nextUrl.pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/login';
+    loginUrl.search = '';
+    loginUrl.searchParams.set('next', request.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return response;
+}
