@@ -10,6 +10,16 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 - Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND. OD-35 production region: interim, review before go-live.
 - Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
 
+## Cloud-only workflow (owner decision, 05-Dec-2026)
+
+The owner works **only in the browser** (Claude Code cloud sessions, GitHub, Netlify, Supabase dashboards) and never runs a local machine. Therefore:
+
+- **Claude runs the stack inside the cloud container** before pushing: start `dockerd` if `docker ps` fails, `npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta`, export the keys from `npx supabase status -o env`, set `NO_PROXY=127.0.0.1,localhost`, then `npm run test:db`, `npm run build`, `CI=1 PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e` (the preinstalled Chromium may not match the pinned Playwright; never `playwright install`). Report real results; if the stack cannot start, say so and rely on PR CI.
+- **Never tell the owner to run a command on their own machine** (`npx supabase …`, `node scripts/…`, `npm …`). Give dashboard/GitHub steps instead, short and numbered.
+- **Production migrations** go through the manual workflow `.github/workflows/db-migrate.yml` ("DB migrate (production)"): run on `main`, `dry-run` first, then `apply` + confirm `APPLY`; it makes the OPS-04 dump (encrypted `.7z`, artifact 30 days) before `supabase db push`. Secrets: `SUPABASE_ACCESS_TOKEN`, `PROD_SUPABASE_PROJECT_REF`, `PROD_SUPABASE_DB_PASSWORD`, `PROD_BACKUP_PASSPHRASE`. A PR with a migration must say in its description that the workflow has to be run after merge.
+- **Teacher account** in production: Supabase Dashboard (Add user + SQL that sets `role = 'teacher'`, `must_change_password = true`), see README "Teacher account". `scripts/bootstrap-teacher.mjs` stays for anyone with a machine.
+- Production secrets never go into a Claude session or chat; the owner pastes them into GitHub/Netlify/Supabase settings personally.
+
 ## Deferred to Phase 9 — remind the owner when Phase 9 starts (or earlier if production must stay up)
 
 - **OD-35 production region:** Supabase is in Singapore, Netlify Free functions in Ohio (~1 s per DB call). Decide before any real student data is entered.
@@ -43,7 +53,7 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 - `src/features/<domain>/{actions,queries,schemas,logic}.ts` + `components/`.
 - `logic.ts` = pure functions only (unit-tested with Vitest).
 - Server Actions: authenticate → Zod parse → RPC/table op → revalidate. Return typed results, no thrown raw DB errors to the UI.
-- Migrations: SQL in `supabase/migrations/`, forward-only, reviewed. Take a production dump before applying (OPS-04).
+- Migrations: SQL in `supabase/migrations/`, forward-only, reviewed. Applied to production only by the "DB migrate (production)" workflow, which takes the OPS-04 dump first.
 - Routes: `/login`, `/change-password` (auth); `/t/*` teacher (layout calls `requireRole('teacher')`); `/s/*` student. `proxy.ts` only refreshes the session and sends signed-out users to `/login` — it does no DB queries.
 - Shared UI: Aqua Splash tokens in `src/app/globals.css`, class sets in `src/components/ui/styles.ts`, `StudentHeader` for every student tab. Design reference: the "UI mockup (Aqua Splash)" canvas.
 
@@ -57,6 +67,8 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 
 - `npm run dev` · `npm run lint` · `npm run format` · `npm run typecheck` · `npm test` · `npm run test:tz` · `npm run test:db` · `npm run test:e2e` · `npm run check:bundle` (after build)
 - `npx supabase start` / `npm run db:reset` / `npm run db:types` · `npm run check:rls`
+- Production DB: GitHub Actions → "DB migrate (production)" (`dry-run`, then `apply` + `APPLY`).
+- Seed bans use `now() + interval '876000 hours'` (like the app's lock), never `'infinity'`: GoTrue cannot read it and sign-in returns 500 instead of `user_banned`.
 - Local accounts (seed): `co.giao@example.com` (teacher), `hocvien.a@example.com`, `hocvien.b@example.com`, `hocvien.nghi@example.com` (inactive) — password `MatKhau-Local-2026`.
 
 ## Git

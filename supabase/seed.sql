@@ -46,7 +46,11 @@ where id in (
   '33333333-3333-4333-8333-333333333333'
 );
 update public.profiles set status = 'inactive' where id = '44444444-4444-4444-8444-444444444444';
-update auth.users set banned_until = 'infinity' where id = '44444444-4444-4444-8444-444444444444';
+-- Same shape as the app's lock (ban_duration '876000h' ≈ 100 years). Do NOT use
+-- 'infinity': GoTrue cannot read it and sign-in fails with 500 "Database error
+-- querying schema" instead of user_banned.
+update auth.users set banned_until = now() + interval '876000 hours'
+where id = '44444444-4444-4444-8444-444444444444';
 
 insert into public.students (profile_id, full_name, email, status, created_by) values
   ('22222222-2222-4222-8222-222222222222', 'Nguyễn Thị Mai', 'hocvien.a@example.com', 'active', '11111111-1111-4111-8111-111111111111'),
