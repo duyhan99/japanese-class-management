@@ -101,6 +101,15 @@ jobs:
           . /tmp/sb.env
           echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> "$GITHUB_ENV"
+      - name: Diagnose seed sign-in (temporary)
+        run: |
+          for e in co.giao@example.com hocvien.nghi@example.com; do
+            echo "== $e"
+            curl -s -X POST "$NEXT_PUBLIC_SUPABASE_URL/auth/v1/token?grant_type=password" \
+              -H "apikey: $NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" \
+              -d "{\"email\":\"$e\",\"password\":\"MatKhau-Local-2026\"}" | head -c 400; echo
+          done
+          docker logs $(docker ps --format '{{.Names}}' | grep -m1 auth) 2>&1 | tail -n 15 || true
       - run: npm run build
       - name: Client bundle must not contain secrets (AC1.4)
         run: npm run check:bundle
