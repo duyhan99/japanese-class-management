@@ -27,7 +27,7 @@ Refines the sequence in `02-MVP-SCOPE.md` §7. Main change: the **authorization/
 | 6 | Attendance | P0 | 4, 5 | **OD-03, OD-04**, OD-10, OD-27 |
 | 7 | Monthly tuition & payments | P0 | 4 (3 for fees) | **OD-01, OD-02, OD-06, OD-12, OD-23**, OD-05, OD-24, OD-30 |
 | 8 | Materials, assignments, grades | P1 | 4 | OD-11, OD-28 |
-| 9 | Dashboards, hardening, deployment, UAT | P0/P1 | 6, 7 (8 if in release) | OD-18, OD-19, OD-29, OD-32 |
+| 9 | Dashboards, hardening, deployment, UAT | P0/P1 | 6, 7 (8 if in release) | OD-18, OD-19, OD-29, OD-32, **OD-35** (production region) |
 
 ```text
 1 ──► 2 ──► 3 ──┬──► 4 ──┬──► 6 ──┐

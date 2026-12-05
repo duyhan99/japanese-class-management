@@ -57,6 +57,8 @@ Latency from Viet Nam — **deferred by owner (05-Dec-2026)**. To run later: `sc
 
 ## 3. Decision
 
-- Region chosen: … (Netlify Free functions are fixed in US East/Ohio. Supabase `us-east-2` (Ohio) keeps server→DB round trips short; Singapore is closer to users but every DB query from the server crosses the Pacific. Decide from the measurements; the DB is empty, so recreating the project in another region is cheap now.)
-- Netlify Free acceptable for production? … (fallbacks: Cloudflare Workers via OpenNext, or a paid plan — `phase-0/ARCHITECTURE.md` §3)
-- Free SMTP provider for auth emails (if OD-14 needs email): quota checked … (RISK-T05)
+- **Region (OD-35, owner 05-Dec-2026): keep Supabase in Singapore for now; review before go-live** (before real student data, Phase 9 gate). Netlify Free functions stay in US East (Ohio) — server→DB calls cost ~1 s each until then. Development uses the local Supabase stack, so Phases 2–8 are unaffected; keep queries per page low (RPCs/views).
+- Netlify Free acceptable for production? Functionally yes (sign-in, protected page, server action, sign-out work). Performance depends on OD-35.
+- Latency from Viet Nam: deferred by owner.
+- Free SMTP provider for auth emails: to check with OD-14 in Phase 2 (RISK-T05).
+- Spike user `testuser1@…`: delete at the end of Phase 1.
