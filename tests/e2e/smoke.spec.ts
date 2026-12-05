@@ -21,7 +21,10 @@ test('wrong password shows a generic error', async ({ page }) => {
   await page.getByLabel('Email').fill('nobody@example.com');
   await page.getByLabel('Mật khẩu').fill('wrong-password-123');
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.');
+  // Filter: Next.js also renders an (empty) route announcer with role="alert".
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Email hoặc mật khẩu không đúng.' }),
+  ).toBeVisible();
 });
 
 test('security headers are set', async ({ request }) => {
