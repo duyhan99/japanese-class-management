@@ -1,5 +1,4 @@
-# Netlify Free (ADR-010). Next.js support is provided automatically by
-# Netlify's OpenNext adapter (@netlify/plugin-nextjs) — no plugin entry needed.
+# Netlify Free (ADR-010). Next.js runs through Netlify's OpenNext adapter.
 
 [build]
   command = "npm run build"
@@ -8,6 +7,11 @@
   # are skipped to save free credits — exit 0 means "skip this build".
   ignore = "if [ \"$CONTEXT\" = \"production\" ]; then exit 1; else exit 0; fi"
 
+# Declared explicitly: automatic framework detection did not run the adapter on
+# this project (first deploy had "No functions deployed" → every route 404).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
@@ -15,4 +19,4 @@
 # Required environment variables (set in Netlify UI → Site configuration → Environment variables):
 #   NEXT_PUBLIC_SUPABASE_URL              (all scopes)
 #   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  (all scopes)
-#   SUPABASE_SECRET_KEY                   (scope: Functions only — never Builds/Runtime-exposed to client)
+#   SUPABASE_SECRET_KEY                   (Phase 2+ only; Free plan cannot restrict scopes)
