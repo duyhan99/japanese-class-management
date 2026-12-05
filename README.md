@@ -6,15 +6,38 @@ Responsive web app for one Japanese-language teacher in Huế: classes, enrollme
 
 Status: **Phase 2 — Authentication, profiles, RBAC.** See [`docs/`](docs/README.md) for the plan, decisions and ADRs, and [`CLAUDE.md`](CLAUDE.md) for the working rules.
 
-## Prerequisites
+## How we work: cloud-only
 
-- Node.js **22.12+** and npm
-- Docker Desktop (or another Docker engine) running — for the local Supabase stack
-- Git
+The owner does **not** run anything locally. Everything happens in the browser:
 
-The Supabase CLI is a dev dependency; use it via `npx supabase …`.
+| Task                        | Where                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Write code, run tests       | Claude Code cloud sessions (claude.ai/code) — the container runs the full local stack, see below        |
+| Review / merge              | GitHub PR; merge only when CI is green                                                                  |
+| Deploy the app              | Automatic: Netlify builds `main`                                                                        |
+| Apply DB migrations         | GitHub Actions → **DB migrate (production)** (manual button) — [below](#database-migrations-production) |
+| Teacher account             | Supabase Dashboard — [below](#teacher-account-production)                                               |
+| Environment variables, keys | Netlify / Supabase / GitHub dashboards                                                                  |
 
-## Local setup (AC1.1)
+### Running the stack inside a Claude Code cloud session
+
+The cloud container has Docker and a preinstalled Chromium, so the "local" stack works there too:
+
+```bash
+npm ci
+sudo dockerd > /tmp/dockerd.log 2>&1 &      # if `docker ps` says the daemon is not running
+npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+npx supabase status -o env                   # API_URL, PUBLISHABLE_KEY, SECRET_KEY for the variables below
+export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost   # local stack must bypass the agent proxy
+npm run test:db
+npm run build && CI=1 PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e
+```
+
+(Use plain `dockerd` when already root.) Export `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `supabase status` before `build`/`test:e2e`, or put them in `.env.local`.
+
+## Local setup (optional, AC1.1)
+
+Only needed on a personal machine. Prerequisites: Node.js **22.12+**, Docker engine running, Git. The Supabase CLI is a dev dependency; use it via `npx supabase …`.
 
 ```bash
 git clone https://github.com/duyhan99/japanese-class-management.git
@@ -85,31 +108,66 @@ docs/                  # decisions, plan, ADRs, phase notes
 
 On every push: lint, format check, typecheck, unit tests under three time zones, pgTAP, gitleaks. On PRs to `main` additionally: production build, client-bundle secret check, Playwright smoke (desktop + mobile Chromium) against a local Supabase.
 
+Manual: **DB migrate (production)** (`.github/workflows/db-migrate.yml`) — see [Deployment](#database-migrations-production).
+
 Scheduled: **Keep-alive** (`.github/workflows/keep-alive.yml`) calls `health_check()` on production every 3 days so the Supabase Free project is not paused (OPS-01). It needs repository secrets `PROD_SUPABASE_URL` and `PROD_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Deployment
 
-Netlify Free builds **only `main`** (`netlify.toml` skips deploy previews and branch deploys — OPS-06). Database migrations are applied manually, after a pre-migration dump (OPS-04):
-
-```bash
-npx supabase link --project-ref <ref>
-# take a dump first (OPS-04)
-npx supabase db push
-```
+Netlify Free builds **only `main`** (`netlify.toml` skips deploy previews and branch deploys — OPS-06). Netlify needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and, from Phase 2, `SUPABASE_SECRET_KEY` (Manage → Keys and secrets).
 
 First-time production setup and the latency measurement are in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
 
+### Database migrations (production)
+
+Migrations are applied from GitHub Actions, never automatically. Order: **merge the PR to `main` → run the workflow**. If a migration is needed by the new code, the site is briefly ahead of the database; for a one-person class that is acceptable (run the workflow right after the merge).
+
+**One-time setup** — GitHub → repository → Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret                      | Where to get it (Supabase Dashboard)                                             |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `SUPABASE_ACCESS_TOKEN`     | Account (avatar) → Access Tokens → Generate new token                            |
+| `PROD_SUPABASE_PROJECT_REF` | Project Settings → General → Project ID                                          |
+| `PROD_SUPABASE_DB_PASSWORD` | the database password (reset it under Database settings if unknown)              |
+| `PROD_BACKUP_PASSPHRASE`    | a long passphrase you choose; keep it in a password manager — not in GitHub only |
+
+**Each time:**
+
+1. GitHub → **Actions** → **DB migrate (production)** → **Run workflow**, branch `main`, mode **`dry-run`**. Read the "Dry run" step: it lists the migrations that would be applied.
+2. Run again with mode **`apply`** and confirm **`APPLY`**. The workflow first dumps roles, schema and data (OPS-04), encrypts them into a password-protected `.7z` (AES-256, `PROD_BACKUP_PASSPHRASE`) kept as a run artifact for 30 days, then runs `supabase db push`. `seed.sql` is never applied to production.
+3. The last step lists local vs remote migrations: both columns must match.
+
+To restore from a dump, open the `.7z` with 7-Zip/Keka and the passphrase; ask Claude to prepare the restore — do not improvise on production.
+
 ### Teacher account (production)
 
-Put the production URL and secret key in a local, never-committed `.env.production.local` (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`), then:
+Cloud-only way (Supabase Dashboard):
 
-```bash
-node --env-file=.env.production.local scripts/bootstrap-teacher.mjs --email <teacher email> --name "Cô Huế"
-# lost password / recovery:
-node --env-file=.env.production.local scripts/bootstrap-teacher.mjs --email <teacher email> --reset
+1. **Authentication → Users → Add user → Create new user**: teacher email, a temporary password, tick **Auto Confirm User**.
+2. **SQL Editor** → run (replace the email and name):
+
+   ```sql
+   update public.profiles
+   set role = 'teacher', status = 'active', must_change_password = true, display_name = 'Cô Huế'
+   where id = (select id from auth.users where email = '<teacher email>');
+   ```
+
+3. Sign in at `/login` with the temporary password; the app asks for a new one.
+
+Forgotten teacher password (no SMTP, OD-14, so no recovery email): **SQL Editor** →
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('<new temporary password>', extensions.gen_salt('bf')),
+    banned_until = null
+where email = '<teacher email>';
+update public.profiles set status = 'active', must_change_password = true
+where id = (select id from auth.users where email = '<teacher email>');
 ```
 
-The script prints a temporary password once; the teacher sets a new one at first sign-in. The email is not stored in the repository. Netlify also needs `SUPABASE_SECRET_KEY` from Phase 2 on (account provisioning).
+then sign in and set a new password. The email is never stored in the repository; don't save these queries as snippets.
+
+On a personal machine the same is scripted: put `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` in a never-committed `.env.production.local`, then `node --env-file=.env.production.local scripts/bootstrap-teacher.mjs --email <teacher email> --name "Cô Huế"` (or `--reset`).
 
 ## Security rules in one line each
 

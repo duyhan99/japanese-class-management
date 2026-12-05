@@ -1,0 +1,115 @@
+name: DB migrate (production)
+
+# Applies supabase/migrations/* to the production Supabase project from the
+# browser (owner works cloud-only, no local CLI). Manual only: Actions →
+# "DB migrate (production)" → Run workflow, branch `main`.
+#
+#   mode = dry-run (default)  → shows which migrations would be applied. Changes nothing.
+#   mode = apply + confirm "APPLY" → encrypted pre-migration dump (OPS-04),
+#                                    uploaded as an artifact, then `db push`.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN        Supabase personal access token (Account → Access Tokens)
+#   PROD_SUPABASE_PROJECT_REF    project ref (Project Settings → General → Project ID)
+#   PROD_SUPABASE_DB_PASSWORD    database password (Project Settings → Database)
+#   PROD_BACKUP_PASSPHRASE       passphrase for the encrypted dump (keep it in a password manager)
+#
+# Never seeds production (`db push` without --include-seed).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = only show pending migrations; apply = dump + apply'
+        type: choice
+        options: [dry-run, apply]
+        default: dry-run
+      confirm:
+        description: 'For mode=apply type APPLY (capitals)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Never two migration runs at the same time.
+concurrency:
+  group: db-migrate-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  migrate:
+    name: ${{ inputs.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PROD_SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.PROD_SUPABASE_PROJECT_REF }}
+      BACKUP_PASSPHRASE: ${{ secrets.PROD_BACKUP_PASSPHRASE }}
+      MODE: ${{ inputs.mode }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Guard — main branch, secrets, confirmation
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Run this workflow on branch main only (deploys come from main — OD-16)."
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || fail "Secret SUPABASE_ACCESS_TOKEN is not set."
+          [ -n "$PROJECT_REF" ] || fail "Secret PROD_SUPABASE_PROJECT_REF is not set."
+          [ -n "$SUPABASE_DB_PASSWORD" ] || fail "Secret PROD_SUPABASE_DB_PASSWORD is not set."
+          if [ "$MODE" = "apply" ]; then
+            [ "$CONFIRM" = "APPLY" ] || fail "mode=apply needs confirm = APPLY. Nothing was changed."
+            [ -n "$BACKUP_PASSPHRASE" ] || fail "Secret PROD_BACKUP_PASSPHRASE is not set (the pre-migration dump is mandatory, OPS-04)."
+          fi
+
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Same Supabase CLI version as package-lock.json.
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Link production project
+        run: npx supabase link --project-ref "$PROJECT_REF"
+
+      - name: Migration status (local vs production)
+        run: npx supabase migration list --linked
+
+      - name: Dry run — what would be applied
+        run: npx supabase db push --linked --dry-run
+
+      - name: Pre-migration dump (OPS-04)
+        if: inputs.mode == 'apply'
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          dir="backup-$stamp"
+          mkdir "$dir"
+          npx supabase db dump --linked --role-only -f "$dir/roles.sql"
+          npx supabase db dump --linked -f "$dir/schema.sql"
+          npx supabase db dump --linked --data-only --use-copy -f "$dir/data.sql"
+          # Contains personal data → only ever leaves the runner encrypted (AES-256, file names hidden).
+          7z a -t7z -mhe=on -p"$BACKUP_PASSPHRASE" "prod-$stamp.7z" "$dir" > /dev/null
+          rm -rf "$dir"
+          echo "BACKUP_FILE=prod-$stamp.7z" >> "$GITHUB_ENV"
+          ls -l "prod-$stamp.7z"
+
+      - name: Upload encrypted dump
+        if: inputs.mode == 'apply'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Apply migrations
+        if: inputs.mode == 'apply'
+        run: npx supabase db push --linked
+
+      - name: Migration status after apply
+        if: inputs.mode == 'apply'
+        run: npx supabase migration list --linked

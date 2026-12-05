@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // OD-17: ≈ 5 smoke journeys only, Chromium, one desktop + one mobile viewport.
 const PORT = Number(process.env.PORT ?? 3000);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+// Cloud dev containers ship their own Chromium, which may not match this Playwright
+// version: point at it with PLAYWRIGHT_CHROMIUM_PATH (e.g. /opt/pw-browsers/chromium).
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -15,6 +18,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
+    launchOptions: { executablePath },
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
