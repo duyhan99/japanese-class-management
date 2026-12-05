@@ -44,7 +44,10 @@ sign_in_sign_ups = 30
 token_refresh = 150
 
 [auth.email]
-enable_signup = false
+# Keep TRUE: in the CLI this switch is the whole email provider — false blocks
+# every email/password sign-in ("email_provider_disabled"). Public sign-up is
+# already off through [auth] enable_signup = false (OD-14).
+enable_signup = true
 double_confirm_changes = true
 enable_confirmations = false
 secure_password_change = true
