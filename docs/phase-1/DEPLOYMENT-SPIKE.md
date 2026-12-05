@@ -8,11 +8,14 @@ Status: **NOT RUN YET** — needs the owner's Netlify and Supabase accounts. Fil
 
 ### Supabase (production project, Free plan)
 - [ ] Create project. Region: see §2 (candidate: **Southeast Asia (Singapore) `ap-southeast-1`**, nearest to Viet Nam).
-- [ ] Authentication → Sign In / Providers → Email: **disable "Allow new users to sign up"** (OD-14 still open).
+- [ ] Authentication → Sign In / Providers:
+  - **User Signups → "Allow new users to sign up": OFF** (OD-14 still open).
+  - **Auth Providers → Email → "Enable Email provider": ON** — turning this off blocks every email/password sign-in (`email_provider_disabled`).
 - [ ] Authentication → URL configuration: Site URL = `https://<site>.netlify.app`.
 - [ ] Apply migrations: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
 - [ ] Create one spike user: Authentication → Users → Add user (auto-confirm), password ≥ 10 characters. Delete it at the end of Phase 1.
-- [ ] Copy Project URL, publishable key, secret key (Settings → API Keys).
+- [ ] Copy Project URL and publishable key (Settings → API Keys) with the **Copy button** (selected text may be truncated). Check the key works before putting it in Netlify:
+      `curl -s -X POST 'https://<ref>.supabase.co/auth/v1/token?grant_type=password' -H 'apikey: <key>' -H 'Content-Type: application/json' -d '{"email":"…","password":"…"}'` → must return `access_token`.
 
 ### Netlify (Free plan)
 - [ ] Add new project → Import an existing project → GitHub → this repo; production branch `main`. Build settings come from `netlify.toml`.
