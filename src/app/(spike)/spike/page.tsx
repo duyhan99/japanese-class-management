@@ -2,9 +2,9 @@ import { redirect } from 'next/navigation';
 
 import { signOut } from '@/features/auth/actions';
 import { PingButton } from '@/features/spike/components/ping-button';
+import { probeDatabase } from '@/features/spike/queries';
 import { vi } from '@/lib/i18n/vi';
 import { createClient } from '@/lib/supabase/server';
-import { formatDateTime } from '@/lib/time';
 
 // Phase 1 deployment spike (AC1.5): protected page + server action + sign-out.
 // Remove in Phase 2 when the real role dashboards exist.
@@ -13,9 +13,7 @@ export default async function SpikePage() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect('/login?next=/spike');
 
-  const started = performance.now();
-  const { error } = await supabase.rpc('health_check');
-  const dbMs = Math.round(performance.now() - started);
+  const probe = await probeDatabase(supabase);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-6">
@@ -28,9 +26,9 @@ export default async function SpikePage() {
         <dt className="text-muted-foreground">{vi.auth.email}</dt>
         <dd>{data.claims.email ?? '—'}</dd>
         <dt className="text-muted-foreground">{vi.spike.serverTime}</dt>
-        <dd>{formatDateTime(Date.now())}</dd>
+        <dd>{probe.serverTime}</dd>
         <dt className="text-muted-foreground">{vi.spike.dbRoundTrip}</dt>
-        <dd>{error ? vi.common.genericError : vi.spike.ms(dbMs)}</dd>
+        <dd>{probe.ok ? vi.spike.ms(probe.dbMs) : vi.common.genericError}</dd>
       </dl>
 
       <PingButton />

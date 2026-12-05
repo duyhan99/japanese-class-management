@@ -35,7 +35,7 @@ npm run dev                      # http://localhost:3000
 
 Public sign-up is disabled (OD-14 open). To sign in locally, open Studio at http://127.0.0.1:54323 → Authentication → **Add user** (auto-confirm, password ≥ 10 chars), then visit http://localhost:3000/login. After sign-in you land on `/spike`, the temporary Phase 1 check page.
 
-Local auth emails are visible at http://127.0.0.1:54324.
+Local auth emails (password reset, invites) land in the local mail UI — its URL is printed by `npx supabase status`.
 
 ## Commands
 
