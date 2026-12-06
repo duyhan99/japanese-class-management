@@ -55,11 +55,7 @@ export function ClassStatusForm({ classId, status }: { classId: string; status: 
               }}
             >
               <input type="hidden" name="classId" value={classId} />
-              <button
-                type="submit"
-                disabled={pending || delPending}
-                className={`${ui.btnSecondary} text-danger`}
-              >
+              <button type="submit" disabled={pending || delPending} className={`${ui.btnDanger}`}>
                 {lc.delete}
               </button>
             </form>

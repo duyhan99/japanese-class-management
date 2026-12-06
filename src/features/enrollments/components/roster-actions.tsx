@@ -17,7 +17,7 @@ export function WithdrawForm({ enrollmentId, name }: { enrollmentId: string; nam
   const [state, action, pending] = useActionState(withdrawEnrollment, initialFormState);
   return (
     <details className="group">
-      <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>{t.withdraw}</summary>
+      <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>{t.withdraw}</summary>
       <form action={action} className="mt-2 flex flex-col gap-2">
         <input type="hidden" name="enrollmentId" value={enrollmentId} />
         <label className={ui.label}>
@@ -60,7 +60,7 @@ export function DeleteEnrollmentForm({
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="enrollmentId" value={enrollmentId} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} h-9 text-danger`}>
+      <button type="submit" disabled={pending} className={`${ui.btnDanger}`}>
         {t.delete}
       </button>
       {state.ok ? null : <FormMessage state={state} />}

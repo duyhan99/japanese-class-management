@@ -32,7 +32,7 @@ export function SessionActions({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-start gap-2">
         <details className="w-full sm:w-auto">
-          <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>{t.edit}</summary>
+          <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>{t.edit}</summary>
           <div className="mt-3">
             <SessionForm
               mode="edit"
@@ -43,9 +43,7 @@ export function SessionActions({
           </div>
         </details>
         <details className="w-full sm:w-auto">
-          <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>
-            {t.cancel}
-          </summary>
+          <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>{t.cancel}</summary>
           <form action={cAction} className="mt-3 flex flex-col gap-2">
             <input type="hidden" name="sessionId" value={sessionId} />
             <label className={ui.label}>
@@ -62,11 +60,7 @@ export function SessionActions({
             {cState.fieldErrors?.reason ? (
               <p className="text-sm text-danger">{cState.fieldErrors.reason}</p>
             ) : null}
-            <button
-              type="submit"
-              disabled={cPending}
-              className={`${ui.btnSecondary} self-start text-danger`}
-            >
+            <button type="submit" disabled={cPending} className={`${ui.btnDanger} self-start`}>
               {cPending ? t.cancelling : t.cancelConfirm}
             </button>
             <FormMessage state={cState} />
@@ -80,11 +74,7 @@ export function SessionActions({
             }}
           >
             <input type="hidden" name="sessionId" value={sessionId} />
-            <button
-              type="submit"
-              disabled={dPending}
-              className={`${ui.btnSecondary} h-9 text-danger`}
-            >
+            <button type="submit" disabled={dPending} className={`${ui.btnDanger}`}>
               {t.delete}
             </button>
           </form>

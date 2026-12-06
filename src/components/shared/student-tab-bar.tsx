@@ -40,7 +40,7 @@ export function StudentTabBar() {
   return (
     <nav
       aria-label={vi.student.nav.label}
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[max(env(safe-area-inset-bottom),12px)]"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card px-2.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),14px)]"
     >
       <ul className="mx-auto flex max-w-md justify-around">
         {tabs.map((t) => {
@@ -50,23 +50,29 @@ export function StudentTabBar() {
               <Link
                 href={t.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs no-underline ${
-                  active ? 'font-bold text-primary' : 'text-muted-foreground'
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs no-underline ${
+                  active ? 'font-bold text-primary' : 'font-medium text-muted-foreground'
                 }`}
               >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={active ? 2 : 1.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                <span
+                  className={`flex h-7 w-14 items-center justify-center rounded-full ${
+                    active ? 'bg-brand-soft' : ''
+                  }`}
                 >
-                  {t.icon}
-                </svg>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    {t.icon}
+                  </svg>
+                </span>
                 {t.label}
               </Link>
             </li>

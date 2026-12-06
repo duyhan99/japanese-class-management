@@ -3,12 +3,49 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 
+import { Icon } from '@/components/shared/icon';
 import { ui } from '@/components/ui/styles';
 import { TempPasswordNotice } from '@/features/accounts/components/temp-password-notice';
 import { vi } from '@/lib/i18n/vi';
 
 import { createStudent, updateStudent, type StudentActionState } from '../actions';
 import { Field } from '@/components/shared/field';
+
+/** Numbered group in the create form (design.md "/t/students/new"); plain in edit mode. */
+function Step({
+  n,
+  title,
+  show,
+  locked = false,
+  children,
+}: {
+  n: number;
+  title: string;
+  show: boolean;
+  locked?: boolean;
+  children: React.ReactNode;
+}) {
+  if (!show) return <>{children}</>;
+  return (
+    <fieldset className="flex flex-col gap-4 border-t border-border pt-5 first-of-type:border-t-0 first-of-type:pt-0">
+      <legend className="float-left mb-1 flex w-full items-center gap-2.5 text-base font-bold">
+        <span
+          aria-hidden="true"
+          className="grid size-7 flex-none place-items-center rounded-full bg-brand-soft text-sm text-primary"
+        >
+          {n}
+        </span>
+        {title}
+        {locked ? (
+          <span className="text-muted-foreground">
+            <Icon name="lock" size={16} />
+          </span>
+        ) : null}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
 
 const initial: StudentActionState = { ok: false, message: null };
 const f = vi.students.form;
@@ -63,46 +100,15 @@ export function StudentForm({
       {defaults.studentId ? (
         <input type="hidden" name="studentId" value={defaults.studentId} />
       ) : null}
-      <Field name="fullName" label={f.fullName} error={err.fullName}>
-        {(a) => (
-          <input
-            {...a}
-            required
-            maxLength={100}
-            autoComplete="off"
-            defaultValue={val('fullName', defaults.fullName)}
-            className={ui.input}
-          />
-        )}
-      </Field>
-      <Field
-        name="email"
-        label={f.email}
-        hint={defaults.emailLocked ? f.emailLocked : f.emailHint}
-        error={err.email}
-      >
-        {(a) => (
-          <input
-            {...a}
-            type="email"
-            maxLength={254}
-            autoComplete="off"
-            readOnly={defaults.emailLocked}
-            defaultValue={val('email', defaults.email)}
-            className={`${ui.input} read-only:bg-neutral-bg`}
-          />
-        )}
-      </Field>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field name="phone" label={f.phone} hint={f.phoneHint} error={err.phone}>
+      <Step n={1} title={f.steps.basic} show={mode === 'create'}>
+        <Field name="fullName" label={f.fullName} error={err.fullName}>
           {(a) => (
             <input
               {...a}
-              type="tel"
-              inputMode="tel"
-              maxLength={20}
+              required
+              maxLength={100}
               autoComplete="off"
-              defaultValue={val('phone', defaults.phone)}
+              defaultValue={val('fullName', defaults.fullName)}
               className={ui.input}
             />
           )}
@@ -117,20 +123,55 @@ export function StudentForm({
             />
           )}
         </Field>
-      </div>
-      <Field name="notes" label={f.notes} hint={f.notesHint} error={err.notes}>
-        {(a) => (
-          <textarea
-            {...a}
-            rows={3}
-            maxLength={2000}
-            defaultValue={val('notes', defaults.notes)}
-            className={`${ui.input} h-auto py-2.5`}
-          />
-        )}
-      </Field>
+      </Step>
+      <Step n={2} title={f.steps.contact} show={mode === 'create'}>
+        <Field
+          name="email"
+          label={f.email}
+          hint={defaults.emailLocked ? f.emailLocked : f.emailHint}
+          error={err.email}
+        >
+          {(a) => (
+            <input
+              {...a}
+              type="email"
+              maxLength={254}
+              autoComplete="off"
+              readOnly={defaults.emailLocked}
+              defaultValue={val('email', defaults.email)}
+              className={`${ui.input} read-only:bg-background`}
+            />
+          )}
+        </Field>
+        <Field name="phone" label={f.phone} hint={f.phoneHint} error={err.phone}>
+          {(a) => (
+            <input
+              {...a}
+              type="tel"
+              inputMode="tel"
+              maxLength={20}
+              autoComplete="off"
+              defaultValue={val('phone', defaults.phone)}
+              className={ui.input}
+            />
+          )}
+        </Field>
+      </Step>
+      <Step n={3} title={f.steps.notes} show={mode === 'create'} locked>
+        <Field name="notes" label={f.notes} hint={f.notesHint} error={err.notes}>
+          {(a) => (
+            <textarea
+              {...a}
+              rows={3}
+              maxLength={2000}
+              defaultValue={val('notes', defaults.notes)}
+              className={`${ui.input} h-auto py-2.5`}
+            />
+          )}
+        </Field>
+      </Step>
       {mode === 'create' ? (
-        <label className="flex items-center gap-3 text-[15px]">
+        <label className="flex min-h-14 items-center gap-3 rounded-row bg-brand-soft px-4 py-3 text-[15px] font-semibold text-brand-ink">
           <input
             type="checkbox"
             name="createAccount"

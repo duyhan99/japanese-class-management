@@ -18,7 +18,11 @@ export function RecordStatusForm({ studentId, active }: { studentId: string; act
       <p className="text-muted-foreground">{active ? r.activeNote : r.inactiveNote}</p>
       <input type="hidden" name="studentId" value={studentId} />
       <input type="hidden" name="active" value={active ? 'false' : 'true'} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} self-start`}>
+      <button
+        type="submit"
+        disabled={pending}
+        className={`${active ? ui.btnDanger : ui.btnSecondary} self-start`}
+      >
         {active ? r.deactivate : r.reactivate}
       </button>
       {state.message ? (

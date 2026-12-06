@@ -22,7 +22,7 @@ export function RequestActions({ requestId, name }: { requestId: string; name: s
       <div className="flex flex-wrap items-start gap-2">
         <form action={action}>
           <input type="hidden" name="requestId" value={requestId} />
-          <button type="submit" disabled={busy} className={`${ui.btnPrimary} h-11`}>
+          <button type="submit" disabled={busy} className={`${ui.btnPrimary}`}>
             {pending ? t.approving : t.approve}
           </button>
         </form>
@@ -43,11 +43,7 @@ export function RequestActions({ requestId, name }: { requestId: string; name: s
             {rejState.fieldErrors?.reason ? (
               <p className="text-sm text-danger">{rejState.fieldErrors.reason}</p>
             ) : null}
-            <button
-              type="submit"
-              disabled={busy}
-              className={`${ui.btnSecondary} self-start text-danger`}
-            >
+            <button type="submit" disabled={busy} className={`${ui.btnDanger} self-start`}>
               {rejPending ? t.rejecting : t.rejectConfirm}
             </button>
           </form>

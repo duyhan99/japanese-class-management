@@ -134,6 +134,24 @@ export function weekdayVi(localDate: LocalDate): string {
   return VI_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
 }
 
+const JA_WEEKDAYS = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'] as const;
+
+/** Japanese weekday of a local date (`yyyy-MM-dd`), e.g. "月曜日" (decorative eyebrow). */
+export function weekdayJa(localDate: LocalDate): string {
+  const { year, month, day } = parseLocalDate(localDate);
+  return JA_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+}
+
+export type DayPeriod = 'morning' | 'afternoon' | 'evening';
+
+/** Part of the day in BUSINESS_TZ for greetings: before 11:00, before 18:00, then evening. */
+export function dayPeriod(now: Instant = Date.now()): DayPeriod {
+  const { hour } = zonedParts(now);
+  if (hour >= 4 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 18) return 'afternoon';
+  return 'evening';
+}
+
 /** "Thứ Hai, 07/12/2026" for an instant in BUSINESS_TZ. */
 export function formatLongDate(instant: Instant): string {
   const local = toLocalDate(instant);

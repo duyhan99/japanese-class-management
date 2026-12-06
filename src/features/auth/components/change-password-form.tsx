@@ -14,21 +14,16 @@ const initialState: FormState = { error: null };
 function Rule({ met, children }: { met: boolean; children: React.ReactNode }) {
   return (
     <li
-      className={`flex items-center gap-2 text-sm ${met ? 'text-success' : 'text-muted-foreground'}`}
+      className={`flex items-center gap-2.5 text-sm ${met ? 'text-success' : 'text-muted-foreground'}`}
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={met ? 2.4 : 2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <span
         aria-hidden="true"
+        className={`grid size-5.5 flex-none place-items-center rounded-full text-xs ${
+          met ? 'bg-success-bg' : 'bg-neutral-bg'
+        }`}
       >
-        {met ? <path d="M5 12l5 5 9-10" /> : <circle cx="12" cy="12" r="7" />}
-      </svg>
+        {met ? '✓' : '○'}
+      </span>
       <span>{children}</span>
       <span className="sr-only">{met ? '✓' : ''}</span>
     </li>
@@ -48,7 +43,7 @@ export function ChangePasswordForm() {
         label={vi.changePassword.newPassword}
         onValueChange={setPassword}
       />
-      <ul className="flex flex-col gap-2 rounded-xl bg-brand-soft p-3.5" aria-live="polite">
+      <ul className="flex flex-col gap-2 rounded-row bg-background px-3.5 py-3" aria-live="polite">
         <Rule met={password.length >= PASSWORD_MIN_LENGTH}>{vi.changePassword.ruleLength}</Rule>
         <Rule met={password.length > 0 && password === confirm}>{vi.changePassword.ruleMatch}</Rule>
       </ul>

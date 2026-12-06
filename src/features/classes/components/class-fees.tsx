@@ -33,7 +33,7 @@ function DeleteFee({ feeId }: { feeId: string }) {
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="feeId" value={feeId} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} h-9 text-danger`}>
+      <button type="submit" disabled={pending} className={`${ui.btnDanger}`}>
         {t.delete}
       </button>
       {state.ok ? null : <FormMessage state={state} />}

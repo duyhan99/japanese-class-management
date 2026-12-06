@@ -30,7 +30,7 @@ export function RequestClassForm({ classId, view }: { classId: string; view: MyR
             }}
           >
             <input type="hidden" name="requestId" value={view.requestId} />
-            <button type="submit" disabled={canPending} className={`${ui.btnSecondary} h-10`}>
+            <button type="submit" disabled={canPending} className={`${ui.btnSecondary}`}>
               {canPending ? t.cancelling : t.cancel}
             </button>
           </form>
@@ -50,7 +50,7 @@ export function RequestClassForm({ classId, view }: { classId: string; view: MyR
         </div>
       ) : null}
       <details>
-        <summary className={`${ui.btnPrimary} h-11 cursor-pointer list-none`}>{t.request}</summary>
+        <summary className={`${ui.btnPrimary} cursor-pointer list-none`}>{t.request}</summary>
         <form action={reqAction} className="mt-3 flex flex-col gap-2">
           <input type="hidden" name="classId" value={classId} />
           <label className={ui.label}>

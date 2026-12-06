@@ -40,7 +40,11 @@ export function AccountRowActions({
         <form action={activeAction}>
           <input type="hidden" name="profileId" value={profileId} />
           <input type="hidden" name="active" value={isInactive ? 'true' : 'false'} />
-          <button type="submit" disabled={activePending} className={ui.btnSecondary}>
+          <button
+            type="submit"
+            disabled={activePending}
+            className={isInactive ? ui.btnSecondary : ui.btnDanger}
+          >
             {isInactive ? vi.accounts.actions.reactivate : vi.accounts.actions.deactivate}
           </button>
         </form>

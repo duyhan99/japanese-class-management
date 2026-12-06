@@ -80,7 +80,7 @@ export function ClassSchedule({
         )}
         {readOnly ? null : (
           <details>
-            <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>
+            <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>
               {t.slots.add}
             </summary>
             <div className="mt-3">
@@ -106,7 +106,7 @@ export function ClassSchedule({
 
       {readOnly ? null : (
         <details className="flex flex-col gap-3">
-          <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>
+          <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>
             {t.session.add}
           </summary>
           <p className="mt-3 text-sm text-muted-foreground">{t.session.addIntro}</p>

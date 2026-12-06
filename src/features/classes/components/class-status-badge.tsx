@@ -5,9 +5,9 @@ import type { ClassStatus } from '../logic';
 
 const look: Record<ClassStatus, { tone: BadgeTone; mark: string }> = {
   draft: { tone: 'neutral', mark: '✎' },
-  open: { tone: 'success', mark: '●' },
-  in_progress: { tone: 'brand', mark: '▶' },
-  closed: { tone: 'warning', mark: '■' },
+  open: { tone: 'brand', mark: '●' },
+  in_progress: { tone: 'success', mark: '▶' },
+  closed: { tone: 'neutral', mark: '■' },
   archived: { tone: 'neutral', mark: '▣' },
 };
 

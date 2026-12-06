@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   AVATAR_MAX_BYTES,
+  AVATAR_TONES,
+  avatarTone,
   ageOn,
   avatarObjectPath,
   avatarProblem,
@@ -124,5 +126,17 @@ describe('search', () => {
   it('empty query matches everything; unknown words match nothing', () => {
     expect(matchesStudentQuery(mai, '  ')).toBe(true);
     expect(matchesStudentQuery(mai, 'khoa')).toBe(false);
+  });
+});
+
+describe('avatarTone', () => {
+  it('is stable for a name and ignores surrounding spaces', () => {
+    expect(avatarTone('Nguyễn Thị Mai')).toBe(avatarTone('  Nguyễn Thị Mai '));
+    expect(AVATAR_TONES).toContain(avatarTone('Trần Minh Khoa'));
+  });
+
+  it('spreads different names over more than one tone', () => {
+    const names = ['Mai', 'Khoa', 'Hà', 'Lan', 'Minh', 'Tuấn', 'Vy', 'Huế'];
+    expect(new Set(names.map(avatarTone)).size).toBeGreaterThan(1);
   });
 });

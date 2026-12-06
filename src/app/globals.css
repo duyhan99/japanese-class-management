@@ -29,6 +29,17 @@
   --neutral-bg: #eceff2;
   --neutral: #3b4852;
 
+  /* design.md (Aqua Splash × Sticker, 06-Dec-2026) */
+  --accent-torii: #d2452f; /* decoration only: hanko logo, Japanese eyebrow, torii */
+  --danger-border: #e8b4aa;
+  --tip-bg: #fffbf2;
+  --tip-border: #f1e3be;
+  --class-n4: #f2c66d;
+  --avatar-sky-bg: #d3ecf5;
+  --avatar-sky: #1e5f86;
+  --avatar-pink-bg: #f3c9d1;
+  --avatar-pink: #6b2b38;
+
   --radius: 0.75rem;
 }
 
@@ -53,7 +64,26 @@
   --color-danger: var(--danger);
   --color-neutral-bg: var(--neutral-bg);
   --color-neutral: var(--neutral);
+  --color-accent-torii: var(--accent-torii);
+  --color-danger-border: var(--danger-border);
+  --color-tip-bg: var(--tip-bg);
+  --color-tip-border: var(--tip-border);
+  --color-class-n4: var(--class-n4);
+  --color-avatar-sky-bg: var(--avatar-sky-bg);
+  --color-avatar-sky: var(--avatar-sky);
+  --color-avatar-pink-bg: var(--avatar-pink-bg);
+  --color-avatar-pink: var(--avatar-pink);
   --radius-md: var(--radius);
+  --radius-control: 12px;
+  --radius-row: 14px;
+  --radius-card: 20px;
+  --radius-hero: 24px;
+  --shadow-sticker: 0 0 0 3px #ffffff, 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-press: 0 3px 0 var(--primary-hover);
+  --shadow-lift: 0 10px 24px rgb(27 35 40 / 0.08);
+  --shadow-float: 0 8px 24px rgb(27 35 40 / 0.12);
+  --shadow-form: 0 24px 60px rgb(27 35 40 / 0.2);
+  --drop-shadow-mochi: 0 4px 6px rgb(27 35 40 / 0.22);
   --font-sans: var(--font-be-vietnam), var(--font-noto-jp), system-ui, sans-serif;
   --font-jp: var(--font-noto-jp), var(--font-be-vietnam), sans-serif;
 }
@@ -75,5 +105,41 @@
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+  }
+
+  /* Mascot motion (design.md 3.2). Off for people who ask for less motion. */
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(6px, -10px);
+    }
+  }
+  .anim-bob {
+    animation: bob 3.2s ease-in-out infinite;
+  }
+  .anim-drift {
+    animation: drift 2.6s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-bob,
+    .anim-drift {
+      animation: none;
+    }
   }
 }

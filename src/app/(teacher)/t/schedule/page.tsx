@@ -1,17 +1,23 @@
 import Link from 'next/link';
 
-import { ui } from '@/components/ui/styles';
-import { isLocalDate, type ClassStatus } from '@/features/classes/logic';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
+import { Mochi } from '@/components/shared/mochi';
+import { PageHeader } from '@/components/shared/page-header';
+import { classToneBg, classToneBlock, ui } from '@/components/ui/styles';
+import { classTone, isLocalDate, type ClassStatus } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
 import { BulkCancelForm } from '@/features/schedule/components/bulk-cancel-form';
-import { SessionLine } from '@/features/schedule/components/session-line';
-import { groupBy, sessionState } from '@/features/schedule/logic';
+import { sessionState } from '@/features/schedule/logic';
 import { listSessions } from '@/features/schedule/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import {
   addLocalDays,
+  formatDateTime,
   formatLocalDate,
+  formatTime,
+  isoWeekday,
   mondayOf,
   nowMs,
   toLocalDate,
@@ -23,7 +29,7 @@ import {
 const t = vi.schedule.teacher;
 const CANCELLABLE: readonly ClassStatus[] = ['draft', 'open', 'in_progress'];
 
-/** Every class's sessions for one week (Mon–Sun, business time zone). */
+/** Every class's sessions for one week (Mon–Sun, business time zone), as a 7-day grid. */
 export default async function SchedulePage({
   searchParams,
 }: {
@@ -45,82 +51,179 @@ export default async function SchedulePage({
     ),
     listClasses('current'),
   ]);
-  const days = groupBy(sessions, (s) => toLocalDate(s.startAt));
+  const days = Array.from({ length: 7 }, (_, i) => addLocalDays(monday, i));
+  const byDay = new Map<string, typeof sessions>();
+  for (const s of sessions) {
+    const d = toLocalDate(s.startAt);
+    byDay.set(d, [...(byDay.get(d) ?? []), s]);
+  }
+  const weekClasses = [...new Map(sessions.map((s) => [s.classId, s])).values()];
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t.intro}</p>
-      </div>
-
-      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">
-            {t.week(formatLocalDate(monday), formatLocalDate(sunday))}
-          </h2>
-          <nav className="flex flex-wrap gap-2">
+    <>
+      <PageHeader
+        ja={vi.ja.schedule}
+        title={t.title}
+        intro={t.intro}
+        actions={
+          <nav
+            aria-label={t.week(formatLocalDate(monday), formatLocalDate(sunday))}
+            className="flex items-center gap-2"
+          >
             <Link
               href={`/t/schedule?week=${addLocalDays(monday, -7)}`}
-              className={`${ui.btnSecondary} h-9 no-underline`}
+              aria-label={t.prev}
+              className={ui.btnIcon}
             >
-              {t.prev}
+              <Icon name="chevronLeft" />
+            </Link>
+            <span className="min-w-52 text-center font-bold tabular-nums">
+              {formatLocalDate(monday).slice(0, 5)} – {formatLocalDate(sunday)}
+            </span>
+            <Link
+              href={`/t/schedule?week=${addLocalDays(monday, 7)}`}
+              aria-label={t.next}
+              className={ui.btnIcon}
+            >
+              <Icon name="chevronRight" />
             </Link>
             {monday === thisMonday ? null : (
-              <Link href="/t/schedule" className={`${ui.btnSoft} h-9 no-underline`}>
+              <Link href="/t/schedule" className={ui.btnSoft}>
                 {t.thisWeek}
               </Link>
             )}
-            <Link
-              href={`/t/schedule?week=${addLocalDays(monday, 7)}`}
-              className={`${ui.btnSecondary} h-9 no-underline`}
-            >
-              {t.next}
-            </Link>
           </nav>
+        }
+      />
+
+      <section
+        aria-label={t.week(formatLocalDate(monday), formatLocalDate(sunday))}
+        className={`${ui.card} flex flex-col gap-3 p-4`}
+      >
+        {weekClasses.length ? (
+          <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
+            {weekClasses.map((s) => (
+              <li key={s.classId} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`size-3 rounded ${classToneBg[classTone(s.classCode)]}`}
+                />
+                {s.classCode} · {s.className}
+              </li>
+            ))}
+            <li className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-3 rounded border border-dashed border-neutral bg-neutral-bg"
+              />
+              {t.legendCancelled}
+            </li>
+          </ul>
+        ) : null}
+        {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
+        <div className="overflow-x-auto">
+          <ol className="grid min-w-[860px] grid-cols-7 gap-2">
+            {days.map((day) => {
+              const list = byDay.get(day) ?? [];
+              const isToday = day === today;
+              return (
+                <li key={day} className="flex flex-col gap-2">
+                  <h2
+                    className={`rounded-control p-2 text-center text-[13px] ${
+                      isToday ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+                    }`}
+                  >
+                    <span className="sr-only">
+                      {weekdayVi(day)}, {formatLocalDate(day)}
+                    </span>
+                    <span aria-hidden="true">
+                      <b className={`block text-[15px] ${isToday ? '' : 'text-foreground'}`}>
+                        {vi.schedule.weekdaysShort[isoWeekday(day)]}
+                      </b>
+                      {formatLocalDate(day).slice(0, 5)}
+                      {isToday ? ` · ${t.today}` : ''}
+                    </span>
+                  </h2>
+                  <ul
+                    className={`flex min-h-72 flex-col gap-1.5 rounded-row bg-background p-1.5 ${
+                      isToday ? 'ring-2 ring-brand ring-inset' : ''
+                    }`}
+                  >
+                    {list.length === 0 ? (
+                      <li className="sr-only">{t.noSessionDay}</li>
+                    ) : (
+                      list.map((s) => {
+                        const state = sessionState(s, now);
+                        const cancelled = state === 'cancelled';
+                        return (
+                          <li key={s.id}>
+                            <Link
+                              href={`/t/classes/${s.classId}`}
+                              className={`flex flex-col gap-0.5 rounded-control p-2.5 text-[13px] no-underline ${
+                                cancelled
+                                  ? 'border border-dashed border-neutral bg-card text-neutral'
+                                  : classToneBlock[classTone(s.classCode)]
+                              }`}
+                            >
+                              <b className={cancelled ? 'line-through' : ''}>
+                                {formatTime(s.startAt)}–{formatTime(s.endAt)}
+                              </b>
+                              <span>{s.className}</span>
+                              {cancelled ? (
+                                <span className="text-xs">
+                                  {s.cancelReason
+                                    ? vi.schedule.cancelledBecause(s.cancelReason)
+                                    : vi.schedule.state.cancelled}
+                                </span>
+                              ) : (
+                                <span className="text-xs">
+                                  {[
+                                    s.topic,
+                                    state === 'done' ? `✓ ${vi.schedule.state.done}` : null,
+                                    s.originalStartAt
+                                      ? vi.schedule.rescheduledFrom(
+                                          formatDateTime(s.originalStartAt),
+                                        )
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ') || s.locationName}
+                                </span>
+                              )}
+                            </Link>
+                          </li>
+                        );
+                      })
+                    )}
+                  </ul>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-        {days.length === 0 ? (
-          <p className="text-muted-foreground">{t.empty}</p>
-        ) : (
-          days.map(([day, list]) => (
-            <div key={day} className="flex flex-col">
-              <h3 className={`font-bold ${day === today ? 'text-primary' : ''}`}>
-                {weekdayVi(day)}, {formatLocalDate(day)}
-              </h3>
-              <ul className="divide-y divide-border">
-                {list.map((s) => (
-                  <li key={s.id}>
-                    <SessionLine
-                      startAt={s.startAt}
-                      endAt={s.endAt}
-                      originalStartAt={s.originalStartAt}
-                      state={sessionState(s, now)}
-                      cancelReason={s.cancelReason}
-                      topic={s.topic}
-                      locationName={s.locationName}
-                      locationMapUrl={s.locationMapUrl}
-                      classLabel={`${s.classCode} · ${s.className}`}
-                      classHref={`/t/classes/${s.classId}`}
-                      showDate={false}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        )}
       </section>
 
-      <section className={`${ui.card} flex flex-col gap-3 p-5 md:p-6`}>
-        <h2 className="text-lg font-bold">{vi.schedule.bulk.heading}</h2>
-        <p className="text-sm text-muted-foreground">{vi.schedule.bulk.intro}</p>
-        <BulkCancelForm
-          today={today}
-          classes={classes
-            .filter((c) => CANCELLABLE.includes(c.status))
-            .map((c) => ({ id: c.id, label: `${c.code} · ${c.name}` }))}
-        />
-      </section>
-    </div>
+      <aside className={`${ui.cardTip} flex items-center gap-4 p-4 md:px-6`}>
+        {sessions.length ? <Mochi className="w-14 flex-none" /> : null}
+        <p className="text-sm">{t.tip}</p>
+      </aside>
+
+      <details className={`${ui.card} group`}>
+        <summary className={ui.summary}>
+          {t.bulkToggle}
+          <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+        </summary>
+        <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+          <h2 className="font-bold">{vi.schedule.bulk.heading}</h2>
+          <p className="text-sm text-muted-foreground">{vi.schedule.bulk.intro}</p>
+          <BulkCancelForm
+            today={today}
+            classes={classes
+              .filter((c) => CANCELLABLE.includes(c.status))
+              .map((c) => ({ id: c.id, label: `${c.code} · ${c.name}` }))}
+          />
+        </div>
+      </details>
+    </>
   );
 }

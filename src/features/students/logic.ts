@@ -112,6 +112,16 @@ export function nameInitial(name: string): string {
   return name.trim().split(/\s+/).pop()?.charAt(0).toUpperCase() || '?';
 }
 
+export const AVATAR_TONES = ['sky', 'cream', 'pink', 'mint'] as const;
+export type AvatarTone = (typeof AVATAR_TONES)[number];
+
+/** Placeholder colour for a person, fixed by their name (design.md 2.1). */
+export function avatarTone(name: string): AvatarTone {
+  let h = 0;
+  for (const ch of name.trim().normalize('NFC')) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length] ?? 'sky';
+}
+
 /** Lower-case, no Vietnamese diacritics (đ → d), single spaces — for search. */
 export function foldForSearch(text: string): string {
   return text

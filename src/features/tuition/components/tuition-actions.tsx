@@ -28,7 +28,7 @@ type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 function Panel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details className="w-full sm:w-auto">
-      <summary className={`${ui.btnSecondary} h-9 cursor-pointer list-none`}>{label}</summary>
+      <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>{label}</summary>
       <div className="mt-3 sm:min-w-80">{children}</div>
     </details>
   );

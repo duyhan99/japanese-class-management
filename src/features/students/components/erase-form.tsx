@@ -24,11 +24,7 @@ export function EraseForm({ studentId, stopped }: { studentId: string; stopped: 
             <input id={`${id}-confirm`} type="checkbox" name="confirm" className="size-5" />
             {t.confirm}
           </label>
-          <button
-            type="submit"
-            disabled={pending}
-            className={`${ui.btnSecondary} self-start text-danger`}
-          >
+          <button type="submit" disabled={pending} className={`${ui.btnDanger} self-start`}>
             {t.submit}
           </button>
         </>

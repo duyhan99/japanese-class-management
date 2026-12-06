@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUSINESS_TZ,
+  dayPeriod,
+  weekdayJa,
   addLocalDays,
   daysBetween,
   isoWeekday,
@@ -124,5 +126,19 @@ describe('local calendar arithmetic (Phase 5)', () => {
   it('days between two dates', () => {
     expect(daysBetween('2026-12-01', '2027-01-01')).toBe(31);
     expect(daysBetween('2027-01-01', '2026-12-31')).toBe(-1);
+  });
+});
+
+describe('weekdayJa / dayPeriod (UI greeting)', () => {
+  it('names the Japanese weekday of a local date', () => {
+    expect(weekdayJa('2026-12-06')).toBe('日曜日');
+    expect(weekdayJa('2026-12-07')).toBe('月曜日');
+  });
+
+  it('picks the part of the day in Viet Nam time, whatever the server zone', () => {
+    expect(dayPeriod('2026-12-06T01:00:00Z')).toBe('morning'); // 08:00 ICT
+    expect(dayPeriod('2026-12-06T04:00:00Z')).toBe('afternoon'); // 11:00 ICT
+    expect(dayPeriod('2026-12-06T11:00:00Z')).toBe('evening'); // 18:00 ICT
+    expect(dayPeriod('2026-12-05T20:30:00Z')).toBe('evening'); // 03:30 ICT
   });
 });

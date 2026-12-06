@@ -126,7 +126,7 @@ export function EndSlotButton({ slotId }: { slotId: string }) {
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="slotId" value={slotId} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} h-9`}>
+      <button type="submit" disabled={pending} className={`${ui.btnSecondary}`}>
         {t.end}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
