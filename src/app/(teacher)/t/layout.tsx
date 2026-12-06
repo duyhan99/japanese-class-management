@@ -1,5 +1,8 @@
+import Link from 'next/link';
+
 import { TeacherNav } from '@/components/shared/teacher-nav';
 import { signOut } from '@/features/auth/actions';
+import { CHANGE_PASSWORD_PATH } from '@/features/auth/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 
@@ -26,6 +29,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         <TeacherNav />
         <div className="mt-auto hidden flex-col gap-1 px-2 pt-6 text-sm md:flex">
           <p className="truncate font-semibold">{user.displayName}</p>
+          <Link href={CHANGE_PASSWORD_PATH} className="text-primary underline">
+            {vi.teacher.nav.changePassword}
+          </Link>
           <form action={signOut}>
             <button type="submit" className="text-primary underline">
               {vi.auth.signOut}
@@ -34,11 +40,16 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         </div>
       </nav>
       <main className="min-w-0 flex-1 px-5 py-7 md:px-10 md:py-8">{children}</main>
-      <form action={signOut} className="px-5 pb-6 md:hidden">
-        <button type="submit" className="text-sm text-primary underline">
-          {vi.auth.signOut}
-        </button>
-      </form>
+      <div className="flex gap-5 px-5 pb-6 text-sm md:hidden">
+        <Link href={CHANGE_PASSWORD_PATH} className="text-primary underline">
+          {vi.teacher.nav.changePassword}
+        </Link>
+        <form action={signOut}>
+          <button type="submit" className="text-primary underline">
+            {vi.auth.signOut}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
