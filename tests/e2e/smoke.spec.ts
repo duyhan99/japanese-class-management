@@ -51,9 +51,10 @@ test('student signs in, lands on the student home and cannot open /t', async ({ 
   await expect(page).toHaveURL(/\/s$/);
 });
 
-// Smoke journey 2, Phase 4 part (DEVELOPMENT-PLAN §3.3): student requests a class,
-// the teacher approves, the class shows under "Lớp của tôi". It changes data, so it
-// runs once (desktop) on a freshly seeded database. Khoa starts with a pending request.
+// Smoke journey 2 (DEVELOPMENT-PLAN §3.3): student requests a class, the teacher
+// approves, the class shows under "Lớp của tôi" and its sessions under "Lịch".
+// It changes data, so it runs once (desktop) on a freshly seeded database.
+// Khoa starts with a pending request; the seed has N5 sessions from today.
 test('student requests a class and the teacher approves it', async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'changes data: desktop run only');
   const student = await (await browser.newContext()).newPage();
@@ -82,6 +83,12 @@ test('student requests a class and the teacher approves it', async ({ browser },
   await student.reload();
   const mine = student.getByRole('region', { name: 'Lớp của tôi' });
   await expect(mine.getByText('N5-2027-01')).toBeVisible();
+
+  // Phase 5: once in the class, the student sees its sessions and where they are (AC5.5).
+  await student.getByRole('link', { name: 'Lịch', exact: true }).click();
+  const upcoming = student.getByRole('region', { name: 'Sắp tới' });
+  await expect(upcoming.getByText('18:00–19:30').first()).toBeVisible();
+  await expect(upcoming.getByText(/Phòng học Lê Lợi/).first()).toBeVisible();
 });
 
 test('inactive account cannot sign in', async ({ page }) => {

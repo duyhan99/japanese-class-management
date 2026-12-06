@@ -6,6 +6,8 @@ import { ClassFees, type FeeRowView } from '@/features/classes/components/class-
 import { ClassForm } from '@/features/classes/components/class-form';
 import { ClassStatusBadge } from '@/features/classes/components/class-status-badge';
 import { ClassStatusForm } from '@/features/classes/components/class-status-form';
+import { ClassSchedule } from '@/features/schedule/components/class-schedule';
+import { getClassSchedule } from '@/features/schedule/queries';
 import { ClassRoster } from '@/features/enrollments/components/class-roster';
 import { enrollableStudents, getClassRoster } from '@/features/enrollments/queries';
 import { feeTimeline, isReadOnly } from '@/features/classes/logic';
@@ -14,7 +16,7 @@ import { classIdSchema } from '@/features/classes/schemas';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { formatVnd } from '@/lib/money';
-import { formatLocalDate, todayLocalDate } from '@/lib/time';
+import { formatLocalDate, nowMs, todayLocalDate } from '@/lib/time';
 
 const c = vi.classes;
 
@@ -22,10 +24,11 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
   await requireRole('teacher');
   const id = classIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const [klass, locations, roster] = await Promise.all([
+  const [klass, locations, roster, schedule] = await Promise.all([
     getClass(id.data),
     locationOptions(),
     getClassRoster(id.data),
+    getClassSchedule(id.data),
   ]);
   if (!klass) notFound();
   const options = await enrollableStudents(new Set(roster.active.map((r) => r.studentId)));
@@ -43,6 +46,7 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
       : locations;
 
   const today = todayLocalDate();
+  const now = nowMs();
   const timeline = feeTimeline(klass.fees, today);
   const view =
     (kind: FeeRowView['kind']) =>
@@ -87,6 +91,21 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
           history={roster.history}
           pending={roster.pending}
           options={options}
+        />
+      </section>
+
+      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+        <h2 className="text-lg font-bold">{vi.schedule.heading}</h2>
+        <ClassSchedule
+          classId={klass.id}
+          classStatus={klass.status}
+          startDate={klass.startDate}
+          endDate={klass.endDate}
+          today={today}
+          now={now}
+          slots={schedule.slots}
+          sessions={schedule.sessions}
+          locations={locations.filter((l) => l.isActive)}
         />
       </section>
 

@@ -80,12 +80,12 @@ PBR-SCH-04	Every session has a location.	PROPOSED
 PBR-SCH-05	Store timestamptz; display in Asia/Ho_Chi_Minh.	PROPOSED (consistent with CBR-11)
 BR-SCH-06	A weekly slot = weekday + local start/end time + location + effective date range. Changing a slot affects only sessions not yet generated; existing future sessions are changed explicitly.	PROPOSED (NEW)
 BR-SCH-07	Session generation is teacher-triggered for a date range and idempotent (no duplicates for the same slot + date).	PROPOSED (NEW; Arch §11)
-BR-SCH-08	Session statuses: Scheduled, Completed, Cancelled. "Rescheduled" is not a status — rescheduling changes time and keeps original_start_at.	PROPOSED (NEW)
+BR-SCH-08	Session statuses: Scheduled, Cancelled. "Completed" is derived (a scheduled session whose end has passed; no attendance, OD-37). "Rescheduled" is not a status — rescheduling changes time and keeps original_start_at.	IMPLEMENTED (Phase 5)
 BR-SCH-09	A session with attendance records cannot be deleted; it can only be cancelled. Sessions without attendance can be deleted only while Scheduled and in the future (or never — OD-19).	PROPOSED (NEW)
 BR-SCH-10	Cancelling a session requires a reason; existing attendance (e.g., early check-ins) is kept and shown as void-by-cancellation.	PROPOSED (NEW)
 BR-SCH-11	Session duration ≤ 12 h and on a single local calendar day (sanity limit).	PROPOSED (NEW)
-BR-SCH-12	Overlap of teacher sessions or location bookings.	OPEN — OD-33 (recommend warn)
-BR-SCH-13	Who proposes/confirms flexible sessions; no-shows.	OPEN — OD-09, OD-20
+BR-SCH-12	Scheduled sessions of the Teacher may not overlap (any class, any location).	DECIDED — OD-33: block (06-Dec-2026)
+BR-SCH-13	Only the Teacher creates sessions (weekly or one-off); students see them read-only; no no-show tracking. 1:1 = class with capacity 1.	DECIDED — OD-09, OD-20 (06-Dec-2026)
 1.6 Attendance
 ID	Rule	Status
 PBR-ATT-01	Attendance keyed to Enrollment + LessonSession.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
@@ -201,7 +201,7 @@ E-11	Weekly slot changed after sessions generated.	Existing sessions unchanged; 
 E-12	Session rescheduled to a time when students already checked in.	Block reschedule if attendance exists, or require teacher confirmation to keep it; recommend block.
 E-13	Session crossing midnight.	Rejected (BR-SCH-11).
 E-14	Public holiday (Tết) falls on a weekly slot.	Teacher cancels those sessions (bulk cancel by date range). Holiday calendar not in MVP.
-E-15	Two classes at the same time / location.	Warning (OD-33).
+E-15	Two classes at the same time / location.	Rejected (OD-33: block).
 E-16	Device timezone differs from Asia/Ho_Chi_Minh (student travelling).	All times displayed in business TZ with explicit label.
 3.3 Attendance
 #	Scenario	Expected behaviour
@@ -252,7 +252,7 @@ OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic re
 OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	✅ DECIDED 06-Dec-2026: effective-dated class fee (snapshot on tuition); no per-student override
 OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
 OD-08	Withdrawal & re-enrollment	4	H	—	✅ DECIDED 06-Dec-2026: teacher-only withdrawal (optional reason); re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials; a direct enrollment added by mistake may be deleted
-OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP
+OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP — DECIDED 06-Dec-2026
 OD-10	Attendance correction	6	M	—	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-11	Assignment rules & file limits	8	M	—	Late allowed & flagged; resubmit until graded; due date optional; 20 MB, allow-list
 OD-12	Currency & payment methods	7	H	—	Currency = VND decided via OD-26. Still open: methods (rec. Cash, Bank transfer, Other); proof optional; void for mistakes
@@ -263,7 +263,7 @@ OD-16	Hosting & environments	1 / 9	H	—	✅ DECIDED 05-Dec-2026: Netlify Free +
 OD-17	Test toolchain	1	H	—	✅ DECIDED 05-Dec-2026: Vitest (logic), pgTAP (DB/RLS), Playwright smoke only, GitHub Actions; reduced scope (ARCHITECTURE §10)
 OD-18	Backup & recovery	9	H	—	Daily encrypted pg_dump via GitHub Actions to off-platform storage, monthly file sync, restore drill (ARCHITECTURE §9.1)
 OD-19	Retention & deletion	9	M	Hard / soft / anonymize	Soft-delete/deactivate; anonymize on verified request after retention period
-OD-20	Meaning & billing of individual lessons	5	H	Ad-hoc session of a class / standalone lesson	1:1 = class with capacity 1, billed monthly
+OD-20	Meaning & billing of individual lessons	5	H	Ad-hoc session of a class / standalone lesson	1:1 = class with capacity 1, billed monthly — DECIDED 06-Dec-2026
 OD-21	Class catalog visibility	4	H	—	✅ DECIDED 06-Dec-2026: Open + In progress classes; code, name, level, description, dates, location, seats left; no fee (OD-36), no other students
 OD-22	Teacher direct enrollment	4	H	—	✅ DECIDED 06-Dec-2026: yes, audited; includes students without a login
 OD-23	Due date & overdue	7	H	—	Configurable due day (e.g., 10th)
@@ -276,5 +276,5 @@ OD-29	P1 release requirement	9	M	—	Release 1 = P0 + dashboards
 OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit balance
 OD-31	Student profile self-edit	3	L	—	✅ DECIDED 06-Dec-2026: name (one name, seen everywhere) + avatar (JPG/PNG/WebP ≤ 2 MB, private); more later
 OD-32	Quantitative NFRs	9	L	—	REQUIREMENTS-REVIEW §1.3
-OD-33	Schedule conflicts	5	M	Warn / block	Warn
+OD-33	Schedule conflicts	5	M	Warn / block	Block — DECIDED 06-Dec-2026 (owner)
 OD-34	Class lifecycle & archive	3	H	—	✅ DECIDED 06-Dec-2026: Draft→Open→In progress→Closed→Archived (+ In progress→Open, Draft/Open→Closed; Draft deletable); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments

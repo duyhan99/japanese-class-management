@@ -3,12 +3,15 @@ import { ui } from '@/components/ui/styles';
 /** Labelled input with hint and inline error (aria-describedby / aria-invalid). */
 export function Field({
   name,
+  idPrefix = 'f',
   label,
   hint,
   error,
   children,
 }: {
   name: string;
+  /** Distinguishes ids when the same form appears more than once on a page. */
+  idPrefix?: string;
   label: string;
   hint?: string;
   error?: string;
@@ -19,7 +22,7 @@ export function Field({
     'aria-describedby'?: string;
   }) => React.ReactNode;
 }) {
-  const id = `f-${name}`;
+  const id = `${idPrefix}-${name}`;
   const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
     .filter(Boolean)
     .join(' ');

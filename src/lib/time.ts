@@ -229,3 +229,51 @@ export function zonedToInstant(
   guess = wallAsUtc - offsetMs(guess, timeZone);
   return new Date(guess);
 }
+
+// ---------------------------------------------------------------------------
+// Local calendar arithmetic (dates only, no time zone involved)
+// ---------------------------------------------------------------------------
+
+/** `localDate` plus `days` (may be negative), as `yyyy-MM-dd`. */
+export function addLocalDays(localDate: LocalDate, days: number): LocalDate {
+  const { year, month, day } = parseLocalDate(localDate);
+  const d = new Date(Date.UTC(year, month - 1, day + days));
+  return `${pad4(d.getUTCFullYear())}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+/** ISO weekday of a local date: Monday = 1 … Sunday = 7. */
+export function isoWeekday(localDate: LocalDate): number {
+  const { year, month, day } = parseLocalDate(localDate);
+  const js = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return js === 0 ? 7 : js;
+}
+
+/** The Monday of the ISO week containing `localDate`. */
+export function mondayOf(localDate: LocalDate): LocalDate {
+  return addLocalDays(localDate, 1 - isoWeekday(localDate));
+}
+
+/** Whole days from `from` to `to` (to − from). */
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  const a = parseLocalDate(from);
+  const b = parseLocalDate(to);
+  return Math.round(
+    (Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000,
+  );
+}
+
+/** True for a valid `HH:mm` (seconds not accepted: form inputs send HH:mm). */
+export function isLocalTimeString(input: string): boolean {
+  if (!/^\d{2}:\d{2}$/.test(input)) return false;
+  try {
+    parseLocalTime(input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Current instant in epoch milliseconds (request time, for server components). */
+export function nowMs(): number {
+  return Date.now();
+}

@@ -133,7 +133,7 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Does a Student need to request or confirm a session?
 - How are cancellations and no-shows handled?
 
-**Status:** OPEN.
+**Status:** DECIDED — 06 December 2026 (owner): **only the Teacher creates sessions**, weekly or one-off (make-up / extra lessons). Students do not propose, request or confirm sessions; they see their classes' sessions read-only. The Teacher cancels a session with a reason (shown to students). No-shows are not tracked (no attendance, OD-37).
 
 ### OD-10 — Attendance Correction
 
@@ -232,6 +232,14 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 **Decision:** No partial payments: one payment settles a monthly tuition record in full (payment amount = amount due). Statuses: Upcoming, Unpaid, Paid, Overdue, Waived (no Partial). A payment recorded by mistake is voided with a reason (append-only, audited) and recorded again. Supersedes PBR-FEE-03 (multiple partial payments).
 
 **Follow-up (owner):** after monthly tuition exists, the owner wants to add a **bank QR code** for payment. Remind the owner when Phase 7 is done; how it is shown (OD-36: students see no tuition data) is decided then.
+
+### OD-20 — Individual (1:1) Lessons
+
+**Status:** DECIDED — 06 December 2026 (owner): a 1:1 course is **a class with capacity 1**, billed monthly like any class. No separate "individual lesson" entity.
+
+### OD-33 — Schedule Conflicts
+
+**Status:** DECIDED — 06 December 2026 (owner): **block.** The one Teacher teaches one session at a time: two scheduled sessions (any classes, any locations) may not overlap. Enforced by the database (exclusion constraint on scheduled sessions); the UI names the conflicting class and time. Session generation skips a conflicting date and reports it in the preview. Cancelled sessions do not count. Edge case E-15 is now "rejected".
 ## 4. Technical Decisions for Phase 0
 
 ### OD-15 — Final Technology Stack
@@ -297,5 +305,8 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | BR-CLS-04 | Dropped: capacity may go below the active count | Project owner | 2026-12-06 |
 | OD-06 | Effective-dated class fee only (Phase 3c); tuition snapshots the fee in force; no per-student override | Project owner | 2026-12-06 |
 | OD-37 | Attendance dropped from the MVP (Phase 6 removed; OD-03, OD-04, OD-10, OD-27 moot) | Project owner | 2026-12-06 |
+| OD-09 | Only the Teacher creates sessions (weekly or one-off); students read-only; no no-show tracking | Project owner | 2026-12-06 |
+| OD-20 | 1:1 = class with capacity 1, billed monthly | Project owner | 2026-12-06 |
+| OD-33 | Overlapping scheduled sessions are blocked (database constraint) | Project owner | 2026-12-06 |
 | OD-38 | Tuition paid in full: one payment per tuition record, no partial payments; bank QR code to be added after Phase 7 | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |

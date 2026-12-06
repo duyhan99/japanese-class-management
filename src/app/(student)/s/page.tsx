@@ -3,14 +3,29 @@ import Link from 'next/link';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
 import { getMyClasses } from '@/features/enrollments/student-queries';
+import { getMySessions } from '@/features/schedule/student-queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { todayLongDate } from '@/lib/time';
+import {
+  addLocalDays,
+  formatLongDate,
+  formatTime,
+  nowMs,
+  todayLocalDate,
+  todayLongDate,
+} from '@/lib/time';
 
 export default async function StudentHomePage() {
   const user = await requireRole('student');
-  const active = (await getMyClasses()).filter((c) => c.status === 'active').length;
+  const today = todayLocalDate();
+  const now = nowMs();
+  const [classes, sessions] = await Promise.all([
+    getMyClasses(),
+    getMySessions(today, addLocalDays(today, 60)),
+  ]);
+  const active = classes.filter((c) => c.status === 'active').length;
+  const next = sessions.find((s) => s.status === 'scheduled' && Date.parse(s.endAt) > now);
   const firstName = user.displayName.trim().split(/\s+/).pop() ?? user.displayName;
 
   return (
@@ -25,7 +40,35 @@ export default async function StudentHomePage() {
         <p className="text-[13px] font-semibold tracking-wide text-brand-ink uppercase">
           {vi.student.home.nextSessionTitle}
         </p>
-        <p className="text-foreground">{vi.student.home.nextSessionEmpty}</p>
+        {next ? (
+          <>
+            <p className="text-xl font-bold text-foreground">
+              {formatLongDate(next.startAt)} · {formatTime(next.startAt)}–{formatTime(next.endAt)}
+            </p>
+            <p className="text-foreground">
+              {next.classCode} · {next.className}
+              {next.topic ? ` · ${next.topic}` : ''}
+            </p>
+            <p className="text-brand-ink">
+              {next.locationAddress
+                ? `${next.locationName} – ${next.locationAddress}`
+                : next.locationName}
+              {next.locationMapUrl ? (
+                <>
+                  {' · '}
+                  <a href={next.locationMapUrl} target="_blank" rel="noopener noreferrer">
+                    {vi.student.schedule.map}
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </>
+        ) : (
+          <p className="text-foreground">{vi.student.home.nextSessionEmpty}</p>
+        )}
+        <Link href="/s/schedule" className={`${ui.btnSecondary} self-start no-underline`}>
+          {vi.student.home.seeSchedule}
+        </Link>
       </section>
       <section className={`${ui.card} flex flex-col gap-3 p-5`}>
         <p>{vi.student.home.myClasses(active)}</p>

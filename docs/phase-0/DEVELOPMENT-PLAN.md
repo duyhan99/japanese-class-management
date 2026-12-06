@@ -88,14 +88,15 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 **Tests:** boundary capacity N-1/N/N+1; null capacity; request for draft/closed class; withdrawn student re-request (OD-08); student calling approve RPC → denied.
 
 ### Phase 5 — Scheduling & lesson sessions
-**Deliverables:** weekly slots; teacher-triggered generation with preview; flexible sessions; reschedule (keeps original time); cancel with reason; bulk cancel by date range; teacher & student calendar/list views showing location; conflict warnings (OD-33).
+**Deliverables:** weekly slots; teacher-triggered generation with preview; flexible sessions; reschedule (keeps original time); cancel with reason; bulk cancel by date range; teacher & student calendar/list views showing location; overlapping sessions blocked (OD-33). Only the Teacher creates sessions (OD-09); 1:1 = class with capacity 1 (OD-20).
+**As built (06-Dec-2026):** statuses Scheduled / Cancelled only — "done" is derived from the end time (no attendance, OD-37); closing a class cancels its future scheduled sessions with reason "Lớp đã đóng"; a future, still-scheduled session made by mistake can be deleted, anything else is cancelled.
 **Acceptance criteria**
 - AC5.1 Generating sessions for a range twice creates no duplicates.
 - AC5.2 A slot "Mon 18:00–19:30" generates sessions whose stored instants equal 11:00–12:30 UTC and display as 18:00–19:30.
 - AC5.3 end ≤ start, > 12 h, or missing location is rejected.
 - AC5.4 Reschedule keeps `original_start_at`; cancel requires a reason; neither deletes the session.
 - AC5.5 Students see sessions and locations only for classes with an active enrollment (and history per OD-08).
-**Tests:** month boundaries; slot effective_to cutting a range; session at 23:00 local; overlap warnings; student of class A requests session of class B → no rows.
+**Tests:** month boundaries; slot effective_to cutting a range; session at 23:00 local; overlap blocked (OD-33); student of class A requests session of class B → no rows.
 
 ### Phase 6 — Attendance — REMOVED
 Dropped by the owner on 06-Dec-2026 (OD-37). No attendance tables, check-in or roster. OD-03, OD-04, OD-10, OD-27 are moot.

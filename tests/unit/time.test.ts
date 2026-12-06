@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUSINESS_TZ,
+  addLocalDays,
+  daysBetween,
+  isoWeekday,
+  mondayOf,
   billingMonthOf,
   formatBillingMonth,
   formatDate,
@@ -101,5 +105,24 @@ describe('time — Vietnamese long dates', () => {
   it('uses the business date, not the machine date', () => {
     // 2026-12-06T17:30Z is already Monday 07/12 00:30 in Viet Nam.
     expect(formatLongDate('2026-12-06T17:30:00Z')).toBe('Thứ Hai, 07/12/2026');
+  });
+});
+
+describe('local calendar arithmetic (Phase 5)', () => {
+  it('adds days across month and year ends and leap days', () => {
+    expect(addLocalDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addLocalDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addLocalDays('2027-03-01', -1)).toBe('2027-02-28');
+  });
+  it('ISO weekday and Monday of the week', () => {
+    expect(isoWeekday('2030-01-07')).toBe(1); // Monday
+    expect(isoWeekday('2030-01-13')).toBe(7); // Sunday
+    expect(mondayOf('2030-01-13')).toBe('2030-01-07');
+    expect(mondayOf('2030-01-07')).toBe('2030-01-07');
+    expect(mondayOf('2027-01-01')).toBe('2026-12-28');
+  });
+  it('days between two dates', () => {
+    expect(daysBetween('2026-12-01', '2027-01-01')).toBe(31);
+    expect(daysBetween('2027-01-01', '2026-12-31')).toBe(-1);
   });
 });

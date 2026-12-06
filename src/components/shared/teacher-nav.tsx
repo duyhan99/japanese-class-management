@@ -8,6 +8,7 @@ import { vi } from '@/lib/i18n/vi';
 const items = [
   { href: '/t', label: vi.teacher.nav.dashboard, exact: true },
   { href: '/t/students', label: vi.teacher.nav.students, exact: false },
+  { href: '/t/schedule', label: vi.teacher.nav.schedule, exact: false },
   { href: '/t/classes', label: vi.teacher.nav.classes, exact: false },
   { href: '/t/requests', label: vi.teacher.nav.requests, exact: false },
   { href: '/t/locations', label: vi.teacher.nav.locations, exact: false },
