@@ -7,7 +7,7 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 
 - BRD, MVP Scope and Business Rules are the source of truth. Never invent or silently change a business rule.
 - Before implementing anything touching an **OPEN** decision (see `docs/05-OPEN-DECISIONS.md` and the Project's `phase-0/BUSINESS-RULES-REVIEW.md` §5), stop and ask, or implement the documented policy-neutral form (settings / manual input) and say so in the PR.
-- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
+- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle (+ Draft/Open → Closed, delete Draft); OD-36 fees/tuition/payments **teacher only** (no student access) — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
 - Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
 
 ## Cloud-only workflow (owner decision, 05-Dec-2026)

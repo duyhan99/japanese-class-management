@@ -188,6 +188,14 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 - Closing or archiving a class **automatically cancels** its pending enrollment requests (the Teacher's action is not blocked).
 - Closing a class sets its **Active enrollments to Completed**; attendance and tuition history stay unchanged.
 
+### OD-36 — Tuition Visible to Students
+
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** For now, class fees, monthly tuition and payments are visible to the **Teacher only**. Students see no fee, tuition or payment information anywhere: not the class catalogue, not a tuition page, not the dashboard. This may be reopened later; adding student read access then is a new RLS policy plus a page, with no change to the data model.
+
+**Consequences:** Phase 3c `class_fees` has no student access. In Phase 7 the "student tuition page" deliverable is dropped; AC7.6 becomes "a student cannot read any tuition or payment row"; smoke journey 4 ends with the teacher seeing Paid, and journey 5 checks that a student gets no tuition data. In OD-08, withdrawn students keep read access to their attendance and grades only.
+
 ## 4. Technical Decisions for Phase 0
 
 ### OD-15 — Final Technology Stack
@@ -245,5 +253,6 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-07 | Capacity optional (pre-filled 10); over-capacity approval allowed after confirmation; no waitlist | Project owner | 2026-12-06 |
 | OD-25 | Student record without login allowed; no guardian information | Project owner | 2026-12-06 |
 | OD-31 | Student edits own name (one name, seen everywhere) and avatar (JPG/PNG/WebP ≤ 2 MB, private) | Project owner | 2026-12-06 |
+| OD-36 | Class fees, tuition and payments visible to the Teacher only (students see none, for now) | Project owner | 2026-12-06 |
 | OD-34 | Draft → Open → In progress → Closed → Archived (+ In progress → Open, Draft/Open → Closed); Draft classes may be deleted; requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |

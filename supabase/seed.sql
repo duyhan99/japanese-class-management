@@ -67,3 +67,8 @@ insert into public.classes (id, code, name, level, capacity, start_date, end_dat
   ('66666666-0000-4000-8000-000000000001', 'N5-2027-01', 'Tiếng Nhật sơ cấp N5 — tối thứ 2, 4', 'N5', 10, '2027-01-04', '2027-06-30', '55555555-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111'),
   ('66666666-0000-4000-8000-000000000002', 'N4-2027-01', 'Tiếng Nhật N4 にほんご', 'N4', null, null, null, '55555555-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111');
 update public.classes set status = 'open' where id = '66666666-0000-4000-8000-000000000001';
+
+-- Phase 3c: class fees (teacher only, OD-36). One in force, one upcoming.
+insert into public.class_fees (class_id, monthly_fee, effective_from, note, created_by) values
+  ('66666666-0000-4000-8000-000000000001', 1200000, '2026-12-01', null, '11111111-1111-4111-8111-111111111111'),
+  ('66666666-0000-4000-8000-000000000001', 1500000, '2027-07-01', 'Tăng học phí từ tháng 7', '11111111-1111-4111-8111-111111111111');
