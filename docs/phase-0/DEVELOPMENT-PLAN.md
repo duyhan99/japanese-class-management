@@ -21,8 +21,8 @@ Refines the sequence in `02-MVP-SCOPE.md` §7. Main change: the **authorization/
 | 0 | Planning (this) | — | — | — |
 | 1 | Foundation & tooling | P0 | Phase 0 approval | ✅ OD-15, OD-16, OD-17, OD-26 all decided |
 | 2 | Auth, profiles, RBAC, RLS harness | P0 | 1 | **OD-14** |
-| 3 | Students, classes, locations, fees | P0 | 2 | OD-25, OD-34, OD-07 (capacity part), OD-31 |
-| 4 | Enrollment lifecycle | P0 | 3 | OD-07, **OD-08**, OD-21, OD-22 |
+| 3 | Students, classes, locations, fees | P0 | 2 | ✅ OD-25, OD-34, OD-07, OD-31 all decided (06-Dec-2026) |
+| 4 | Enrollment lifecycle | P0 | 3 | ✅ OD-07; **OD-08**, OD-21, OD-22 |
 | 5 | Scheduling & lesson sessions | P0 | 3 (4 for student views) | **OD-20**, OD-09, OD-33 |
 | 6 | Attendance | P0 | 4, 5 | **OD-03, OD-04**, OD-10, OD-27 |
 | 7 | Monthly tuition & payments | P0 | 4 (3 for fees) | **OD-01, OD-02, OD-06, OD-12, OD-23**, OD-05, OD-24, OD-30 |

@@ -26,24 +26,24 @@ ID	Rule	Status
 BR-ACC-01	Each user has exactly one application role (Teacher or Student), stored server-side; clients can never set or change it.	PROPOSED (NEW; derived from Arch §12)
 BR-ACC-02	Exactly one Teacher account in MVP, created by a bootstrap script.	PROPOSED (NEW)
 BR-ACC-03	Student account provisioning method.	OPEN — OD-14
-BR-ACC-04	A Student record may exist without a login account.	OPEN — OD-25
+BR-ACC-04	A Student record may exist without a login account.	CONFIRMED — OD-25 (06-Dec-2026)
 BR-ACC-05	Deactivated student cannot sign in; history retained. Deactivation requires no active enrollments, or the teacher confirms withdrawing them.	PROPOSED (NEW)
 BR-ACC-06	Students never hard-deleted in normal operation (retention per OD-19).	PROPOSED (Arch §12)
 1.3 Classes & Capacity
 ID	Rule	Status
 BR-CLS-01	Class has a unique code and a name.	PROPOSED (NEW)
-BR-CLS-02	Capacity is optional; NULL means unlimited; if set it is an integer ≥ 1.	PROPOSED (OD-07)
+BR-CLS-02	Capacity is optional; NULL means unlimited; if set it is an integer ≥ 1. Class form pre-fills 10.	CONFIRMED — OD-07 (06-Dec-2026)
 BR-CLS-03	Capacity counts Active enrollments only (not Pending requests, not Withdrawn/Completed).	PROPOSED (NEW)
 BR-CLS-04	Capacity cannot be reduced below the current Active enrollment count.	PROPOSED (NEW)
-BR-CLS-05	Over-capacity approval by exception.	OPEN — OD-07
-BR-CLS-06	Class lifecycle and archive effects.	OPEN — OD-34
+BR-CLS-05	Over-capacity approval by exception: allowed after the Teacher confirms. No waitlist.	CONFIRMED — OD-07 (06-Dec-2026)
+BR-CLS-06	Class lifecycle Draft → Open → In progress → Closed → Archived (+ In progress → Open). Requests accepted while Open or In progress. Close/archive auto-cancels pending requests; close sets Active enrollments to Completed.	CONFIRMED — OD-34 (06-Dec-2026)
 BR-CLS-07	Archived classes are read-only and remain visible for history.	PROPOSED (MVP §5)
 1.4 Enrollment lifecycle
 ID	Rule	Status
 PBR-ENR-01	Request statuses: Pending, Approved, Rejected, Cancelled.	PROPOSED
 PBR-ENR-02	Only the Teacher approves/rejects.	PROPOSED
 PBR-ENR-03	No duplicate Pending request and no duplicate Active enrollment for the same Student + Class.	PROPOSED
-PBR-ENR-04	Approval may not exceed capacity (where set).	PROPOSED
+PBR-ENR-04	Approval above capacity (where set) requires the Teacher's explicit confirmation (superseded: "may not exceed").	CONFIRMED — OD-07 (06-Dec-2026)
 PBR-ENR-05	Approval creates (or reactivates — see OD-08) an Enrollment.	PROPOSED
 BR-ENR-06	Approval and enrollment creation happen in one transaction, with capacity re-checked under a row lock.	PROPOSED (NEW, technical)
 BR-ENR-07	A Student may cancel only their own Pending request.	PROPOSED (NEW)
@@ -191,7 +191,7 @@ E-02	Student double-clicks "Request".	Second insert rejected by partial unique i
 E-03	Student requests a class they're already active in.	Rejected.
 E-04	Student withdrawn last month requests again.	Allowed if OD-08 allows re-enrollment; creates a new enrollment on approval.
 E-05	Teacher lowers capacity below active count.	Blocked with message.
-E-06	Class archived while requests are pending.	Pending requests auto-cancelled (or block archive) — OD-34.
+E-06	Class closed or archived while requests are pending.	Pending requests auto-cancelled — CONFIRMED OD-34 (06-Dec-2026).
 E-07	Student deactivated with active enrollments / pending requests.	Teacher prompted to withdraw enrollments; pending requests cancelled.
 E-08	Request approved after the class start date.	Enrollment start_date = approval date by default (editable) → first-month tuition per OD-01.
 3.2 Scheduling & sessions
@@ -250,7 +250,7 @@ OD-03	Self-check-in window	6	H	Configurable window / during session / no limit	C
 OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present	Immediate Present, teacher corrects (lower workload) — if OD-27 code is adopted; otherwise Pending
 OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason
 OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	Effective-dated class fee + optional per-student override
-OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	Optional; no over-capacity exception; no waitlist
+OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
 OD-08	Withdrawal & re-enrollment	4	H	—	Teacher-initiated withdrawal; re-enroll = new row; withdrawn students keep read access to own attendance/tuition/grades, lose access to class materials
 OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP
 OD-10	Attendance correction	6	M	—	Allowed any time; reason mandatory after session day; before/after audited
@@ -268,13 +268,13 @@ OD-21	Class catalog visibility	4	H	—	Open classes, limited fields
 OD-22	Teacher direct enrollment	4	H	—	Yes, audited
 OD-23	Due date & overdue	7	H	—	Configurable due day (e.g., 10th)
 OD-24	Cancelled sessions vs tuition	7	M	—	No automatic effect; manual adjustment
-OD-25	Student without login; guardian info	3	H	—	Allowed; optional guardian contact fields
+OD-25	Student without login; guardian info	3	H	—	✅ DECIDED 06-Dec-2026: record without login allowed; no guardian information
 OD-26	UI language & formats	1	H	—	✅ DECIDED 05-Dec-2026: Vietnamese UI, dd/MM/yyyy, 24h, VND; other languages later
 OD-27	Check-in verification	6	M	None / session code / QR / geolocation	Teacher-displayed short code
 OD-28	Grade format & release	8	M	—	Numeric with max score + feedback; explicit release
 OD-29	P1 release requirement	9	M	—	Release 1 = P0 + dashboards
 OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit balance
-OD-31	Student profile self-edit	3	L	—	Phone, preferred name, avatar
+OD-31	Student profile self-edit	3	L	—	✅ DECIDED 06-Dec-2026: name (one name, seen everywhere) + avatar (JPG/PNG/WebP ≤ 2 MB, private); more later
 OD-32	Quantitative NFRs	9	L	—	REQUIREMENTS-REVIEW §1.3
 OD-33	Schedule conflicts	5	M	Warn / block	Warn
-OD-34	Class lifecycle & archive	3	H	—	Draft→Open→In progress→Closed→Archived
+OD-34	Class lifecycle & archive	3	H	—	✅ DECIDED 06-Dec-2026: Draft→Open→In progress→Closed→Archived (+ In progress→Open); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments
