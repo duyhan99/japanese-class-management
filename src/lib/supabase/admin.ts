@@ -7,7 +7,9 @@ import { getSupabasePublicEnv } from '@/lib/env';
 /**
  * Privileged client using the Supabase SECRET key. It bypasses RLS.
  *
- * ADR-002: allowed ONLY for user invitation and teacher bootstrap (Phase 2).
+ * ADR-002 / ADR-012: allowed ONLY for account provisioning (create login,
+ * reset password, lock/unlock), replacing an erased login's e-mail (OD-19)
+ * and the teacher bootstrap. Every caller first checks an active teacher.
  * Never use it for business operations, never import it from a Client
  * Component, and never expose the key through a NEXT_PUBLIC_* variable.
  */

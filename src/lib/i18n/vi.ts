@@ -38,6 +38,7 @@ export const vi = {
     mustChangePassword: 'Chờ đổi mật khẩu',
     noAccount: 'Chưa có tài khoản',
     recordInactive: 'Đã ngưng học',
+    erased: 'Đã xoá dữ liệu',
   },
   auth: {
     signIn: 'Đăng nhập',
@@ -98,6 +99,12 @@ export const vi = {
       today: 'Hôm nay',
       todayEmpty: 'Hôm nay không có buổi học nào.',
       openSchedule: 'Xem lịch dạy',
+      stats: {
+        students: 'Học viên đang học',
+        classes: 'Lớp có học viên',
+        paid: (month: string) => `Đã thu tháng ${month}`,
+        due: (amount: string) => `trên ${amount} phải thu`,
+      },
     },
   },
   accounts: {
@@ -201,6 +208,27 @@ export const vi = {
       reactivate: 'Cho học lại',
       deactivated: (name: string) => `${name} đã chuyển sang ngưng học.`,
       reactivated: (name: string) => `${name} đã được cho học lại.`,
+    },
+    erase: {
+      heading: 'Xoá dữ liệu cá nhân',
+      intro:
+        'Xoá tên, e-mail, số điện thoại, ngày sinh, ghi chú, ảnh và ghi chú khi xin vào lớp của học viên này. Lịch sử học và học phí vẫn được giữ nhưng không còn tên. Tài khoản đăng nhập (nếu có) bị khoá vĩnh viễn. Không thể hoàn tác.',
+      needsStop: 'Chỉ xoá được khi học viên đã ngưng học.',
+      confirm: 'Tôi hiểu dữ liệu sẽ bị xoá vĩnh viễn',
+      submit: 'Xoá dữ liệu cá nhân',
+      done: 'Đã xoá dữ liệu cá nhân của học viên.',
+      erasedNote: (date: string) =>
+        `Dữ liệu cá nhân của học viên này đã được xoá ngày ${date}. Lịch sử học và học phí vẫn được giữ.`,
+      errors: {
+        confirm: 'Hãy đánh dấu xác nhận trước khi xoá.',
+        notStopped: 'Hãy ngưng học viên trước khi xoá dữ liệu.',
+        stillEnrolled:
+          'Học viên vẫn đang học một lớp hoặc có yêu cầu vào lớp đang chờ. Hãy cho nghỉ lớp hoặc xử lý yêu cầu trước.',
+        outstanding:
+          'Học viên còn học phí chưa đóng. Hãy ghi nhận đã đóng hoặc miễn học phí trước khi xoá.',
+        login:
+          'Dữ liệu đã được xoá nhưng chưa cập nhật được tài khoản đăng nhập. Hãy bấm xoá lại để hoàn tất.',
+      },
     },
   },
   locations: {
@@ -720,6 +748,40 @@ export const vi = {
       changed: (label: string) => `Đã chuyển lớp sang “${label}”.`,
     },
   },
+  exports: {
+    button: 'Tải file CSV',
+    hint: 'Mở được bằng Excel hoặc Google Sheets.',
+    files: { students: 'hoc-vien', classes: 'lop-hoc', tuition: 'hoc-phi' },
+    students: {
+      headers: ['Họ tên', 'E-mail', 'Số điện thoại', 'Ngày sinh', 'Trạng thái', 'Lớp đang học'],
+    },
+    classes: {
+      headers: [
+        'Mã lớp',
+        'Tên lớp',
+        'Trạng thái lớp',
+        'Học viên',
+        'Trạng thái học',
+        'Vào lớp',
+        'Rời lớp',
+      ],
+    },
+    tuition: {
+      headers: [
+        'Tháng',
+        'Học viên',
+        'Mã lớp',
+        'Tên lớp',
+        'Số tiền (đồng)',
+        'Hạn đóng',
+        'Trạng thái',
+        'Ngày đóng',
+        'Hình thức',
+        'Mã giao dịch',
+        'Ghi chú',
+      ],
+    },
+  },
   student: {
     nav: {
       label: 'Điều hướng chính',
@@ -736,6 +798,7 @@ export const vi = {
       myClasses: (n: number) =>
         n === 0 ? 'Bạn chưa vào lớp nào. Xem các lớp đang mở đăng ký.' : `Bạn đang học ${n} lớp.`,
       seeClasses: 'Xem lớp học',
+      later: 'Các buổi sau',
     },
     schedule: {
       title: 'Lịch học',

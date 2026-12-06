@@ -29,7 +29,6 @@ export default async function SchedulePage({
 }: {
   searchParams: Promise<{ week?: string | string[] }>;
 }) {
-  await requireRole('teacher');
   const raw = (await searchParams).week;
   const asked = Array.isArray(raw) ? raw[0] : raw;
   const today = todayLocalDate();
@@ -38,7 +37,8 @@ export default async function SchedulePage({
   const sunday = addLocalDays(monday, 6);
   const now = nowMs();
 
-  const [sessions, classes] = await Promise.all([
+  const [, sessions, classes] = await Promise.all([
+    requireRole('teacher'),
     listSessions(
       zonedToInstant(monday, '00:00').toISOString(),
       zonedToInstant(addLocalDays(monday, 7), '00:00').toISOString(),

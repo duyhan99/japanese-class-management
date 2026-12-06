@@ -12,9 +12,11 @@ const t = vi.enrollments.requests;
 
 /** Pending enrollment requests across all classes, oldest first (BR-ENR-04). */
 export default async function RequestsPage() {
-  await requireRole('teacher');
-  const requests = await listPendingRequests();
-  const counts = await activeCounts([...new Set(requests.map((r) => r.classId))]);
+  const [, requests, counts] = await Promise.all([
+    requireRole('teacher'),
+    listPendingRequests(),
+    activeCounts(),
+  ]);
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">

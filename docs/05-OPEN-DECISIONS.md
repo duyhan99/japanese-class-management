@@ -278,13 +278,21 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 
 ### OD-18 — Backup and Recovery
 
-**Status:** OPEN. (Proposal aligned with OD-16: daily encrypted `pg_dump` off-platform, monthly file sync, restore drill; see `phase-0/ARCHITECTURE.md` §9.1.)
+**Status:** DECIDED — 06 December 2026 (owner): a scheduled GitHub Actions workflow dumps the production database **every day**, encrypts it (password-protected `.7z`, AES-256, `PROD_BACKUP_PASSPHRASE`) and keeps it as a **workflow artifact** (retention up to 90 days, the GitHub limit); storage files (avatars) are synced the same way **monthly**. One **restore drill** into a scratch local stack is done and recorded before go-live. No other off-platform storage for now.
 
 ### OD-19 — Data Retention and Deletion
 
 Define how long to retain inactive student accounts, attendance, grades, payment records, and uploaded files. Define whether deletion means hard delete, soft delete, or anonymization.
 
-**Status:** OPEN.
+**Status:** DECIDED — 06 December 2026 (owner): **no automatic retention period.** Records are kept until the Teacher decides. On a stopped student's page the Teacher can **erase the student's personal data** (anonymize, after a confirmation): name replaced by a placeholder; e-mail, phone, date of birth, notes, avatar and the student's own request notes removed; the login (if any) stays locked and its e-mail is replaced. Enrollment, tuition and payment rows **stay, anonymized**, so past totals do not change. Allowed only for a stopped student with no active enrollment, no pending request and no outstanding tuition. Not reversible.
+
+### OD-29 — Release 1 Scope
+
+**Status:** DECIDED — 06 December 2026 (owner): Release 1 = everything built so far (P0) + dashboards + **CSV export** for the Teacher (students; monthly tuition; classes with their students). Phase 8 (materials, assignments, grades) comes after go-live.
+
+### OD-32 — Quantitative NFRs
+
+**Status:** DECIDED — 06 December 2026 (owner): **no numeric targets.** Performance and usability are judged during UAT with the Teacher on real phones.
 
 ### OD-35 — Production Region (Supabase / Netlify functions)
 
@@ -298,7 +306,7 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 
 **Deadline:** decide before any real student data is entered (start of Phase 9). Moving later requires a new project plus migration of DB, auth users and storage files.
 
-**Status:** OPEN (deferred to Phase 9 gate).
+**Status:** DECIDED — 06 December 2026 (owner): **keep as is** (Supabase Singapore, Netlify Free functions in Ohio), accepting slower pages. Pages keep database round trips low (parallel queries, RPCs where it helps). Can be revisited later (moving means a new Supabase project + data migration).
 
 ## 5. Decision Log
 
@@ -330,3 +338,8 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-33 | Overlapping scheduled sessions are blocked (database constraint) | Project owner | 2026-12-06 |
 | OD-38 | Tuition paid in full: one payment per tuition record, no partial payments; bank QR code to be added after Phase 7 | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
+| OD-18 | Daily encrypted DB dump as a GitHub Actions artifact (≤ 90 days), monthly file sync, one restore drill | Project owner | 2026-12-06 |
+| OD-19 | No automatic retention; the Teacher erases (anonymizes) a stopped student's personal data on demand; financial rows kept anonymized | Project owner | 2026-12-06 |
+| OD-29 | Release 1 = P0 + dashboards + Teacher CSV export; Phase 8 after go-live | Project owner | 2026-12-06 |
+| OD-32 | No numeric NFR targets; judged in UAT | Project owner | 2026-12-06 |
+| OD-35 | Keep Supabase Singapore + Netlify Free (Ohio); keep round trips low | Project owner | 2026-12-06 |

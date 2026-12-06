@@ -13,8 +13,7 @@ import { vi } from '@/lib/i18n/vi';
 import { todayLongDate } from '@/lib/time';
 
 export default async function StudentAccountPage() {
-  const user = await requireRole('student');
-  const me = await getMyStudentProfile();
+  const [user, me] = await Promise.all([requireRole('student'), getMyStudentProfile()]);
   const name = me?.fullName ?? user.displayName;
   const src = avatarSrc(user.id, user.avatarPath);
   return (

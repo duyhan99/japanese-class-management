@@ -1,17 +1,19 @@
 import Link from 'next/link';
 
 import { ui } from '@/components/ui/styles';
-import { countPendingRequests } from '@/features/enrollments/queries';
+import { activeEnrollmentStats, countPendingRequests } from '@/features/enrollments/queries';
 import { SessionLine } from '@/features/schedule/components/session-line';
 import { sessionState } from '@/features/schedule/logic';
 import { listSessions } from '@/features/schedule/queries';
-import { isOutstanding, tuitionStatus } from '@/features/tuition/logic';
-import { listUnsettled } from '@/features/tuition/queries';
+import { isOutstanding, totals, tuitionStatus } from '@/features/tuition/logic';
+import { listMonth, listUnsettled } from '@/features/tuition/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { formatVnd } from '@/lib/money';
 import {
   addLocalDays,
   currentBillingMonth,
+  formatBillingMonth,
   nowMs,
   todayLocalDate,
   todayLongDate,
@@ -19,18 +21,33 @@ import {
 } from '@/lib/time';
 
 export default async function TeacherDashboardPage() {
-  const user = await requireRole('teacher');
   const today = todayLocalDate();
   const now = nowMs();
-  const [pending, sessions, unsettled] = await Promise.all([
+  const month = currentBillingMonth();
+  const [user, pending, sessions, unsettled, monthRecords, stats] = await Promise.all([
+    requireRole('teacher'),
     countPendingRequests(),
     listSessions(
       zonedToInstant(today, '00:00').toISOString(),
       zonedToInstant(addLocalDays(today, 1), '00:00').toISOString(),
     ),
-    listUnsettled(currentBillingMonth()),
+    listUnsettled(month),
+    listMonth(month),
+    activeEnrollmentStats(),
   ]);
   const owed = unsettled.filter((t) => isOutstanding(tuitionStatus(t, today))).length;
+  const sum = totals(monthRecords.map((t) => ({ ...t, status: tuitionStatus(t, today) })));
+  const d = vi.teacher.dashboard;
+  const tiles = [
+    { label: d.stats.students, value: String(stats.students), sub: null, href: '/t/students' },
+    { label: d.stats.classes, value: String(stats.classes), sub: null, href: '/t/classes' },
+    {
+      label: d.stats.paid(formatBillingMonth(month)),
+      value: formatVnd(sum.paid),
+      sub: d.stats.due(formatVnd(sum.due)),
+      href: '/t/tuition',
+    },
+  ];
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div>
@@ -51,6 +68,20 @@ export default async function TeacherDashboardPage() {
           </Link>
         </div>
       </section>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {tiles.map((x) => (
+          <li key={x.href}>
+            <Link
+              href={x.href}
+              className={`${ui.card} flex h-full flex-col gap-1 p-5 text-foreground no-underline hover:bg-brand-soft`}
+            >
+              <span className="text-sm text-muted-foreground">{x.label}</span>
+              <span className="text-2xl font-bold tabular-nums">{x.value}</span>
+              {x.sub ? <span className="text-sm text-muted-foreground">{x.sub}</span> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <section className={`${ui.card} flex flex-col gap-2 p-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{vi.teacher.dashboard.today}</h2>

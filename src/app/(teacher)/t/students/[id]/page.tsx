@@ -8,6 +8,7 @@ import { EnrollmentStatusBadge } from '@/features/enrollments/components/enrollm
 import { studentClasses } from '@/features/enrollments/queries';
 import { AccountRowActions } from '@/features/accounts/components/account-row-actions';
 import { CreateLoginForm } from '@/features/students/components/create-login-form';
+import { EraseForm } from '@/features/students/components/erase-form';
 import { RecordStatusForm } from '@/features/students/components/record-status-form';
 import { StudentForm } from '@/features/students/components/student-form';
 import { avatarSrc, formatPhone } from '@/features/students/logic';
@@ -15,13 +16,16 @@ import { getStudent } from '@/features/students/queries';
 import { studentIdSchema } from '@/features/students/schemas';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { formatLocalDate } from '@/lib/time';
+import { formatDateTime, formatLocalDate } from '@/lib/time';
 
 export default async function StudentDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole('teacher');
   const id = studentIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const [st, classes] = await Promise.all([getStudent(id.data), studentClasses(id.data)]);
+  const [, st, classes] = await Promise.all([
+    requireRole('teacher'),
+    getStudent(id.data),
+    studentClasses(id.data),
+  ]);
   if (!st) notFound();
   const sc = vi.enrollments.studentClasses;
 
@@ -44,21 +48,29 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
-        <h2 className="text-lg font-bold">{vi.students.detailTitle}</h2>
-        <StudentForm
-          mode="edit"
-          defaults={{
-            studentId: st.id,
-            fullName: st.fullName,
-            email: st.email,
-            phone: st.phone ? formatPhone(st.phone) : null,
-            dateOfBirth: st.dateOfBirth,
-            notes: st.notes,
-            emailLocked: st.profileId !== null,
-          }}
-        />
-      </section>
+      {st.erasedAt ? (
+        <p role="status" className="rounded-xl bg-neutral-bg px-3.5 py-3 text-neutral">
+          {vi.students.erase.erasedNote(formatDateTime(st.erasedAt))}
+        </p>
+      ) : null}
+
+      {st.erasedAt ? null : (
+        <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+          <h2 className="text-lg font-bold">{vi.students.detailTitle}</h2>
+          <StudentForm
+            mode="edit"
+            defaults={{
+              studentId: st.id,
+              fullName: st.fullName,
+              email: st.email,
+              phone: st.phone ? formatPhone(st.phone) : null,
+              dateOfBirth: st.dateOfBirth,
+              notes: st.notes,
+              emailLocked: st.profileId !== null,
+            }}
+          />
+        </section>
+      )}
 
       <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
         <h2 className="text-lg font-bold">{sc.heading}</h2>
@@ -88,24 +100,33 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         )}
       </section>
 
-      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
-        <h2 className="text-lg font-bold">{vi.students.account.heading}</h2>
-        {st.profileId ? (
-          <>
-            <p className="break-all">{st.email}</p>
-            <AccountRowActions profileId={st.profileId} status={st.status} />
-          </>
-        ) : st.recordActive ? (
-          <CreateLoginForm studentId={st.id} email={st.email} />
-        ) : (
-          <p className="text-muted-foreground">{vi.students.account.none}</p>
-        )}
-      </section>
+      {st.erasedAt ? null : (
+        <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+          <h2 className="text-lg font-bold">{vi.students.account.heading}</h2>
+          {st.profileId ? (
+            <>
+              <p className="break-all">{st.email}</p>
+              <AccountRowActions profileId={st.profileId} status={st.status} />
+            </>
+          ) : st.recordActive ? (
+            <CreateLoginForm studentId={st.id} email={st.email} />
+          ) : (
+            <p className="text-muted-foreground">{vi.students.account.none}</p>
+          )}
+        </section>
+      )}
 
-      {st.profileId ? null : (
+      {st.profileId || st.erasedAt ? null : (
         <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
           <h2 className="text-lg font-bold">{vi.students.record.heading}</h2>
           <RecordStatusForm studentId={st.id} active={st.recordActive} />
+        </section>
+      )}
+
+      {st.erasedAt ? null : (
+        <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+          <h2 className="text-lg font-bold">{vi.students.erase.heading}</h2>
+          <EraseForm studentId={st.id} stopped={!st.recordActive} />
         </section>
       )}
     </div>

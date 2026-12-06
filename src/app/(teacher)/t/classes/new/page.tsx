@@ -7,8 +7,7 @@ import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 
 export default async function NewClassPage() {
-  await requireRole('teacher');
-  const locations = await locationOptions();
+  const [, locations] = await Promise.all([requireRole('teacher'), locationOptions()]);
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <Link href="/t/classes" className="text-sm">

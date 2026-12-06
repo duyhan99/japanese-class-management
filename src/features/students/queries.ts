@@ -22,6 +22,7 @@ const listRow = z.object({
   phone: z.string().nullable(),
   status: z.enum(['active', 'inactive']),
   profile_id: z.uuid().nullable(),
+  anonymized_at: z.string().nullable(),
   profile: profileJoin,
 });
 
@@ -41,6 +42,7 @@ const toStatus = (r: z.infer<typeof listRow>) =>
     profileStatus: r.profile?.status ?? null,
     mustChangePassword: r.profile?.must_change_password ?? null,
     recordStatus: r.status,
+    erased: r.anonymized_at !== null,
   });
 
 /**
@@ -55,7 +57,7 @@ export async function listStudents(query = ''): Promise<{
   const { data, error } = await supabase
     .from('students')
     .select(
-      'id, full_name, email, phone, status, profile_id, profile:profiles!students_profile_id_fkey(status, must_change_password, avatar_path)',
+      'id, full_name, email, phone, status, profile_id, anonymized_at, profile:profiles!students_profile_id_fkey(status, must_change_password, avatar_path)',
     )
     .order('full_name', { ascending: true });
   if (error || !data) return { total: 0, items: [] };
@@ -85,6 +87,8 @@ export type StudentDetail = StudentListItem & {
   dateOfBirth: string | null;
   notes: string | null;
   recordActive: boolean;
+  /** Instant the personal data was erased (OD-19), or null. */
+  erasedAt: string | null;
 };
 
 /** One student for the teacher (includes notes). Null when not found / not allowed. */
@@ -93,7 +97,7 @@ export async function getStudent(id: string): Promise<StudentDetail | null> {
   const { data } = await supabase
     .from('students')
     .select(
-      'id, full_name, email, phone, status, profile_id, date_of_birth, notes, profile:profiles!students_profile_id_fkey(status, must_change_password, avatar_path)',
+      'id, full_name, email, phone, status, profile_id, anonymized_at, date_of_birth, notes, profile:profiles!students_profile_id_fkey(status, must_change_password, avatar_path)',
     )
     .eq('id', id)
     .maybeSingle();
@@ -110,6 +114,7 @@ export async function getStudent(id: string): Promise<StudentDetail | null> {
     dateOfBirth: r.data.date_of_birth,
     notes: r.data.notes,
     recordActive: r.data.status === 'active',
+    erasedAt: r.data.anonymized_at,
   };
 }
 

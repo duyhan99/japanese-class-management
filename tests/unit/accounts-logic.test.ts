@@ -62,4 +62,24 @@ describe('accountStatusView', () => {
       accountStatusView({ hasAccount: true, profileStatus: 'active', mustChangePassword: false }),
     ).toBe('active');
   });
+
+  it('shows an erased record as erased, whatever else is set (OD-19)', () => {
+    expect(
+      accountStatusView({
+        hasAccount: true,
+        profileStatus: 'inactive',
+        mustChangePassword: false,
+        erased: true,
+      }),
+    ).toBe('erased');
+    expect(
+      accountStatusView({
+        hasAccount: false,
+        profileStatus: null,
+        mustChangePassword: null,
+        recordStatus: 'inactive',
+        erased: true,
+      }),
+    ).toBe('erased');
+  });
 });

@@ -32,7 +32,7 @@ export function generateTempPassword(
 }
 
 export type AccountStatusView =
-  'active' | 'inactive' | 'mustChangePassword' | 'noAccount' | 'recordInactive';
+  'active' | 'inactive' | 'mustChangePassword' | 'noAccount' | 'recordInactive' | 'erased';
 
 /** What the teacher's list shows for one student. */
 export function accountStatusView(input: {
@@ -41,7 +41,10 @@ export function accountStatusView(input: {
   mustChangePassword: boolean | null;
   /** students.status — for a record without a login (OD-25). Defaults to active. */
   recordStatus?: 'active' | 'inactive';
+  /** Personal data erased (OD-19): wins over every other state. */
+  erased?: boolean;
 }): AccountStatusView {
+  if (input.erased) return 'erased';
   if (!input.hasAccount) return input.recordStatus === 'inactive' ? 'recordInactive' : 'noAccount';
   if (input.profileStatus === 'inactive') return 'inactive';
   if (input.mustChangePassword) return 'mustChangePassword';

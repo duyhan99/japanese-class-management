@@ -13,10 +13,9 @@ import { vi } from '@/lib/i18n/vi';
 const l = vi.locations;
 
 export default async function LocationDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole('teacher');
   const id = locationIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const loc = await getLocation(id.data);
+  const [, loc] = await Promise.all([requireRole('teacher'), getLocation(id.data)]);
   if (!loc) notFound();
   return (
     <div className="flex max-w-3xl flex-col gap-6">
