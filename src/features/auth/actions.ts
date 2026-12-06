@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { fetchActiveProfile, getCurrentUser } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { runSafely } from '@/lib/server/safe-action';
 import { createClient } from '@/lib/supabase/server';
 
 import {
@@ -17,7 +18,13 @@ import { changePasswordSchema, signInSchema } from './schemas';
 
 export type FormState = { error: string | null };
 
+const unexpected: FormState = { error: vi.common.genericError };
+
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('signIn', unexpected, () => signInImpl(formData));
+}
+
+async function signInImpl(formData: FormData): Promise<FormState> {
   const parsed = signInSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -61,6 +68,10 @@ const passwordProblemMessage = {
 
 /** OD-14: forced change after a temporary password, and any later voluntary change. */
 export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('changePassword', unexpected, () => changePasswordImpl(formData));
+}
+
+async function changePasswordImpl(formData: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) redirect(LOGIN_PATH);
 

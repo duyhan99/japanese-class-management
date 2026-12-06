@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { runSafely } from '@/lib/server/safe-action';
 
 import { generateTempPassword } from './logic';
 import { createStudentAccountSchema, profileIdSchema, setActiveSchema } from './schemas';
@@ -39,6 +40,7 @@ async function requireTeacher() {
 }
 
 const notAllowed: AccountActionState = { ok: false, message: vi.accounts.actions.notAllowed };
+const unexpected: AccountActionState = { ok: false, message: vi.common.genericError };
 
 /** Loads a STUDENT profile visible to the teacher's session (never another teacher). */
 async function loadStudentProfile(profileId: string) {
@@ -52,10 +54,7 @@ async function loadStudentProfile(profileId: string) {
   return { supabase, profile: data as { id: string; role: string; display_name: string } };
 }
 
-export async function createStudentAccount(
-  _prev: AccountActionState,
-  formData: FormData,
-): Promise<AccountActionState> {
+async function createStudentAccountImpl(formData: FormData): Promise<AccountActionState> {
   if (!(await requireTeacher())) return notAllowed;
 
   const parsed = createStudentAccountSchema.safeParse({
@@ -115,10 +114,7 @@ export async function createStudentAccount(
   return { ok: true, message: vi.accounts.create.success(fullName), tempPassword };
 }
 
-export async function resetStudentPassword(
-  _prev: AccountActionState,
-  formData: FormData,
-): Promise<AccountActionState> {
+async function resetStudentPasswordImpl(formData: FormData): Promise<AccountActionState> {
   if (!(await requireTeacher())) return notAllowed;
   const parsed = profileIdSchema.safeParse({ profileId: formData.get('profileId') });
   if (!parsed.success) return notAllowed;
@@ -147,10 +143,7 @@ export async function resetStudentPassword(
   };
 }
 
-export async function setStudentActive(
-  _prev: AccountActionState,
-  formData: FormData,
-): Promise<AccountActionState> {
+async function setStudentActiveImpl(formData: FormData): Promise<AccountActionState> {
   if (!(await requireTeacher())) return notAllowed;
   const parsed = setActiveSchema.safeParse({
     profileId: formData.get('profileId'),
@@ -183,4 +176,25 @@ export async function setStudentActive(
     ok: true,
     message: active ? vi.accounts.actions.reactivated(name) : vi.accounts.actions.deactivated(name),
   };
+}
+
+export async function createStudentAccount(
+  _prev: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  return runSafely('createStudentAccount', unexpected, () => createStudentAccountImpl(formData));
+}
+
+export async function resetStudentPassword(
+  _prev: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  return runSafely('resetStudentPassword', unexpected, () => resetStudentPasswordImpl(formData));
+}
+
+export async function setStudentActive(
+  _prev: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  return runSafely('setStudentActive', unexpected, () => setStudentActiveImpl(formData));
 }

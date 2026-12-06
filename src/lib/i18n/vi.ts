@@ -24,6 +24,13 @@ export const vi = {
     showPassword: 'Hiện mật khẩu',
     hidePassword: 'Ẩn mật khẩu',
   },
+  errorPage: {
+    title: 'Không tải được trang',
+    body: 'Máy chủ gặp lỗi khi tải trang này. Hãy thử lại; nếu vẫn lỗi, báo cho người quản trị kèm mã lỗi bên dưới.',
+    retry: 'Thử lại',
+    home: 'Về trang chủ',
+    code: (digest: string) => `Mã lỗi: ${digest}`,
+  },
   status: {
     active: 'Đang hoạt động',
     inactive: 'Đã khóa',
