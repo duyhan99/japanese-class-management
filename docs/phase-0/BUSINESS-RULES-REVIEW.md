@@ -34,7 +34,7 @@ ID	Rule	Status
 BR-CLS-01	Class has a unique code and a name.	PROPOSED (NEW)
 BR-CLS-02	Capacity is optional; NULL means unlimited; if set it is an integer ≥ 1. Class form pre-fills 10.	CONFIRMED — OD-07 (06-Dec-2026)
 BR-CLS-03	Capacity counts Active enrollments only (not Pending requests, not Withdrawn/Completed).	PROPOSED (NEW)
-BR-CLS-04	Capacity cannot be reduced below the current Active enrollment count.	PROPOSED (NEW)
+BR-CLS-04	Capacity cannot be reduced below the current Active enrollment count.	DROPPED (owner, 06-Dec-2026): capacity may go below the active count
 BR-CLS-05	Over-capacity approval by exception: allowed after the Teacher confirms. No waitlist.	CONFIRMED — OD-07 (06-Dec-2026)
 BR-CLS-06	Class lifecycle Draft → Open → In progress → Closed → Archived (+ In progress → Open, Draft/Open → Closed). A Draft class may be deleted; no other class is deleted. Requests accepted while Open or In progress. Close/archive auto-cancels pending requests; close sets Active enrollments to Completed.	CONFIRMED — OD-34 (06-Dec-2026)
 BR-CLS-07	Archived classes are read-only and remain visible for history.	PROPOSED (MVP §5)
@@ -52,8 +52,8 @@ BR-ENR-09	Rejection records an optional reason visible to the student.	PROPOSED 
 BR-ENR-10	A submitted request grants no access to class content.	PROPOSED (BR §4)
 BR-ENR-11	Enrollment statuses: Active, Withdrawn, Completed. Transitions audited.	PROPOSED (NEW; OD-08)
 BR-ENR-12	Re-enrollment after withdrawal creates a new Enrollment row (history preserved; prior attendance/tuition stay on old row).	PROPOSED (NEW; OD-08)
-BR-ENR-13	Teacher direct enrollment without a request.	OPEN — OD-22
-BR-ENR-14	Who may initiate withdrawal; post-withdrawal access.	OPEN — OD-08
+BR-ENR-13	Teacher direct enrollment without a request.	DECIDED — OD-22 (audited; includes students without a login)
+BR-ENR-14	Who may initiate withdrawal; post-withdrawal access.	DECIDED — OD-08 (teacher only; a direct enrollment added by mistake may be deleted)
 
 Proposed enrollment request state machine
 
@@ -190,7 +190,7 @@ E-01	Two pending requests, one seat left; teacher approves both quickly (two tab
 E-02	Student double-clicks "Request".	Second insert rejected by partial unique index; UI shows existing pending request.
 E-03	Student requests a class they're already active in.	Rejected.
 E-04	Student withdrawn last month requests again.	Allowed if OD-08 allows re-enrollment; creates a new enrollment on approval.
-E-05	Teacher lowers capacity below active count.	Blocked with message.
+E-05	Teacher lowers capacity below active count.	Allowed (BR-CLS-04 dropped, owner 06-Dec-2026); further additions need the over-capacity confirmation (OD-07).
 E-06	Class closed or archived while requests are pending.	Pending requests auto-cancelled — CONFIRMED OD-34 (06-Dec-2026).
 E-07	Student deactivated with active enrollments / pending requests.	Teacher prompted to withdraw enrollments; pending requests cancelled.
 E-08	Request approved after the class start date.	Enrollment start_date = approval date by default (editable) → first-month tuition per OD-01.
@@ -251,7 +251,7 @@ OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present
 OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason
 OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	Effective-dated class fee + optional per-student override
 OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
-OD-08	Withdrawal & re-enrollment	4	H	—	Teacher-initiated withdrawal; re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials
+OD-08	Withdrawal & re-enrollment	4	H	—	✅ DECIDED 06-Dec-2026: teacher-only withdrawal (optional reason); re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials; a direct enrollment added by mistake may be deleted
 OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP
 OD-10	Attendance correction	6	M	—	Allowed any time; reason mandatory after session day; before/after audited
 OD-11	Assignment rules & file limits	8	M	—	Late allowed & flagged; resubmit until graded; due date optional; 20 MB, allow-list
@@ -264,8 +264,8 @@ OD-17	Test toolchain	1	H	—	✅ DECIDED 05-Dec-2026: Vitest (logic), pgTAP (DB/
 OD-18	Backup & recovery	9	H	—	Daily encrypted pg_dump via GitHub Actions to off-platform storage, monthly file sync, restore drill (ARCHITECTURE §9.1)
 OD-19	Retention & deletion	9	M	Hard / soft / anonymize	Soft-delete/deactivate; anonymize on verified request after retention period
 OD-20	Meaning & billing of individual lessons	5	H	Ad-hoc session of a class / standalone lesson	1:1 = class with capacity 1, billed monthly
-OD-21	Class catalog visibility	4	H	—	Open classes, limited fields
-OD-22	Teacher direct enrollment	4	H	—	Yes, audited
+OD-21	Class catalog visibility	4	H	—	✅ DECIDED 06-Dec-2026: Open + In progress classes; code, name, level, description, dates, location, seats left; no fee (OD-36), no other students
+OD-22	Teacher direct enrollment	4	H	—	✅ DECIDED 06-Dec-2026: yes, audited; includes students without a login
 OD-23	Due date & overdue	7	H	—	Configurable due day (e.g., 10th)
 OD-24	Cancelled sessions vs tuition	7	M	—	No automatic effect; manual adjustment
 OD-25	Student without login; guardian info	3	H	—	✅ DECIDED 06-Dec-2026: record without login allowed; no guardian information

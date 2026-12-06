@@ -4,6 +4,7 @@ import { ui } from '@/components/ui/styles';
 import { ClassStatusBadge } from '@/features/classes/components/class-status-badge';
 import { CLASS_FILTERS, parseClassFilter } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
+import { activeCounts } from '@/features/enrollments/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { formatVnd } from '@/lib/money';
@@ -19,7 +20,7 @@ export default async function ClassesPage({
   await requireRole('teacher');
   const raw = (await searchParams).status;
   const filter = parseClassFilter(Array.isArray(raw) ? raw[0] : raw);
-  const items = await listClasses(filter);
+  const [items, counts] = await Promise.all([listClasses(filter), activeCounts()]);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
@@ -67,7 +68,7 @@ export default async function ClassesPage({
                     <span className="block text-sm text-muted-foreground">
                       {[
                         k.level,
-                        c.capacityShort(k.capacity),
+                        vi.enrollments.roster.count(counts.get(k.id) ?? 0, k.capacity),
                         k.currentFee === null ? null : c.fees.perMonth(formatVnd(k.currentFee)),
                         k.locationName ?? c.noLocation,
                         k.startDate

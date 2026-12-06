@@ -72,3 +72,11 @@ update public.classes set status = 'open' where id = '66666666-0000-4000-8000-00
 insert into public.class_fees (class_id, monthly_fee, effective_from, note, created_by) values
   ('66666666-0000-4000-8000-000000000001', 1200000, '2026-12-01', null, '11111111-1111-4111-8111-111111111111'),
   ('66666666-0000-4000-8000-000000000001', 1500000, '2027-07-01', 'Tăng học phí từ tháng 7', '11111111-1111-4111-8111-111111111111');
+
+-- Phase 4a: Mai is in N5 (added by the teacher); Khoa has a pending request for N5.
+insert into public.enrollments (student_id, class_id, source, created_by)
+select s.id, '66666666-0000-4000-8000-000000000001', 'direct', '11111111-1111-4111-8111-111111111111'
+from public.students s where s.profile_id = '22222222-2222-4222-8222-222222222222';
+insert into public.enrollment_requests (student_id, class_id, note, created_by)
+select s.id, '66666666-0000-4000-8000-000000000001', 'Em muốn học buổi tối.', '33333333-3333-4333-8333-333333333333'
+from public.students s where s.profile_id = '33333333-3333-4333-8333-333333333333';

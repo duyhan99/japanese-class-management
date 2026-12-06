@@ -103,7 +103,27 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Can a withdrawn Student re-enroll in the same class?
 - How should historical enrollment and attendance remain accessible?
 
-**Status:** OPEN.
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** Only the **Teacher** withdraws a student (status Withdrawn, optional reason, end date = today); students cannot withdraw themselves. Re-enrolling later creates a **new** enrollment row; the old one stays as history. Withdrawn students keep read access to their own attendance and grades (not tuition — OD-36) and lose access to class materials.
+
+**Amendment (owner, 06 December 2026):** an enrollment the Teacher **added by mistake** (direct, still Active) may be deleted outright. Everything else is kept as history; the audit log keeps a copy of the deleted row, and later attendance/tuition rows block the delete (ON DELETE RESTRICT).
+
+### OD-21 — Class Catalogue Visibility
+
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** Students see classes that are **Open** or **In progress**, with code, name, level, description, dates, location and whether seats remain. **No fee** (OD-36) and no other students' names.
+
+### OD-22 — Teacher Direct Enrollment
+
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** The Teacher may add any active student record (with or without a login, OD-25) to an Open or In-progress class without a request; the action is audited. From the class page the Teacher sees every student in the class (active, plus withdrawn/completed history) and can add or remove students. If the student had a pending request for that class, it is approved by the direct enrollment.
+
+### BR-CLS-04 — Capacity Below the Active Count (dropped)
+
+**Status:** DECIDED — 06 December 2026 (owner): **dropped.** The Teacher may set capacity below the current number of active students; nobody is removed. AC3.2 second half and edge case E-05 no longer apply. Adding more students then needs the over-capacity confirmation (OD-07).
 
 ### OD-09 — Flexible Session Booking
 
@@ -255,4 +275,8 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-31 | Student edits own name (one name, seen everywhere) and avatar (JPG/PNG/WebP ≤ 2 MB, private) | Project owner | 2026-12-06 |
 | OD-36 | Class fees, tuition and payments visible to the Teacher only (students see none, for now) | Project owner | 2026-12-06 |
 | OD-34 | Draft → Open → In progress → Closed → Archived (+ In progress → Open, Draft/Open → Closed); Draft classes may be deleted; requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments | Project owner | 2026-12-06 |
+| OD-08 | Teacher-only withdrawal (reason optional); re-enroll = new row; withdrawn students keep own attendance/grades, lose materials; a direct enrollment added by mistake may be deleted | Project owner | 2026-12-06 |
+| OD-21 | Catalogue: Open + In progress classes; code, name, level, description, dates, location, seats left; no fee, no other students | Project owner | 2026-12-06 |
+| OD-22 | Teacher direct enrollment allowed (incl. no-login students), audited; class page shows and manages all students | Project owner | 2026-12-06 |
+| BR-CLS-04 | Dropped: capacity may go below the active count | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |

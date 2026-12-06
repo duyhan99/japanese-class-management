@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Avatar } from '@/components/shared/avatar';
 import { AccountStatusBadge } from '@/components/shared/status-badge';
 import { ui } from '@/components/ui/styles';
+import { EnrollmentStatusBadge } from '@/features/enrollments/components/enrollment-status-badge';
+import { studentClasses } from '@/features/enrollments/queries';
 import { AccountRowActions } from '@/features/accounts/components/account-row-actions';
 import { CreateLoginForm } from '@/features/students/components/create-login-form';
 import { RecordStatusForm } from '@/features/students/components/record-status-form';
@@ -13,13 +15,15 @@ import { getStudent } from '@/features/students/queries';
 import { studentIdSchema } from '@/features/students/schemas';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { formatLocalDate } from '@/lib/time';
 
 export default async function StudentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireRole('teacher');
   const id = studentIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const st = await getStudent(id.data);
+  const [st, classes] = await Promise.all([getStudent(id.data), studentClasses(id.data)]);
   if (!st) notFound();
+  const sc = vi.enrollments.studentClasses;
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -54,6 +58,34 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
             emailLocked: st.profileId !== null,
           }}
         />
+      </section>
+
+      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+        <h2 className="text-lg font-bold">{sc.heading}</h2>
+        {classes.length === 0 ? (
+          <p className="text-muted-foreground">{sc.empty}</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {classes.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <Link href={`/t/classes/${e.classId}`} className="block font-semibold">
+                    <span className="font-mono text-sm">{e.classCode}</span> {e.className}
+                  </Link>
+                  <span className="block text-sm text-muted-foreground">
+                    {e.endDate
+                      ? vi.enrollments.roster.period(
+                          formatLocalDate(e.startDate),
+                          formatLocalDate(e.endDate),
+                        )
+                      : vi.enrollments.roster.since(formatLocalDate(e.startDate))}
+                  </span>
+                </span>
+                <EnrollmentStatusBadge status={e.status} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
