@@ -2,13 +2,24 @@ import Link from 'next/link';
 
 import { ui } from '@/components/ui/styles';
 import { countPendingRequests } from '@/features/enrollments/queries';
+import { SessionLine } from '@/features/schedule/components/session-line';
+import { sessionState } from '@/features/schedule/logic';
+import { listSessions } from '@/features/schedule/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { todayLongDate } from '@/lib/time';
+import { addLocalDays, nowMs, todayLocalDate, todayLongDate, zonedToInstant } from '@/lib/time';
 
 export default async function TeacherDashboardPage() {
   const user = await requireRole('teacher');
-  const pending = await countPendingRequests();
+  const today = todayLocalDate();
+  const now = nowMs();
+  const [pending, sessions] = await Promise.all([
+    countPendingRequests(),
+    listSessions(
+      zonedToInstant(today, '00:00').toISOString(),
+      zonedToInstant(addLocalDays(today, 1), '00:00').toISOString(),
+    ),
+  ]);
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div>
@@ -28,6 +39,37 @@ export default async function TeacherDashboardPage() {
             {vi.teacher.dashboard.manageClasses}
           </Link>
         </div>
+      </section>
+      <section className={`${ui.card} flex flex-col gap-2 p-5`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">{vi.teacher.dashboard.today}</h2>
+          <Link href="/t/schedule" className={`${ui.btnSoft} no-underline`}>
+            {vi.teacher.dashboard.openSchedule}
+          </Link>
+        </div>
+        {sessions.length ? (
+          <ul className="divide-y divide-border">
+            {sessions.map((s) => (
+              <li key={s.id}>
+                <SessionLine
+                  startAt={s.startAt}
+                  endAt={s.endAt}
+                  originalStartAt={s.originalStartAt}
+                  state={sessionState(s, now)}
+                  cancelReason={s.cancelReason}
+                  topic={s.topic}
+                  locationName={s.locationName}
+                  locationMapUrl={s.locationMapUrl}
+                  classLabel={`${s.classCode} · ${s.className}`}
+                  classHref={`/t/classes/${s.classId}`}
+                  showDate={false}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground">{vi.teacher.dashboard.todayEmpty}</p>
+        )}
       </section>
       <section className={`${ui.card} flex flex-wrap items-center justify-between gap-3 p-5`}>
         <p className={pending ? 'font-semibold' : 'text-muted-foreground'}>

@@ -80,3 +80,18 @@ from public.students s where s.profile_id = '22222222-2222-4222-8222-22222222222
 insert into public.enrollment_requests (student_id, class_id, note, created_by)
 select s.id, '66666666-0000-4000-8000-000000000001', 'Em muốn học buổi tối.', '33333333-3333-4333-8333-333333333333'
 from public.students s where s.profile_id = '33333333-3333-4333-8333-333333333333';
+
+-- Phase 5: N5 meets Monday and Wednesday 18:00–19:30 at Lê Lợi, from today;
+-- sessions for the next four weeks (what generate_sessions would create).
+insert into public.class_schedules (class_id, weekday, start_time, end_time, location_id, effective_from, created_by)
+select '66666666-0000-4000-8000-000000000001', w, '18:00', '19:30',
+       '55555555-0000-4000-8000-000000000001', current_date, '11111111-1111-4111-8111-111111111111'
+from unnest(array[1, 3]) as w;
+insert into public.lesson_sessions (class_id, schedule_id, occurrence_date, start_at, end_at, location_id, created_by)
+select cs.class_id, cs.id, d::date,
+       (d::date + cs.start_time) at time zone 'Asia/Ho_Chi_Minh',
+       (d::date + cs.end_time) at time zone 'Asia/Ho_Chi_Minh',
+       cs.location_id, cs.created_by
+from public.class_schedules cs
+cross join generate_series(current_date, current_date + 27, interval '1 day') as d
+where extract(isodow from d) = cs.weekday;
