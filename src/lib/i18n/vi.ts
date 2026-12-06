@@ -71,6 +71,7 @@ export const vi = {
       label: 'Menu giáo viên',
       dashboard: 'Tổng quan',
       students: 'Học viên',
+      changePassword: 'Đổi mật khẩu',
     },
     brand: 'Lớp tiếng Nhật',
     dashboard: {

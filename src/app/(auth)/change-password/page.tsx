@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
-import { LOGIN_PATH } from '@/features/auth/logic';
+import { LOGIN_PATH, homePathForRole } from '@/features/auth/logic';
 import { getCurrentUser } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 
@@ -39,6 +40,11 @@ export default async function ChangePasswordPage() {
         ) : null}
       </div>
       <ChangePasswordForm />
+      {user.mustChangePassword ? null : (
+        <Link href={homePathForRole(user.role)} className="text-sm text-primary underline">
+          {vi.common.back}
+        </Link>
+      )}
       <p className="text-[13px] text-muted-foreground">{vi.changePassword.footnote}</p>
     </main>
   );
