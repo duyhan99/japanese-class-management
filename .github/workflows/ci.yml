@@ -57,6 +57,9 @@ jobs:
         run: supabase db start
       - name: Run pgTAP tests
         run: supabase test db
+      # Same checks as Supabase Dashboard → Advisors → Security (Phase 9 review).
+      - name: Security advisor (no warnings allowed)
+        run: supabase db advisors --local --type security --level warn --fail-on warn
 
   gitleaks:
     name: Secret scan (gitleaks)

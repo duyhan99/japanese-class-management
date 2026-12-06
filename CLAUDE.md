@@ -25,10 +25,10 @@ The owner works **only in the browser** (Claude Code cloud sessions, GitHub, Net
 
 - **Bank QR code (OD-38):** when Phase 7 (tuition) is merged, remind the owner to add the bank QR code for payments, and ask how it is shown (OD-36: students see no tuition data).
 
-## Deferred to Phase 9 — remind the owner when Phase 9 starts (or earlier if production must stay up)
+## Go-live (Phase 9)
 
-- **Keep-alive secrets (OPS-01):** add GitHub Actions secrets `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`, then run the "Keep-alive (OPS-01)" workflow manually once and check `Response: "ok"`. Until then the workflow skips with a warning and the Free project may pause after ~1 week idle.
-- Production latency from Viet Nam (`scripts/measure-latency.sh`) — deferred by owner in Phase 1.
+- Owner checklist: `docs/phase-9/GO-LIVE.md` (keep-alive secrets, first backup + restore drill, sign-up off, Security Advisor, branch protection, UAT with `docs/phase-9/UAT-SCRIPT.md`). Operations: `docs/RUNBOOK.md`.
+- Workflows: "Backup (production)" daily (+ Storage files on the 1st), "Restore drill (backup check)" monthly into a throw-away local stack (`scripts/restore-drill.sh`), "Restore production (disaster recovery)" by hand into a new empty project only.
 
 ## Stack
 
@@ -46,6 +46,8 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 - No hard deletes of enrollment, attendance, tuition, payment history (one exception: `delete_enrollment_mistake()` for a direct, still-active enrollment added by mistake). Payments are append-only (void with reason).
 - Personal data is erased only through `erase_student_data()` (OD-19): it anonymizes a stopped student (no active enrollment, pending request or outstanding tuition) and freezes the record; financial rows stay.
 - Redirect targets from user input go through `safeRedirectPath()` (`src/features/auth/logic.ts`).
+- CSP (SEC-09): nonce-based, built by `buildCsp()` (`src/lib/security/csp.ts`) and set in `src/lib/supabase/proxy.ts`; the root layout awaits `connection()` so every page renders dynamically with the nonce. A new third-party origin (script, image, font, API) needs a `buildCsp` change and its unit test.
+- CI runs the Supabase security advisor on the local database; it must report no warnings.
 
 ## Data conventions
 

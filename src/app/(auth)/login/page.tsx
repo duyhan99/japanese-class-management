@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { CHANGE_PASSWORD_PATH, homePathForRole } from '@/features/auth/logic';
@@ -30,6 +31,9 @@ export default async function LoginPage({
           next={typeof next === 'string' ? next : undefined}
           notice={inactive ? vi.auth.accountInactive : undefined}
         />
+        <Link href="/privacy" className="self-center text-sm">
+          {vi.privacy.link}
+        </Link>
       </div>
     </main>
   );

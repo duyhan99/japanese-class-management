@@ -146,7 +146,7 @@ Migrations are applied from GitHub Actions, never automatically. Order: **merge 
 2. Run again with mode **`apply`** and confirm **`APPLY`**. The workflow first dumps roles, schema and data (OPS-04), encrypts them into a password-protected `.7z` (AES-256, `PROD_BACKUP_PASSPHRASE`) kept as a run artifact for 30 days, then runs `supabase db push`. `seed.sql` is never applied to production.
 3. The last step lists local vs remote migrations: both columns must match.
 
-To restore from a dump, open the `.7z` with 7-Zip/Keka and the passphrase; ask Claude to prepare the restore — do not improvise on production.
+Daily backups, the restore drill and disaster recovery are in [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — do not improvise on production.
 
 ### Teacher account (production)
 

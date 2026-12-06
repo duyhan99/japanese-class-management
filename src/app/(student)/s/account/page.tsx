@@ -55,6 +55,9 @@ export default async function StudentAccountPage() {
           {vi.auth.signOut}
         </button>
       </form>
+      <Link href="/privacy" className="self-center text-sm">
+        {vi.privacy.link}
+      </Link>
     </>
   );
 }

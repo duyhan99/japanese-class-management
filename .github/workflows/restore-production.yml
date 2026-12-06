@@ -1,0 +1,123 @@
+name: Restore production (disaster recovery)
+
+# Rebuilds the app's data in a NEW, EMPTY Supabase project from a backup made
+# by "Backup (production)". Use it only when the production project is lost
+# or broken; follow docs/RUNBOOK.md §5 step by step. It refuses a database
+# that already has tables, so it can never overwrite a project in use.
+#
+# Inputs: the backup run to restore (empty = newest), optionally the run that
+# holds the Storage files (a "-files" backup), the NEW project's ref, and
+# confirm = RESTORE.
+# Secrets: PROD_BACKUP_PASSPHRASE (decrypt), SUPABASE_ACCESS_TOKEN (upload
+# files), RESTORE_TARGET_DB_URL (the new project's Session pooler connection
+# string, with its password; delete this secret after the restore).
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Project ref (Project ID) of the NEW, EMPTY Supabase project'
+        type: string
+        required: true
+      run_id:
+        description: 'Backup run id (empty = newest successful backup)'
+        type: string
+        required: false
+      files_run_id:
+        description: 'Run id of a backup with Storage files (empty = newest "-files" backup, if any)'
+        type: string
+        required: false
+      confirm:
+        description: 'Type RESTORE (capitals)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: restore-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BACKUP_PASSPHRASE: ${{ secrets.PROD_BACKUP_PASSPHRASE }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      TARGET_DB_URL: ${{ secrets.RESTORE_TARGET_DB_URL }}
+      TARGET_REF: ${{ inputs.target_ref }}
+      RUN_ID: ${{ inputs.run_id }}
+      FILES_RUN_ID: ${{ inputs.files_run_id }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Guard — branch, confirmation, secrets, target
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Run on branch main."
+          [ "$CONFIRM" = "RESTORE" ] || fail "confirm must be RESTORE. Nothing was changed."
+          [ -n "$BACKUP_PASSPHRASE" ] || fail "Secret PROD_BACKUP_PASSPHRASE is not set."
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || fail "Secret SUPABASE_ACCESS_TOKEN is not set."
+          [ -n "$TARGET_DB_URL" ] || fail "Secret RESTORE_TARGET_DB_URL is not set (new project → Connect → Session pooler)."
+          [[ "$TARGET_REF" =~ ^[a-z0-9]{20}$ ]] || fail "target_ref does not look like a project ref."
+          # The connection string must belong to the project named in target_ref.
+          [[ "$TARGET_DB_URL" == *"$TARGET_REF"* ]] || fail "RESTORE_TARGET_DB_URL is not the connection string of project $TARGET_REF."
+
+      - name: Find the backups
+        run: |
+          set -euo pipefail
+          newest() { # $1 = jq filter on artifact names
+            gh run list -R "$GITHUB_REPOSITORY" --workflow backup.yml --status success --limit 100 \
+              --json databaseId --jq '.[].databaseId' | while read -r id; do
+                if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq "[.artifacts[].name | $1] | any" | grep -q true; then echo "$id"; break; fi
+              done
+          }
+          [ -n "$RUN_ID" ] || RUN_ID=$(newest 'endswith(".7z")')
+          [ -n "$FILES_RUN_ID" ] || FILES_RUN_ID=$(newest 'endswith("-files.7z")')
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::No backup found."; exit 1; }
+          echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          echo "FILES_RUN_ID=$FILES_RUN_ID" >> "$GITHUB_ENV"
+          echo "Database from run $RUN_ID; files from run ${FILES_RUN_ID:-none}"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Download and decrypt
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -D dl/db
+          7z x -p"$BACKUP_PASSPHRASE" -o"$RUNNER_TEMP/db" "$(find dl/db -name '*.7z' | head -n1)" > /dev/null
+          echo "DUMP_DIR=$(find "$RUNNER_TEMP/db" -maxdepth 1 -type d -name 'backup-*' | head -n1)" >> "$GITHUB_ENV"
+          if [[ "$FILES_RUN_ID" =~ ^[0-9]+$ ]]; then
+            gh run download "$FILES_RUN_ID" -R "$GITHUB_REPOSITORY" -D dl/files
+            7z x -p"$BACKUP_PASSPHRASE" -o"$RUNNER_TEMP/files" "$(find dl/files -name '*.7z' | head -n1)" > /dev/null
+            echo "FILES_DIR=$(find "$RUNNER_TEMP/files" -maxdepth 2 -type d -name storage | head -n1)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Restore database (refuses a non-empty target)
+        run: scripts/restore-drill.sh "$DUMP_DIR" "$PWD/node_modules/.bin/supabase"
+
+      - name: Upload Storage files
+        if: env.FILES_DIR != ''
+        run: |
+          set -euo pipefail
+          npx supabase link --project-ref "$TARGET_REF" -p "$(node -e 'console.log(decodeURIComponent(new URL(process.argv[1]).password))' "$TARGET_DB_URL")"
+          if [ "$(find "$FILES_DIR" -type f | wc -l)" -gt 0 ]; then
+            npx supabase storage cp -r "$FILES_DIR/." ss:///avatars --linked --experimental > /dev/null
+          fi
+          echo "Uploaded $(find "$FILES_DIR" -type f | wc -l) file(s)."
+
+      - name: Remove decrypted data
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/db" "$RUNNER_TEMP/files" dl

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, Noto_Sans_JP } from 'next/font/google';
+import { connection } from 'next/server';
 
 import { vi } from '@/lib/i18n/vi';
 
@@ -32,7 +33,10 @@ export const viewport: Viewport = {
   themeColor: '#85CED1',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Every page is rendered per request so Next.js can put the CSP nonce
+  // (SEC-09, set in the proxy) on its scripts; a prerendered page would carry none.
+  await connection();
   return (
     <html lang="vi" className={`${beVietnam.variable} ${notoJp.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>

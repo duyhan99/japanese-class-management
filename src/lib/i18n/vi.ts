@@ -782,6 +782,54 @@ export const vi = {
       ],
     },
   },
+  privacy: {
+    title: 'Quyền riêng tư',
+    link: 'Quyền riêng tư',
+    updated: 'Cập nhật ngày 06/12/2026',
+    back: '← Quay lại',
+    sections: [
+      {
+        heading: 'Trang này dùng để làm gì',
+        body: [
+          'Đây là ứng dụng quản lý lớp tiếng Nhật của cô giáo: danh sách học viên, lớp học, lịch học và học phí. Chỉ cô giáo và học viên của cô dùng; không có quảng cáo và không bán dữ liệu cho ai.',
+        ],
+      },
+      {
+        heading: 'Thông tin được lưu',
+        body: [
+          'Về học viên: họ tên, e-mail, số điện thoại, ngày sinh (nếu có), ảnh đại diện (nếu bạn tải lên), lớp đang học và đã học, yêu cầu vào lớp, lịch học.',
+          'Học phí và các lần đóng tiền: chỉ cô giáo xem được, học viên không thấy.',
+          'Ghi chú của cô giáo về học viên: chỉ cô giáo xem được.',
+          'Nhật ký thay đổi (ai đổi gì, lúc nào) để kiểm tra khi có nhầm lẫn.',
+        ],
+      },
+      {
+        heading: 'Ai xem được',
+        body: [
+          'Cô giáo xem được toàn bộ thông tin của lớp. Mỗi học viên chỉ xem được thông tin của chính mình, lớp mình học và lịch học của lớp đó; học viên không xem được thông tin của học viên khác.',
+        ],
+      },
+      {
+        heading: 'Lưu ở đâu',
+        body: [
+          'Dữ liệu được lưu trên máy chủ của Supabase tại Singapore; trang web chạy trên máy chủ của Netlify tại Hoa Kỳ. Bản sao lưu được mã hoá và giữ tối đa 90 ngày trên GitHub. Kết nối luôn được mã hoá (HTTPS).',
+          'Trang web chỉ dùng cookie đăng nhập để giữ phiên đăng nhập của bạn, không dùng cookie theo dõi.',
+        ],
+      },
+      {
+        heading: 'Giữ trong bao lâu và cách xoá',
+        body: [
+          'Thông tin được giữ cho đến khi cô giáo xoá. Khi bạn đã nghỉ học, bạn có thể nhờ cô giáo xoá dữ liệu cá nhân: tên, e-mail, số điện thoại, ngày sinh, ghi chú và ảnh sẽ bị xoá; lịch sử học phí vẫn được giữ nhưng không còn tên.',
+        ],
+      },
+      {
+        heading: 'Quyền của bạn',
+        body: [
+          'Bạn tự sửa được tên và ảnh đại diện ở mục “Tôi”. Muốn xem, sửa hoặc xoá thông tin khác, hãy liên hệ trực tiếp với cô giáo.',
+        ],
+      },
+    ],
+  },
   student: {
     nav: {
       label: 'Điều hướng chính',

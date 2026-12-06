@@ -10,6 +10,10 @@ The planning documents live in the **claude.ai Project "Japanese Class Managemen
 | [`phase-0/DATABASE-DESIGN.md`](phase-0/DATABASE-DESIGN.md) | Logical database design (Phase 0 proposal, copied verbatim from the Project). Differences in the implemented schema are listed below. |
 | [`adr/`](adr/README.md) | Architecture Decision Records ADR-001 … ADR-012. |
 | [`phase-1/DEPLOYMENT-SPIKE.md`](phase-1/DEPLOYMENT-SPIKE.md) | Netlify + Supabase spike checklist and measured results (AC1.5, OPS-08). |
+| [`RUNBOOK.md`](RUNBOOK.md) | Operating production: releases, backups, restore drill, disaster recovery, accounts, erasure, monitoring. |
+| [`phase-9/GO-LIVE.md`](phase-9/GO-LIVE.md) | Owner go-live checklist. |
+| [`phase-9/UAT-SCRIPT.md`](phase-9/UAT-SCRIPT.md) | UAT scenarios with the teacher on real phones. |
+| [`phase-9/SECURITY-REVIEW.md`](phase-9/SECURITY-REVIEW.md) | Phase 9 security review (checks, findings, accepted risks). |
 
 Only in the Project (not mirrored yet): `01-BRD.md`, `02-MVP-SCOPE.md`, `03-BUSINESS-RULES.md`, `04-ARCHITECTURE.md`, `phase-0/REQUIREMENTS-REVIEW.md`, `phase-0/ARCHITECTURE.md`, `phase-0/RISK-REGISTER.md`. Copy them here (same paths) if you work with Claude Code outside the Project.
 
@@ -42,4 +46,5 @@ The migrations in `supabase/migrations/` are the truth. Known differences from t
 | `app_settings` with check-in and upload settings | Only `tuition_due_day` (1–28, default 10) | Attendance dropped (OD-37); upload limits come with Phase 8. |
 | `payments.proof_path` | Not created | OD-12: proof attachment not in the MVP. |
 | Tuition status in view `v_tuition_balances` | Derived in `src/features/tuition/logic.ts` (`tuitionStatus`) from the record, its valid payment and today in the business time zone | One tested function; < 50 students, so no SQL view needed. |
+| Erasure / retention | `students.anonymized_at`; RPC `erase_student_data()` (stopped student only: `22023`, `JC020` active enrollment or pending request, `JC021` outstanding tuition); guard triggers freeze an erased record (`55000`) | OD-19: no automatic retention; financial rows stay, anonymized. |
 | Tuition of a paid record adjustable / record deletable | A record with a valid payment cannot be adjusted or waived; records are never deleted; deleting an enrollment with tuition is refused (`JC003`) | No hard deletes of tuition history (CLAUDE.md). |
