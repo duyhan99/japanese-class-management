@@ -300,7 +300,7 @@ export const vi = {
         archived: 'Lưu trữ lớp',
       },
       help: {
-        draft: 'Nháp: học viên chưa thấy lớp.',
+        draft: 'Nháp: học viên chưa thấy lớp. Lớp nháp tạo nhầm có thể xoá.',
         open: 'Đang mở đăng ký: học viên thấy lớp và gửi yêu cầu tham gia.',
         in_progress: 'Đang học: vẫn nhận yêu cầu tham gia giữa khoá, cô duyệt từng người.',
         closed: 'Đã đóng: không nhận yêu cầu; học viên của lớp vẫn xem được lịch sử.',
@@ -310,7 +310,10 @@ export const vi = {
         closed:
           'Đóng lớp? Các yêu cầu tham gia đang chờ sẽ bị huỷ và học viên đang học chuyển sang Hoàn thành. Không mở lại được.',
         archived: 'Lưu trữ lớp? Sau đó lớp chỉ xem, không sửa được nữa.',
+        delete: 'Xoá lớp nháp này? Không khôi phục được.',
       },
+      delete: 'Xoá lớp',
+      deleteFailed: 'Chỉ xoá được lớp đang ở trạng thái Nháp. Hãy tải lại trang.',
       changed: (label: string) => `Đã chuyển lớp sang “${label}”.`,
     },
   },

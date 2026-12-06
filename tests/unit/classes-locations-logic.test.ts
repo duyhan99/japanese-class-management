@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CLASS_STATUSES,
+  canDelete,
   canTransition,
   endBeforeStart,
   isLocalDate,
@@ -23,9 +24,11 @@ describe('class lifecycle (OD-34)', () => {
     expect(allowed.sort()).toEqual(
       [
         'closed>archived',
+        'draft>closed',
         'draft>open',
         'in_progress>closed',
         'in_progress>open',
+        'open>closed',
         'open>in_progress',
       ].sort(),
     );
@@ -34,6 +37,9 @@ describe('class lifecycle (OD-34)', () => {
     expect(nextStatuses('archived')).toEqual([]);
     expect(isReadOnly('archived')).toBe(true);
     expect(isReadOnly('closed')).toBe(false);
+  });
+  it('only draft classes can be deleted', () => {
+    expect(CLASS_STATUSES.filter(canDelete)).toEqual(['draft']);
   });
   it('close and archive need confirmation', () => {
     expect(needsConfirmation('closed')).toBe(true);

@@ -60,8 +60,9 @@ before update on public.classes
 for each row execute function app.set_updated_at();
 
 -- Lifecycle (OD-34): Draft → Open → In progress → Closed → Archived, plus
--- In progress → Open. A class is created as Draft. Archived is read-only
--- (AC3.5). Error codes: 55000 = archived/read-only, 22023 = bad transition.
+-- In progress → Open, and (owner, 06-Dec-2026) Draft/Open → Closed for a class
+-- cancelled before it starts. A class is created as Draft. Archived is
+-- read-only (AC3.5). Error codes: 55000 = archived/read-only, 22023 = bad transition.
 create function app.class_status_allowed(p_from public.class_status, p_to public.class_status)
 returns boolean
 language sql
@@ -70,7 +71,9 @@ set search_path = ''
 as $$
   select (p_from, p_to) in (
     ('draft'::public.class_status, 'open'::public.class_status),
+    ('draft', 'closed'),
     ('open', 'in_progress'),
+    ('open', 'closed'),
     ('in_progress', 'open'),
     ('in_progress', 'closed'),
     ('closed', 'archived')
@@ -110,13 +113,15 @@ before insert or update on public.classes
 for each row execute function app.classes_guard();
 
 -- ---------------------------------------------------------------------------
--- Privileges and RLS: teacher only; nobody deletes (history, BR-CLS-07).
+-- Privileges and RLS: teacher only. Nobody deletes locations (history); the
+-- teacher may delete a class only while it is Draft (owner, 06-Dec-2026): a
+-- draft was never visible to students, so it has no history to keep.
 -- ---------------------------------------------------------------------------
 revoke all on table public.locations from anon, authenticated;
 grant select, insert, update on table public.locations to authenticated;
 
 revoke all on table public.classes from anon, authenticated;
-grant select, insert, update on table public.classes to authenticated;
+grant select, insert, update, delete on table public.classes to authenticated;
 
 alter table public.locations enable row level security;
 alter table public.classes enable row level security;
@@ -146,3 +151,7 @@ create policy classes_update_teacher on public.classes
 for update to authenticated
 using ((select app.is_teacher()))
 with check ((select app.is_teacher()));
+
+create policy classes_delete_draft_teacher on public.classes
+for delete to authenticated
+using ((select app.is_teacher()) and status = 'draft');

@@ -10,6 +10,7 @@ import { runSafely } from '@/lib/server/safe-action';
 import { createClient } from '@/lib/supabase/server';
 
 import { canTransition, endBeforeStart, isLocalDate, type ClassStatus } from './logic';
+
 import { CLASS_FIELDS, classFormSchema, classIdSchema, classStatusSchema } from './schemas';
 
 /**
@@ -159,6 +160,23 @@ async function setClassStatusImpl(formData: FormData): Promise<FormState> {
   return { ok: true, message: vi.classes.lifecycle.changed(vi.classes.status[to.data]) };
 }
 
+/** Draft classes only (RLS policy classes_delete_draft_teacher enforces it). */
+async function deleteDraftClassImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = classIdSchema.safeParse(formData.get('classId'));
+  if (!id.success) return notAllowed;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('classes')
+    .delete()
+    .eq('id', id.data)
+    .eq('status', 'draft')
+    .select('id');
+  if (error || !data?.length) return { ok: false, message: vi.classes.lifecycle.deleteFailed };
+  revalidatePath(LIST, 'layout');
+  redirect(LIST);
+}
+
 export async function createClass(_prev: FormState, formData: FormData): Promise<FormState> {
   return runSafely('createClass', generic, () => createClassImpl(formData));
 }
@@ -169,4 +187,8 @@ export async function updateClass(_prev: FormState, formData: FormData): Promise
 
 export async function setClassStatus(_prev: FormState, formData: FormData): Promise<FormState> {
   return runSafely('setClassStatus', generic, () => setClassStatusImpl(formData));
+}
+
+export async function deleteDraftClass(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('deleteDraftClass', generic, () => deleteDraftClassImpl(formData));
 }

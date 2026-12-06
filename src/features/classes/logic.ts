@@ -7,9 +7,10 @@ import { parseLocalDate, type LocalDate } from '@/lib/time';
 export const CLASS_STATUSES = ['draft', 'open', 'in_progress', 'closed', 'archived'] as const;
 export type ClassStatus = (typeof CLASS_STATUSES)[number];
 
+// Owner, 06-Dec-2026: Draft/Open → Closed is allowed (class cancelled before it starts).
 const NEXT: Record<ClassStatus, readonly ClassStatus[]> = {
-  draft: ['open'],
-  open: ['in_progress'],
+  draft: ['open', 'closed'],
+  open: ['in_progress', 'closed'],
   in_progress: ['open', 'closed'],
   closed: ['archived'],
   archived: [],
@@ -27,6 +28,11 @@ export function canTransition(from: ClassStatus, to: ClassStatus): boolean {
 /** Transitions the teacher must confirm: they cannot be undone. */
 export function needsConfirmation(to: ClassStatus): to is 'closed' | 'archived' {
   return to === 'closed' || to === 'archived';
+}
+
+/** Only a Draft class may be deleted: students never saw it, so no history is lost. */
+export function canDelete(status: ClassStatus): boolean {
+  return status === 'draft';
 }
 
 /** Archived classes are read-only (AC3.5). */
