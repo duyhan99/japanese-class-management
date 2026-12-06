@@ -11,6 +11,7 @@ const styles: Record<AccountStatusView, { cls: string; label: string; mark: stri
     mark: '◐',
   },
   noAccount: { cls: 'bg-neutral-bg text-neutral', label: vi.status.noAccount, mark: '○' },
+  recordInactive: { cls: 'bg-danger-bg text-danger', label: vi.status.recordInactive, mark: '!' },
 };
 
 export function AccountStatusBadge({ status }: { status: AccountStatusView }) {

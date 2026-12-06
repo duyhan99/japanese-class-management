@@ -1,46 +1,83 @@
+import Link from 'next/link';
+
+import { Avatar } from '@/components/shared/avatar';
 import { AccountStatusBadge } from '@/components/shared/status-badge';
 import { ui } from '@/components/ui/styles';
-import { AccountRowActions } from '@/features/accounts/components/account-row-actions';
-import { CreateStudentForm } from '@/features/accounts/components/create-student-form';
-import { listStudentAccounts } from '@/features/accounts/queries';
+import { avatarSrc, formatPhone } from '@/features/students/logic';
+import { listStudents } from '@/features/students/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 
-// Phase 2: account provisioning only (OD-14). Full student records come in Phase 3.
-export default async function StudentAccountsPage() {
+const s = vi.students;
+
+export default async function StudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
   await requireRole('teacher');
-  const rows = await listStudentAccounts();
+  const raw = (await searchParams).q;
+  const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100) ?? '';
+  const { total, items } = await listStudents(q);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{vi.accounts.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{vi.accounts.intro}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold">{s.title}</h1>
+          <p className="max-w-2xl text-muted-foreground">{s.intro}</p>
+        </div>
+        <Link href="/t/students/new" className={`${ui.btnPrimary} no-underline`}>
+          {s.add}
+        </Link>
       </div>
 
-      <CreateStudentForm />
+      <form role="search" className="flex gap-2" action="/t/students">
+        <label htmlFor="student-search" className="sr-only">
+          {s.searchLabel}
+        </label>
+        <input
+          id="student-search"
+          name="q"
+          type="search"
+          defaultValue={q}
+          placeholder={s.searchPlaceholder}
+          className={`${ui.input} max-w-md`}
+        />
+        <button type="submit" className={ui.btnSecondary}>
+          {s.search}
+        </button>
+      </form>
 
-      <section className={`${ui.card} flex flex-col gap-2 p-5 md:p-6`}>
-        <h2 className="text-lg font-bold">{vi.accounts.list.heading}</h2>
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground">{vi.accounts.list.empty}</p>
+      <section className={`${ui.card} flex flex-col p-5 md:p-6`}>
+        <p className="text-sm text-muted-foreground">
+          {q.trim() ? s.countFiltered(items.length, total) : s.count(total)}
+        </p>
+        {items.length === 0 ? (
+          <p className="py-4 text-muted-foreground">{q ? s.noMatch(q) : s.empty}</p>
         ) : (
           <ul className="divide-y divide-border">
-            {rows.map((r) => (
-              <li
-                key={r.studentId}
-                className="flex flex-col gap-3 py-4 md:flex-row md:items-start md:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold">{r.fullName}</p>
-                  <p className="text-sm break-all text-muted-foreground">{r.email ?? '—'}</p>
-                  <div className="mt-2">
-                    <AccountStatusBadge status={r.status} />
-                  </div>
-                </div>
-                {r.profileId ? (
-                  <AccountRowActions profileId={r.profileId} status={r.status} />
-                ) : null}
+            {items.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/t/students/${r.id}`}
+                  className="flex items-center gap-3 rounded-lg py-3 text-foreground no-underline hover:bg-brand-soft md:px-2"
+                >
+                  <Avatar
+                    name={r.fullName}
+                    src={r.profileId ? avatarSrc(r.profileId, r.avatarPath) : null}
+                    size="sm"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{r.fullName}</span>
+                    <span className="block text-sm break-all text-muted-foreground">
+                      {[r.email, r.phone ? formatPhone(r.phone) : null]
+                        .filter(Boolean)
+                        .join(' · ') || '—'}
+                    </span>
+                  </span>
+                  <AccountStatusBadge status={r.status} />
+                </Link>
               </li>
             ))}
           </ul>

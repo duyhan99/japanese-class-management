@@ -1,0 +1,53 @@
+name: Deploy production
+
+# Starts a Netlify production deploy of `main` from the browser. Merging to main
+# does NOT deploy (scripts/netlify-ignore.sh): each production deploy costs 15
+# of the 300 monthly Netlify Free credits, so merge several PRs, then deploy once.
+# If the PRs include a migration, run "DB migrate (production)" (apply) FIRST.
+#
+#   force = false (default) → Netlify skips the build when no app file changed
+#                             since the last deploy (only docs/migrations/tests).
+#   force = true            → always build and deploy.
+#
+# Repository secret (Settings → Secrets and variables → Actions):
+#   NETLIFY_BUILD_HOOK_URL   Netlify → Project configuration → Build & deploy →
+#                            Continuous deployment → Build hooks → Add build hook
+#                            (branch: main). Treat the URL as a secret.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Deploy even if only docs/migrations/tests changed'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Netlify build hook
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Run this workflow on branch main only."
+          [ -n "$HOOK" ] || fail "Secret NETLIFY_BUILD_HOOK_URL is missing (see README → Deployment)."
+          body=normal
+          [ "$FORCE" = "true" ] && body=force
+          curl -fsS -X POST -d "$body" \
+            "$HOOK?trigger_title=GitHub+Actions+deploy+%28${body}%29" >/dev/null \
+            || fail "Netlify did not accept the build hook request."
+          {
+            echo "### Netlify deploy requested ($body)"
+            echo "Commit: \`${GITHUB_SHA:0:7}\` on main."
+            echo "Follow it in Netlify → Deploys. \"Canceled\" means nothing in the app changed since the last deploy (no credits used); run again with **force** if you still want a deploy."
+          } >> "$GITHUB_STEP_SUMMARY"

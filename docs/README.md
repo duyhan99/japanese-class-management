@@ -7,9 +7,22 @@ The planning documents live in the **claude.ai Project "Japanese Class Managemen
 | [`05-OPEN-DECISIONS.md`](05-OPEN-DECISIONS.md) | Mirror of the decision register. Check before touching any business rule. |
 | [`phase-0/DEVELOPMENT-PLAN.md`](phase-0/DEVELOPMENT-PLAN.md) | Phases, decision gates, acceptance criteria, test strategy, Definition of Done. |
 | [`phase-0/BUSINESS-RULES-REVIEW.md`](phase-0/BUSINESS-RULES-REVIEW.md) | Business rules (CONFIRMED / PROPOSED / OPEN), validation rules, edge cases, OPEN decision register OD-01…OD-34 (§5). |
+| [`phase-0/DATABASE-DESIGN.md`](phase-0/DATABASE-DESIGN.md) | Logical database design (Phase 0 proposal, copied verbatim from the Project). Differences in the implemented schema are listed below. |
 | [`adr/`](adr/README.md) | Architecture Decision Records ADR-001 … ADR-012. |
 | [`phase-1/DEPLOYMENT-SPIKE.md`](phase-1/DEPLOYMENT-SPIKE.md) | Netlify + Supabase spike checklist and measured results (AC1.5, OPS-08). |
 
-Only in the Project (not mirrored yet): `01-BRD.md`, `02-MVP-SCOPE.md`, `03-BUSINESS-RULES.md`, `04-ARCHITECTURE.md`, `phase-0/REQUIREMENTS-REVIEW.md`, `phase-0/ARCHITECTURE.md`, `phase-0/DATABASE-DESIGN.md`, `phase-0/RISK-REGISTER.md`. Copy them here (same paths) if you work with Claude Code outside the Project.
+Only in the Project (not mirrored yet): `01-BRD.md`, `02-MVP-SCOPE.md`, `03-BUSINESS-RULES.md`, `04-ARCHITECTURE.md`, `phase-0/REQUIREMENTS-REVIEW.md`, `phase-0/ARCHITECTURE.md`, `phase-0/RISK-REGISTER.md`. Copy them here (same paths) if you work with Claude Code outside the Project.
 
 When a decision changes: update the Project document first, then the mirror here, in the same PR as any code it affects.
+
+## Implemented schema vs. DATABASE-DESIGN.md
+
+The migrations in `supabase/migrations/` are the truth. Known differences from the Phase 0 design (update the Project copy when convenient):
+
+| Design | Implemented | Why |
+|---|---|---|
+| `health_check()` returns `true` | Returns `'ok'` | Phase 1 keep-alive (OPS-01) checks the text. |
+| `students.guardian_name` / `guardian_phone` | Not created | OD-25: no guardian data. |
+| `v_my_student_profile` view | RPC `get_my_student_profile()` (no `notes` column); students have no SELECT on `students` | Notes must never reach a student (AC3.4); a SECURITY DEFINER RPC acting on `app.current_student_id()` is simpler to test than a view plus column grants. |
+| Avatar on `students` | `profiles.avatar_path`, private bucket `avatars` (`<profile_id>/<uuid>.<ext>`), served by `/api/avatars/[profileId]` | OD-31: only students with a login upload; pages already read the profile row, so no extra round trip (OD-35). |
+| Separate display name | `students.full_name` is the one name; a trigger copies it to `profiles.display_name` | OD-31: one name seen everywhere. |

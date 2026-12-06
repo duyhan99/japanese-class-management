@@ -52,8 +52,8 @@ update public.profiles set status = 'inactive' where id = '44444444-4444-4444-84
 update auth.users set banned_until = now() + interval '876000 hours'
 where id = '44444444-4444-4444-8444-444444444444';
 
-insert into public.students (profile_id, full_name, email, status, created_by) values
-  ('22222222-2222-4222-8222-222222222222', 'Nguyễn Thị Mai', 'hocvien.a@example.com', 'active', '11111111-1111-4111-8111-111111111111'),
-  ('33333333-3333-4333-8333-333333333333', 'Trần Minh Khoa', 'hocvien.b@example.com', 'active', '11111111-1111-4111-8111-111111111111'),
-  ('44444444-4444-4444-8444-444444444444', 'Lê Văn Nghỉ', 'hocvien.nghi@example.com', 'inactive', '11111111-1111-4111-8111-111111111111'),
-  (null, 'Phạm Thu Hà', null, 'active', '11111111-1111-4111-8111-111111111111');
+insert into public.students (profile_id, full_name, email, phone, date_of_birth, notes, status, created_by) values
+  ('22222222-2222-4222-8222-222222222222', 'Nguyễn Thị Mai', 'hocvien.a@example.com', '+84905123456', '2001-04-15', 'Ghi chú riêng của cô giáo (học viên không thấy).', 'active', '11111111-1111-4111-8111-111111111111'),
+  ('33333333-3333-4333-8333-333333333333', 'Trần Minh Khoa', 'hocvien.b@example.com', null, null, null, 'active', '11111111-1111-4111-8111-111111111111'),
+  ('44444444-4444-4444-8444-444444444444', 'Lê Văn Nghỉ', 'hocvien.nghi@example.com', null, null, null, 'inactive', '11111111-1111-4111-8111-111111111111'),
+  (null, 'Phạm Thu Hà', null, '+84912345678', null, null, 'active', '11111111-1111-4111-8111-111111111111');

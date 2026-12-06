@@ -45,6 +45,14 @@ describe('accountStatusView', () => {
       accountStatusView({ hasAccount: false, profileStatus: null, mustChangePassword: null }),
     ).toBe('noAccount');
     expect(
+      accountStatusView({
+        hasAccount: false,
+        profileStatus: null,
+        mustChangePassword: null,
+        recordStatus: 'inactive',
+      }),
+    ).toBe('recordInactive');
+    expect(
       accountStatusView({ hasAccount: true, profileStatus: 'inactive', mustChangePassword: true }),
     ).toBe('inactive');
     expect(

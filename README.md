@@ -14,7 +14,7 @@ The owner does **not** run anything locally. Everything happens in the browser:
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Write code, run tests       | Claude Code cloud sessions (claude.ai/code) — the container runs the full local stack, see below        |
 | Review / merge              | GitHub PR; merge only when CI is green                                                                  |
-| Deploy the app              | Automatic: Netlify builds `main`                                                                        |
+| Deploy the app              | GitHub Actions → **Deploy production** (manual button) — [below](#deployment)                           |
 | Apply DB migrations         | GitHub Actions → **DB migrate (production)** (manual button) — [below](#database-migrations-production) |
 | Teacher account             | Supabase Dashboard — [below](#teacher-account-production)                                               |
 | Environment variables, keys | Netlify / Supabase / GitHub dashboards                                                                  |
@@ -26,7 +26,7 @@ The cloud container has Docker and a preinstalled Chromium, so the "local" stack
 ```bash
 npm ci
 sudo dockerd > /tmp/dockerd.log 2>&1 &      # if `docker ps` says the daemon is not running
-npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
 npx supabase status -o env                   # API_URL, PUBLISHABLE_KEY, SECRET_KEY for the variables below
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost   # local stack must bypass the agent proxy
 npm run test:db
@@ -108,13 +108,22 @@ docs/                  # decisions, plan, ADRs, phase notes
 
 On every push: lint, format check, typecheck, unit tests under three time zones, pgTAP, gitleaks. On PRs to `main` additionally: production build, client-bundle secret check, Playwright smoke (desktop + mobile Chromium) against a local Supabase.
 
-Manual: **DB migrate (production)** (`.github/workflows/db-migrate.yml`) — see [Deployment](#database-migrations-production).
+Manual: **DB migrate (production)** (`.github/workflows/db-migrate.yml`) — see [Deployment](#database-migrations-production) — and **Deploy production** (`.github/workflows/deploy-production.yml`) — see [Deployment](#deployment).
 
 Scheduled: **Keep-alive** (`.github/workflows/keep-alive.yml`) calls `health_check()` on production every 3 days so the Supabase Free project is not paused (OPS-01). It needs repository secrets `PROD_SUPABASE_URL` and `PROD_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Deployment
 
-Netlify Free builds **only `main`** (`netlify.toml` skips deploy previews and branch deploys — OPS-06). Netlify needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and, from Phase 2, `SUPABASE_SECRET_KEY` (Manage → Keys and secrets).
+Netlify Free gives 300 credits a month and each **production deploy costs 15**, so deploys are manual (`scripts/netlify-ignore.sh`, run by `netlify.toml`):
+
+- Deploy previews and branch deploys never build (OPS-06).
+- **Merging to `main` does not deploy.** Merge several PRs, then GitHub → Actions → **Deploy production** → Run workflow (branch `main`). If the PRs contain a migration, run **DB migrate (production)** with `apply` first.
+- That build is skipped ("Canceled" in Netlify, no credits) when nothing the app is built from changed since the last deploy — only `docs/`, `supabase/`, `tests/`, `.github/`, `scripts/` or `*.md`. Tick **force** to deploy anyway.
+- Netlify's own "Trigger deploy" button is skipped too (it is not the build hook); use the GitHub workflow.
+
+**One-time setup:** Netlify → Project configuration → Build & deploy → Continuous deployment → Build hooks → **Add build hook** (name `GitHub Actions`, branch `main`) → copy the URL → GitHub → Settings → Secrets and variables → Actions → New repository secret `NETLIFY_BUILD_HOOK_URL`.
+
+Netlify needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and, from Phase 2, `SUPABASE_SECRET_KEY` (Manage → Keys and secrets).
 
 First-time production setup and the latency measurement are in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
 
