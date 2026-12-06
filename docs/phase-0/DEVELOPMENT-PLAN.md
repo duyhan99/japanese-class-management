@@ -97,28 +97,20 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 - AC5.5 Students see sessions and locations only for classes with an active enrollment (and history per OD-08).
 **Tests:** month boundaries; slot effective_to cutting a range; session at 23:00 local; overlap warnings; student of class A requests session of class B → no rows.
 
-### Phase 6 — Attendance
-**Deliverables:** `student_check_in` RPC with configurable window/code; session roster for teacher with bulk marking; corrections with reason; student history; summary view.
-**Acceptance criteria**
-- AC6.1 Given an eligible student inside the window, when checking in, then one record with source `self` and the configured initial status (OD-04) exists.
-- AC6.2 Given the same student checks in twice, then still one record and no error shown to the user.
-- AC6.3 Given a check-in 1 second before the window opens or at/after it closes, then it is rejected (boundaries per OD-03).
-- AC6.4 Given a cancelled session, a non-enrolled student, a withdrawn enrollment, or a session before enrollment start, then check-in is rejected.
-- AC6.5 Given the teacher changed a status, then the student cannot change it, and the audit log has before/after.
-- AC6.6 Attendance for an enrollment and a session of different classes cannot be inserted (DB).
-**Tests:** clock checks use DB time (client clock manipulated → no effect); code wrong/expired (OD-27); teacher bulk mark with mixed statuses; student reading classmates' attendance → none.
+### Phase 6 — Attendance — REMOVED
+Dropped by the owner on 06-Dec-2026 (OD-37). No attendance tables, check-in or roster. OD-03, OD-04, OD-10, OD-27 are moot.
 
 ### Phase 7 — Monthly tuition & payments
-**Deliverables:** manual tuition creation; batch generation with preview (OD-02); amount source per OD-06/OD-01; waive; amount adjustment with reason; payment recording; void; balances & derived status; teacher outstanding list. *(No student tuition page — OD-36: tuition is teacher-only.)*
+**Deliverables:** manual tuition creation; batch generation with preview (OD-02); amount = class fee in force for the month (OD-06, snapshot) with OD-01 for a mid-month start; waive; amount adjustment with reason; payment recording — one payment settles the record in full (OD-38); void; derived status; teacher outstanding list. Owner follow-up after this phase: bank QR code (OD-38). *(No student tuition page — OD-36: tuition is teacher-only.)*
 **Acceptance criteria**
 - AC7.1 Only one tuition record per enrollment per month (DB); batch re-run creates only missing ones.
 - AC7.2 Changing a class fee never changes existing tuition amounts.
-- AC7.3 Payments: amount must be > 0; sum of non-voided payments cannot exceed amount due, including under concurrent inserts.
-- AC7.4 Balance = due − sum(non-voided payments); status follows BR-FEE-14 for each boundary (0 paid, partial, exact, waived, due date passed, future month).
+- AC7.3 A payment must equal the amount due (no partial payments, OD-38); at most one non-voided payment per tuition record, including under concurrent inserts (DB).
+- AC7.4 Status per BR-FEE-14 without Partial (OD-38): Waived; Paid (non-voided payment exists, or due = 0); Upcoming (future month); Overdue (due date passed); otherwise Unpaid — tested at each boundary.
 - AC7.5 Payments cannot be edited or deleted; voiding requires a reason and is audited; voided payments are excluded from balance and shown struck-through.
 - AC7.6 A student cannot read any tuition, payment or class-fee row (OD-36).
 - AC7.7 Billing month is derived in business TZ (23:30 on the last day of the month local time belongs to that month).
-**Tests:** amounts 0, 1, due−1, due, due+1; void then re-record; reduce amount below paid → blocked; waive with payments → blocked; student in 2 classes; very large amounts (bigint).
+**Tests:** amount 0 (free month → Paid); payment due−1 / due+1 → rejected; second payment → rejected; void then re-record; adjust amount with a payment present → blocked; waive with a payment → blocked; student in 2 classes; very large amounts (bigint).
 
 ### Phase 8 — Materials, assignments, grades (P1)
 **Deliverables:** private buckets & storage policies; material upload/link, share to classes, publish; assignment CRUD/publish/close; submission with files; feedback; grades with release.
@@ -160,8 +152,8 @@ For each table × {anon, teacher, student A (owner), student B (other), inactive
 ### 3.3 Smoke E2E journeys (Playwright)
 1. Sign in as teacher and as student; each lands on own dashboard; student blocked from `/t/*`. *(Phase 2)*
 2. Student requests class → teacher approves → student sees schedule & location. *(Phase 4–5)*
-3. Student self-checks in (mobile viewport) → teacher sees and corrects. *(Phase 6)*
-4. Teacher creates monthly tuition → records partial → records remainder → teacher sees Paid. *(Phase 7)*
+3. ~~Student self-checks in~~ — removed with attendance (OD-37).
+4. Teacher creates monthly tuition → records the payment → teacher sees Paid. *(Phase 7, OD-38)*
 5. A student opens a teacher tuition URL → denied, and no tuition data reaches the student. *(Phase 7, OD-36)*
 
 Other scenarios previously listed as E2E (capacity full, reschedule/cancel, void payment, materials/assignments) are covered by **pgTAP** (data rules) and the **manual UAT script**.

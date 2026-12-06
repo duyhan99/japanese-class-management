@@ -1,6 +1,6 @@
 # Japanese Class Management System
 
-Responsive web app for one Japanese-language teacher in Huế: classes, enrollment, schedules, attendance, monthly tuition and payments. Teacher and Student roles. UI in Vietnamese.
+Responsive web app for one Japanese-language teacher in Huế: classes, enrollment, schedules, monthly tuition and payments (no attendance, OD-37). Teacher and Student roles. UI in Vietnamese.
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · Supabase (PostgreSQL, Auth, Storage) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Netlify Free + Supabase Free.
 
