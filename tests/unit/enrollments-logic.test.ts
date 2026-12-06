@@ -6,6 +6,7 @@ import {
   canDeleteEnrollment,
   enrollmentErrorOf,
   isFull,
+  myRequestView,
   parseReason,
   seatsLeft,
   sortRoster,
@@ -61,6 +62,7 @@ describe('enrollmentErrorOf', () => {
     expect(enrollmentErrorOf('22023')).toBe('wrongState');
     expect(enrollmentErrorOf('42501')).toBe('notAllowed');
     expect(enrollmentErrorOf('P0002')).toBe('notFound');
+    expect(enrollmentErrorOf('JC004')).toBe('alreadyIn');
     expect(enrollmentErrorOf(undefined)).toBe('generic');
   });
 });
@@ -76,5 +78,26 @@ describe('sortRoster', () => {
     const { active, history } = sortRoster(rows);
     expect(active.map((r) => r.fullName)).toEqual(['Châu', 'Đỗ An']);
     expect(history.map((r) => r.fullName)).toEqual(['An', 'Bình']);
+  });
+});
+
+describe('myRequestView (catalogue card)', () => {
+  it('pending shows cancel, rejected shows the reason, anything else lets the student ask', () => {
+    expect(
+      myRequestView({ requestId: 'r1', requestStatus: 'pending', requestReason: null }),
+    ).toEqual({
+      kind: 'pending',
+      requestId: 'r1',
+    });
+    expect(
+      myRequestView({ requestId: 'r1', requestStatus: 'rejected', requestReason: 'Chưa đủ' }),
+    ).toEqual({ kind: 'rejected', reason: 'Chưa đủ' });
+    for (const s of ['approved', 'cancelled'] as const)
+      expect(myRequestView({ requestId: 'r1', requestStatus: s, requestReason: null })).toEqual({
+        kind: 'none',
+      });
+    expect(myRequestView({ requestId: null, requestStatus: null, requestReason: null })).toEqual({
+      kind: 'none',
+    });
   });
 });

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { getActiveTeacher } from '@/lib/auth/session';
+import { getActiveStudent, getActiveTeacher } from '@/lib/auth/session';
 import { formText, type FormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
 import { runSafely } from '@/lib/server/safe-action';
@@ -142,4 +142,54 @@ export async function withdrawEnrollment(_prev: FormState, formData: FormData): 
 
 export async function deleteEnrollment(_prev: FormState, formData: FormData): Promise<FormState> {
   return runSafely('deleteEnrollment', generic, () => deleteEnrollmentImpl(formData));
+}
+
+// ---------------------------------------------------------------------------
+// Student side (Phase 4b): ask to join, cancel own pending request.
+// ---------------------------------------------------------------------------
+
+const STUDENT_PAGES = '/s';
+
+async function requestEnrollmentImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveStudent())) return notAllowed;
+  const classId = uuidSchema.safeParse(formData.get('classId'));
+  if (!classId.success) return notAllowed;
+  const note = parseReason(formText(formData, 'note'));
+  if (note === 'invalid')
+    return {
+      ok: false,
+      message: null,
+      fieldErrors: { note: t.errors.note },
+      values: { note: formText(formData, 'note') },
+    };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('request_enrollment', {
+    p_class_id: classId.data,
+    p_note: note,
+  });
+  if (error) {
+    if (error.code === '23505') return { ok: false, message: t.errors.alreadyPending };
+    return failure(error.code);
+  }
+  revalidatePath(STUDENT_PAGES, 'layout');
+  return { ok: true, message: vi.student.classes.requested };
+}
+
+async function cancelMyRequestImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveStudent())) return notAllowed;
+  const id = uuidSchema.safeParse(formData.get('requestId'));
+  if (!id.success) return notAllowed;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('cancel_my_enrollment_request', { p_request_id: id.data });
+  if (error) return failure(error.code);
+  revalidatePath(STUDENT_PAGES, 'layout');
+  return { ok: true, message: vi.student.classes.cancelled };
+}
+
+export async function requestEnrollment(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('requestEnrollment', generic, () => requestEnrollmentImpl(formData));
+}
+
+export async function cancelMyRequest(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('cancelMyRequest', generic, () => cancelMyRequestImpl(formData));
 }

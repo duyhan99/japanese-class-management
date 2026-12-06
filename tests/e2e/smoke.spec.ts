@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PASSWORD = 'MatKhau-Local-2026';
 const TEACHER = 'co.giao@example.com';
 const STUDENT = 'hocvien.a@example.com';
+const STUDENT_B = 'hocvien.b@example.com';
 const INACTIVE = 'hocvien.nghi@example.com';
 
 async function signIn(page: Page, email: string, password = PASSWORD) {
@@ -48,6 +49,39 @@ test('student signs in, lands on the student home and cannot open /t', async ({ 
   await expect(page).toHaveURL(/\/s$/);
   await page.goto('/t/students');
   await expect(page).toHaveURL(/\/s$/);
+});
+
+// Smoke journey 2, Phase 4 part (DEVELOPMENT-PLAN §3.3): student requests a class,
+// the teacher approves, the class shows under "Lớp của tôi". It changes data, so it
+// runs once (desktop) on a freshly seeded database. Khoa starts with a pending request.
+test('student requests a class and the teacher approves it', async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'changes data: desktop run only');
+  const student = await (await browser.newContext()).newPage();
+  await signIn(student, STUDENT_B);
+  await expect(student).toHaveURL(/\/s$/);
+  await student.getByRole('link', { name: 'Lớp học', exact: true }).click();
+  const card = student.getByRole('article').filter({ hasText: 'N5-2027-01' });
+  await expect(card.getByText('Đang chờ cô duyệt')).toBeVisible();
+  await expect(card.getByText('₫')).toHaveCount(0); // no fee for students (OD-36)
+  student.once('dialog', (d) => d.accept());
+  await card.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
+  await card.getByText('Xin vào lớp').click();
+  await card.getByLabel('Lời nhắn cho cô (không bắt buộc)').fill('Em học buổi tối');
+  await card.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+  await expect(card.getByText('Đang chờ cô duyệt')).toBeVisible();
+
+  const teacher = await (await browser.newContext()).newPage();
+  await signIn(teacher, TEACHER);
+  await expect(teacher).toHaveURL(/\/t$/);
+  await teacher.goto('/t/requests');
+  const row = teacher.getByRole('listitem').filter({ hasText: 'Trần Minh Khoa' });
+  await expect(row.getByText('Lời nhắn: Em học buổi tối')).toBeVisible();
+  await row.getByRole('button', { name: 'Duyệt', exact: true }).click();
+  await expect(teacher.getByText('Không có yêu cầu nào đang chờ.')).toBeVisible();
+
+  await student.reload();
+  const mine = student.getByRole('region', { name: 'Lớp của tôi' });
+  await expect(mine.getByText('N5-2027-01')).toBeVisible();
 });
 
 test('inactive account cannot sign in', async ({ page }) => {

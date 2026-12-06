@@ -7,6 +7,12 @@ import { vi } from '@/lib/i18n/vi';
 
 const icons = {
   home: <path d="M4 11l8-7 8 7v9H4z" />,
+  classes: (
+    <>
+      <path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z" />
+      <path d="M4 17a3 3 0 0 1 3-3h11" />
+    </>
+  ),
   account: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -15,9 +21,10 @@ const icons = {
   ),
 };
 
-// Phase 2 shows only the tabs that exist; Lịch, Điểm danh, Học phí arrive with their phases.
+// Only the tabs that exist; Lịch and Điểm danh arrive with their phases (no Học phí tab, OD-36).
 const tabs = [
   { href: '/s', label: vi.student.nav.home, icon: icons.home, exact: true },
+  { href: '/s/classes', label: vi.student.nav.classes, icon: icons.classes, exact: false },
   { href: '/s/account', label: vi.student.nav.account, icon: icons.account, exact: false },
 ] as const;
 

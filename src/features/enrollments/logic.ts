@@ -48,6 +48,7 @@ export type EnrollmentError =
   | 'notAccepting'
   | 'wrongState'
   | 'notMistake'
+  | 'alreadyIn'
   | 'generic';
 
 /** Maps the SQLSTATE codes of the enrollment functions (migration 20261210000000). */
@@ -67,6 +68,8 @@ export function enrollmentErrorOf(code: string | undefined | null): EnrollmentEr
       return 'wrongState';
     case 'JC003':
       return 'notMistake';
+    case 'JC004':
+      return 'alreadyIn';
     default:
       return 'generic';
   }
@@ -87,4 +90,21 @@ export function sortRoster<
         a.fullName.localeCompare(b.fullName, 'vi'),
     );
   return { active, history };
+}
+
+/** What the catalogue card shows for the student's own latest request. */
+export type MyRequestView =
+  | { kind: 'none' }
+  | { kind: 'pending'; requestId: string }
+  | { kind: 'rejected'; reason: string | null };
+
+export function myRequestView(r: {
+  requestId: string | null;
+  requestStatus: RequestStatus | null;
+  requestReason: string | null;
+}): MyRequestView {
+  if (r.requestId && r.requestStatus === 'pending')
+    return { kind: 'pending', requestId: r.requestId };
+  if (r.requestStatus === 'rejected') return { kind: 'rejected', reason: r.requestReason };
+  return { kind: 'none' };
 }
