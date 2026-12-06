@@ -92,7 +92,9 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Can the Teacher approve an over-capacity enrollment by exception?
 - Do waitlists need to be supported?
 
-**Status:** OPEN.
+**Status:** DECIDED — 06 December 2026.
+
+**Decision:** Capacity is optional (empty = unlimited); the class form pre-fills **10** and the Teacher can change it. Classes are expected to have fewer than 10 students and the whole system about 50 students; these are expectations, not limits the application enforces. The Teacher **may approve over capacity by exception** (the app asks for confirmation). **No waitlist.** This replaces the earlier recommendation "no over-capacity exception" (`phase-0/BUSINESS-RULES-REVIEW.md` OD-07, PBR-ENR-04): approval above capacity is allowed after confirmation instead of being blocked.
 
 ### OD-08 — Enrollment Withdrawal and Reactivation
 
@@ -155,7 +157,36 @@ These items have not been fully specified and should be reviewed during Phase 0.
 
 **Decision:** Teacher-provisioned accounts with a temporary password. The Teacher creates the Student account and sets a temporary password, hands it over in person or via chat, and the Student must change it at first sign-in. Public self-registration stays disabled. Forgotten passwords are reset by the Teacher. No email delivery (SMTP) is needed for the MVP; an email-invite flow may be added later without redesign. The teacher account is created by a bootstrap script; the teacher email is supplied at run time and is not stored in the repository. See ADR-012.
 
-Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-0/BUSINESS-RULES-REVIEW.md` §5 (claude.ai Project).
+Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-0/BUSINESS-RULES-REVIEW.md` §5 (mirrored in this repository). Those decided so far are recorded below.
+
+### OD-25 — Student Without Login; Guardian Information
+
+**Status:** DECIDED — 06 December 2026.
+
+**Decision:** A Student record may exist **without a login account** (e.g. no email): the Teacher still manages the student's classes, attendance and tuition; the student simply cannot sign in. No username-based login in the MVP. **No guardian information is stored** (no guardian name, phone or email fields).
+
+### OD-31 — Student Profile Self-Edit
+
+**Status:** DECIDED — 06 December 2026.
+
+**Decision:** A Student can edit **their name** and **upload an avatar**; other fields come later. There is **one name**: when the student changes it, the Teacher sees the new name everywhere (lists, attendance, tuition). Avatar: JPG, PNG or WebP, at most 2 MB, stored in a private bucket, visible only to that student and the Teacher (short-lived signed URLs); the student can replace or remove it.
+
+### OD-34 — Class Lifecycle and Archive
+
+**Status:** DECIDED — 06 December 2026.
+
+**Decision:** A class has five statuses, moving forward only: **Draft → Open → In progress → Closed → Archived**, with one allowed step back: **In progress → Open** (re-open enrollment).
+
+| Status | Students see it | Enrollment requests |
+|---|---|---|
+| Draft | No | No |
+| Open | Yes | Yes |
+| In progress | Yes | **Yes** (joining mid-course; the Teacher approves each request) |
+| Closed | Enrolled students only (history) | No |
+| Archived | Enrolled students only (history); read-only for everyone | No |
+
+- Closing or archiving a class **automatically cancels** its pending enrollment requests (the Teacher's action is not blocked).
+- Closing a class sets its **Active enrollments to Completed**; attendance and tuition history stay unchanged.
 
 ## 4. Technical Decisions for Phase 0
 
@@ -211,4 +242,8 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
 | OD-14 | Teacher creates student accounts with a temporary password; forced change at first sign-in; no public sign-up; teacher resets forgotten passwords | Project owner | 2026-12-05 |
+| OD-07 | Capacity optional (pre-filled 10); over-capacity approval allowed after confirmation; no waitlist | Project owner | 2026-12-06 |
+| OD-25 | Student record without login allowed; no guardian information | Project owner | 2026-12-06 |
+| OD-31 | Student edits own name (one name, seen everywhere) and avatar (JPG/PNG/WebP ≤ 2 MB, private) | Project owner | 2026-12-06 |
+| OD-34 | Draft → Open → In progress → Closed → Archived (+ In progress → Open); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
