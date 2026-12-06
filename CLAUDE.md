@@ -7,7 +7,7 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 
 - BRD, MVP Scope and Business Rules are the source of truth. Never invent or silently change a business rule.
 - Before implementing anything touching an **OPEN** decision (see `docs/05-OPEN-DECISIONS.md` and the Project's `phase-0/BUSINESS-RULES-REVIEW.md` §5), stop and ask, or implement the documented policy-neutral form (settings / manual input) and say so in the PR.
-- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle (+ Draft/Open → Closed, delete Draft); OD-36 fees/tuition/payments **teacher only** (no student access) — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
+- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle (+ Draft/Open → Closed, delete Draft); OD-36 fees/tuition/payments **teacher only** (no student access); Phase 4 gate: OD-08 teacher-only withdrawal (+ delete a direct enrollment added by mistake), OD-21 catalogue, OD-22 direct enrollment, BR-CLS-04 dropped — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
 - Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
 
 ## Cloud-only workflow (owner decision, 05-Dec-2026)
@@ -40,7 +40,7 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 - Views: always `WITH (security_invoker = true)`.
 - Storage buckets private; downloads via short-lived signed URLs, or through an app route that downloads with the caller's session (avatars: `/api/avatars/[profileId]`, bucket `avatars`, path `<profile_id>/<uuid>.<ext>`).
 - Teacher notes (`students.notes`) never reach a student: students have no SELECT on `students`; they read their record via `get_my_student_profile()`.
-- No hard deletes of enrollment, attendance, tuition, payment history. Payments are append-only (void with reason).
+- No hard deletes of enrollment, attendance, tuition, payment history (one exception: `delete_enrollment_mistake()` for a direct, still-active enrollment added by mistake). Payments are append-only (void with reason).
 - Redirect targets from user input go through `safeRedirectPath()` (`src/features/auth/logic.ts`).
 
 ## Data conventions

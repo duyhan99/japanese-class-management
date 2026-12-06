@@ -69,7 +69,7 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 **Deliverables:** CRUD/deactivate students; classes with status lifecycle and capacity; locations; effective-dated class fees; teacher list/search screens; student "my profile" view.
 **Acceptance criteria**
 - AC3.1 Teacher can create, edit, deactivate and reactivate a student; deactivated students cannot sign in.
-- AC3.2 Class code is unique; capacity is null or 1–100; capacity can't go below active count.
+- AC3.2 Class code is unique; capacity is null or 1–100. ("Capacity can't go below active count" dropped by the owner, 06-Dec-2026.)
 - AC3.3 Adding a new fee with a future effective date does not change the current fee.
 - AC3.4 A student cannot read another student's record or the teacher's notes field.
 - AC3.5 Archived classes are read-only and still visible in history.
@@ -80,7 +80,7 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 **Acceptance criteria**
 - AC4.1 Given an open class, when a student submits a request, then a Pending request exists and the student still has **no** access to class sessions/materials.
 - AC4.2 Given a pending request, when the student submits again, then it is rejected as duplicate.
-- AC4.3 Given capacity N with N active enrollments, when the teacher approves another, then approval fails with "class full" and nothing changes.
+- AC4.3 Given capacity N with N active enrollments, when the teacher approves another, then approval fails with "class full" and nothing changes, unless the teacher confirms an over-capacity approval (OD-07).
 - AC4.4 Given two concurrent approvals for the last seat, then exactly one succeeds (DB test with two sessions).
 - AC4.5 Given approval, then exactly one Active enrollment is created, linked to the request, and the action is audited.
 - AC4.6 Given a student already Active in the class, when a request or direct enrollment is attempted, then it is rejected.
