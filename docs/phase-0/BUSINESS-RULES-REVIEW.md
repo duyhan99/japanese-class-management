@@ -36,7 +36,7 @@ BR-CLS-02	Capacity is optional; NULL means unlimited; if set it is an integer �
 BR-CLS-03	Capacity counts Active enrollments only (not Pending requests, not Withdrawn/Completed).	PROPOSED (NEW)
 BR-CLS-04	Capacity cannot be reduced below the current Active enrollment count.	PROPOSED (NEW)
 BR-CLS-05	Over-capacity approval by exception: allowed after the Teacher confirms. No waitlist.	CONFIRMED — OD-07 (06-Dec-2026)
-BR-CLS-06	Class lifecycle Draft → Open → In progress → Closed → Archived (+ In progress → Open). Requests accepted while Open or In progress. Close/archive auto-cancels pending requests; close sets Active enrollments to Completed.	CONFIRMED — OD-34 (06-Dec-2026)
+BR-CLS-06	Class lifecycle Draft → Open → In progress → Closed → Archived (+ In progress → Open, Draft/Open → Closed). A Draft class may be deleted; no other class is deleted. Requests accepted while Open or In progress. Close/archive auto-cancels pending requests; close sets Active enrollments to Completed.	CONFIRMED — OD-34 (06-Dec-2026)
 BR-CLS-07	Archived classes are read-only and remain visible for history.	PROPOSED (MVP §5)
 1.4 Enrollment lifecycle
 ID	Rule	Status
@@ -277,4 +277,4 @@ OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit ba
 OD-31	Student profile self-edit	3	L	—	✅ DECIDED 06-Dec-2026: name (one name, seen everywhere) + avatar (JPG/PNG/WebP ≤ 2 MB, private); more later
 OD-32	Quantitative NFRs	9	L	—	REQUIREMENTS-REVIEW §1.3
 OD-33	Schedule conflicts	5	M	Warn / block	Warn
-OD-34	Class lifecycle & archive	3	H	—	✅ DECIDED 06-Dec-2026: Draft→Open→In progress→Closed→Archived (+ In progress→Open); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments
+OD-34	Class lifecycle & archive	3	H	—	✅ DECIDED 06-Dec-2026: Draft→Open→In progress→Closed→Archived (+ In progress→Open, Draft/Open→Closed; Draft deletable); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments

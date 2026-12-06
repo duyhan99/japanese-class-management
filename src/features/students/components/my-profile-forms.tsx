@@ -6,7 +6,7 @@ import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
 import { removeMyAvatar, updateMyName, uploadMyAvatar, type StudentActionState } from '../actions';
-import { Field } from './field';
+import { Field } from '@/components/shared/field';
 
 const initial: StudentActionState = { ok: false, message: null };
 const a = vi.student.account;

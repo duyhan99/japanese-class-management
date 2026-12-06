@@ -18,9 +18,14 @@ export default async function TeacherDashboardPage() {
           {vi.teacher.dashboard.greeting(user.displayName)}
         </p>
         <p className="text-brand-ink">{vi.teacher.dashboard.upcoming}</p>
-        <Link href="/t/students" className={`${ui.btnPrimary} self-start no-underline`}>
-          {vi.teacher.dashboard.manageStudents}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/t/students" className={`${ui.btnPrimary} no-underline`}>
+            {vi.teacher.dashboard.manageStudents}
+          </Link>
+          <Link href="/t/classes" className={`${ui.btnSecondary} no-underline`}>
+            {vi.teacher.dashboard.manageClasses}
+          </Link>
+        </div>
       </section>
     </div>
   );

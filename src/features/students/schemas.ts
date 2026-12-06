@@ -73,12 +73,4 @@ export const myNameSchema = z
   .transform(normalizeName)
   .pipe(z.string().min(1, e.name).max(100, e.name));
 
-/** First field error per field, for showing next to inputs. */
-export function fieldErrors(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? '_');
-    out[key] ??= issue.message;
-  }
-  return out;
-}
+export { fieldErrors } from '@/lib/forms';

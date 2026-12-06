@@ -175,7 +175,7 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 
 **Status:** DECIDED — 06 December 2026.
 
-**Decision:** A class has five statuses, moving forward only: **Draft → Open → In progress → Closed → Archived**, with one allowed step back: **In progress → Open** (re-open enrollment).
+**Decision:** A class has five statuses, moving forward only: **Draft → Open → In progress → Closed → Archived**, with one allowed step back: **In progress → Open** (re-open enrollment). Amended by the owner the same day: a class may also be **closed directly from Draft or Open** (cancelled before it starts), and a **Draft class may be deleted** (students never saw it, so no history is lost); any other class is never deleted.
 
 | Status | Students see it | Enrollment requests |
 |---|---|---|
@@ -245,5 +245,5 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-07 | Capacity optional (pre-filled 10); over-capacity approval allowed after confirmation; no waitlist | Project owner | 2026-12-06 |
 | OD-25 | Student record without login allowed; no guardian information | Project owner | 2026-12-06 |
 | OD-31 | Student edits own name (one name, seen everywhere) and avatar (JPG/PNG/WebP ≤ 2 MB, private) | Project owner | 2026-12-06 |
-| OD-34 | Draft → Open → In progress → Closed → Archived (+ In progress → Open); requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments | Project owner | 2026-12-06 |
+| OD-34 | Draft → Open → In progress → Closed → Archived (+ In progress → Open, Draft/Open → Closed); Draft classes may be deleted; requests while Open/In progress; close/archive auto-cancels pending requests; close completes active enrollments | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
