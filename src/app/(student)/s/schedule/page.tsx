@@ -22,12 +22,13 @@ const BACK_DAYS = 30;
 
 /** Student "Lịch" tab (AC5.5): own classes' sessions, next 8 weeks and the last 30 days. */
 export default async function StudentSchedulePage() {
-  const user = await requireRole('student');
   const today = todayLocalDate();
   const now = nowMs();
-  const sessions = (
-    await getMySessions(addLocalDays(today, -BACK_DAYS), addLocalDays(today, AHEAD_DAYS))
-  ).map((s) => ({ ...s, state: sessionState(s, now) }));
+  const [user, mySessions] = await Promise.all([
+    requireRole('student'),
+    getMySessions(addLocalDays(today, -BACK_DAYS), addLocalDays(today, AHEAD_DAYS)),
+  ]);
+  const sessions = mySessions.map((s) => ({ ...s, state: sessionState(s, now) }));
   const upcoming = sessions.filter((s) => Date.parse(s.endAt) > now);
   const past = sessions.filter((s) => Date.parse(s.endAt) <= now).reverse();
   const multipleClasses = new Set(sessions.map((s) => s.classId)).size > 1;

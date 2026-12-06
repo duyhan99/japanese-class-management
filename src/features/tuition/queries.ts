@@ -168,10 +168,8 @@ export async function getDueDay(): Promise<number> {
 export type EnrollmentOption = { id: string; label: string; active: boolean };
 
 /** Enrollments covering the month that have no record yet (single create). */
-export async function enrollmentOptions(
-  month: string,
-  taken: ReadonlySet<string>,
-): Promise<EnrollmentOption[]> {
+/** Enrollments billable in `month`; the caller removes those already billed (same round). */
+export async function enrollmentOptions(month: string): Promise<EnrollmentOption[]> {
   const supabase = await createClient();
   const first = monthStart(month);
   const nextFirst = monthStart(addMonths(month, 1));
@@ -192,7 +190,7 @@ export async function enrollmentOptions(
     .safeParse(data ?? []);
   if (!rows.success) return [];
   return rows.data
-    .filter((r) => !taken.has(r.id) && r.class.status !== 'archived')
+    .filter((r) => r.class.status !== 'archived')
     .map((r) => ({
       id: r.id,
       label: `${r.student.full_name} – ${r.class.code}`,

@@ -9,8 +9,7 @@ import { vi } from '@/lib/i18n/vi';
 const l = vi.locations;
 
 export default async function LocationsPage() {
-  await requireRole('teacher');
-  const items = await listLocations();
+  const [, items] = await Promise.all([requireRole('teacher'), listLocations()]);
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">

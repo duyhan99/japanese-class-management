@@ -21,17 +21,20 @@ import { formatLocalDate, nowMs, todayLocalDate } from '@/lib/time';
 const c = vi.classes;
 
 export default async function ClassDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole('teacher');
   const id = classIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const [klass, locations, roster, schedule] = await Promise.all([
+  // One parallel round with the auth check (OD-35: every round trip counts; RLS guards the reads).
+  const [, klass, locations, roster, schedule, students] = await Promise.all([
+    requireRole('teacher'),
     getClass(id.data),
     locationOptions(),
     getClassRoster(id.data),
     getClassSchedule(id.data),
+    enrollableStudents(),
   ]);
   if (!klass) notFound();
-  const options = await enrollableStudents(new Set(roster.active.map((r) => r.studentId)));
+  const inClass = new Set(roster.active.map((r) => r.studentId));
+  const options = students.filter((s) => !inClass.has(s.id));
   // Keep the class's current location in the list even if it was deactivated.
   const locationChoices =
     klass.locationId && !locations.some((l) => l.id === klass.locationId)

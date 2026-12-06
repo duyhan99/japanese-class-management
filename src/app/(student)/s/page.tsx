@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
 import { getMyClasses } from '@/features/enrollments/student-queries';
+import { SessionLine } from '@/features/schedule/components/session-line';
+import { sessionState } from '@/features/schedule/logic';
 import { getMySessions } from '@/features/schedule/student-queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
@@ -17,15 +19,18 @@ import {
 } from '@/lib/time';
 
 export default async function StudentHomePage() {
-  const user = await requireRole('student');
   const today = todayLocalDate();
   const now = nowMs();
-  const [classes, sessions] = await Promise.all([
+  const [user, classes, sessions] = await Promise.all([
+    requireRole('student'),
     getMyClasses(),
     getMySessions(today, addLocalDays(today, 60)),
   ]);
   const active = classes.filter((c) => c.status === 'active').length;
-  const next = sessions.find((s) => s.status === 'scheduled' && Date.parse(s.endAt) > now);
+  const upcoming = sessions.filter((s) => s.status === 'scheduled' && Date.parse(s.endAt) > now);
+  const next = upcoming[0];
+  const later = upcoming.slice(1, 4);
+  const multipleClasses = new Set(upcoming.map((s) => s.classId)).size > 1;
   const firstName = user.displayName.trim().split(/\s+/).pop() ?? user.displayName;
 
   return (
@@ -70,6 +75,31 @@ export default async function StudentHomePage() {
           {vi.student.home.seeSchedule}
         </Link>
       </section>
+      {later.length ? (
+        <section aria-labelledby="later" className={`${ui.card} flex flex-col gap-1 p-5`}>
+          <h2 id="later" className="text-lg font-bold">
+            {vi.student.home.later}
+          </h2>
+          <ul className="divide-y divide-border">
+            {later.map((s) => (
+              <li key={s.id}>
+                <SessionLine
+                  startAt={s.startAt}
+                  endAt={s.endAt}
+                  originalStartAt={s.originalStartAt}
+                  state={sessionState(s, now)}
+                  cancelReason={s.cancelReason}
+                  topic={s.topic}
+                  locationName={s.locationName}
+                  locationMapUrl={s.locationMapUrl}
+                  classLabel={multipleClasses ? `${s.classCode} · ${s.className}` : undefined}
+                  showDate
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className={`${ui.card} flex flex-col gap-3 p-5`}>
         <p>{vi.student.home.myClasses(active)}</p>
         <Link href="/s/classes" className={`${ui.btnSoft} self-start no-underline`}>

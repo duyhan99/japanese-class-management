@@ -123,15 +123,13 @@ export async function getClassRoster(classId: string): Promise<{
 }
 
 /** Active student records not already active in the class (logins not needed, OD-25). */
-export async function enrollableStudents(
-  activeIds: ReadonlySet<string>,
-): Promise<{ id: string; fullName: string }[]> {
+/** Active students; the caller removes those already in the class (no second round trip). */
+export async function enrollableStudents(): Promise<{ id: string; fullName: string }[]> {
   const supabase = await createClient();
   const { data } = await supabase.from('students').select('id, full_name').eq('status', 'active');
   const rows = z.array(z.object({ id: z.uuid(), full_name: z.string() })).safeParse(data ?? []);
   if (!rows.success) return [];
   return rows.data
-    .filter((s) => !activeIds.has(s.id))
     .map((s) => ({ id: s.id, fullName: s.full_name }))
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi'));
 }
@@ -167,6 +165,23 @@ export async function activeCounts(classIds?: readonly string[]): Promise<Map<st
   const out = new Map<string, number>();
   if (rows.success) for (const r of rows.data) out.set(r.class_id, (out.get(r.class_id) ?? 0) + 1);
   return out;
+}
+
+/** Dashboard: distinct students and classes with at least one active enrollment. */
+export async function activeEnrollmentStats(): Promise<{ students: number; classes: number }> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('enrollments')
+    .select('student_id, class_id')
+    .eq('status', 'active');
+  const rows = z
+    .array(z.object({ student_id: z.uuid(), class_id: z.uuid() }))
+    .safeParse(data ?? []);
+  if (!rows.success) return { students: 0, classes: 0 };
+  return {
+    students: new Set(rows.data.map((r) => r.student_id)).size,
+    classes: new Set(rows.data.map((r) => r.class_id)).size,
+  };
 }
 
 export type StudentClassRow = {

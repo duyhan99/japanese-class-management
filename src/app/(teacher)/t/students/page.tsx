@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Avatar } from '@/components/shared/avatar';
 import { AccountStatusBadge } from '@/components/shared/status-badge';
 import { ui } from '@/components/ui/styles';
+import { ExportLink } from '@/features/exports/components/export-link';
 import { avatarSrc, formatPhone } from '@/features/students/logic';
 import { listStudents } from '@/features/students/queries';
 import { requireRole } from '@/lib/auth/session';
@@ -15,10 +16,9 @@ export default async function StudentsPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  await requireRole('teacher');
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, 100) ?? '';
-  const { total, items } = await listStudents(q);
+  const [, { total, items }] = await Promise.all([requireRole('teacher'), listStudents(q)]);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
@@ -27,9 +27,12 @@ export default async function StudentsPage({
           <h1 className="text-3xl font-bold">{s.title}</h1>
           <p className="max-w-2xl text-muted-foreground">{s.intro}</p>
         </div>
-        <Link href="/t/students/new" className={`${ui.btnPrimary} no-underline`}>
-          {s.add}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <ExportLink href="/api/exports/students" />
+          <Link href="/t/students/new" className={`${ui.btnPrimary} no-underline`}>
+            {s.add}
+          </Link>
+        </div>
       </div>
 
       <form role="search" className="flex gap-2" action="/t/students">

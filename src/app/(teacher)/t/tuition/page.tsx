@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { ui } from '@/components/ui/styles';
+import { ExportLink } from '@/features/exports/components/export-link';
 import { listClasses } from '@/features/classes/queries';
 import { AddTuitionForm } from '@/features/tuition/components/add-tuition-form';
 import { DueDayForm } from '@/features/tuition/components/due-day-form';
@@ -51,20 +52,23 @@ export default async function TuitionPage({
 }: {
   searchParams: Promise<{ month?: string | string[] }>;
 }) {
-  await requireRole('teacher');
   const raw = (await searchParams).month;
   const asked = Array.isArray(raw) ? raw[0] : raw;
   const current = currentBillingMonth();
   const month = asked && isMonth(asked) ? asked : current;
   const today = todayLocalDate();
 
-  const [records, unsettled, dueDay, classes] = await Promise.all([
+  // One parallel round with the auth check (OD-35: every round trip counts; RLS guards the reads).
+  const [, records, unsettled, dueDay, classes, billable] = await Promise.all([
+    requireRole('teacher'),
     listMonth(month),
     listUnsettled(current),
     getDueDay(),
     listClasses('current'),
+    enrollmentOptions(month),
   ]);
-  const options = await enrollmentOptions(month, new Set(records.map((r) => r.enrollmentId)));
+  const billed = new Set(records.map((r) => r.enrollmentId));
+  const options = billable.filter((o) => !billed.has(o.id));
   const withStatus = (r: TuitionItem): Row => ({ ...r, status: tuitionStatus(r, today) });
   const rows = records.map(withStatus);
   const owed = unsettled.map(withStatus).filter((r) => isOutstanding(r.status));
@@ -133,6 +137,7 @@ export default async function TuitionPage({
               {t.next}
             </Link>
           </nav>
+          <ExportLink href={`/api/exports/tuition?month=${month}`} />
         </div>
         {rows.length === 0 ? (
           <p className="text-muted-foreground">{t.empty}</p>

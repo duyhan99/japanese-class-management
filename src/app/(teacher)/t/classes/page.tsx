@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { ui } from '@/components/ui/styles';
+import { ExportLink } from '@/features/exports/components/export-link';
 import { ClassStatusBadge } from '@/features/classes/components/class-status-badge';
 import { CLASS_FILTERS, parseClassFilter } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
@@ -17,10 +18,13 @@ export default async function ClassesPage({
 }: {
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
-  await requireRole('teacher');
   const raw = (await searchParams).status;
   const filter = parseClassFilter(Array.isArray(raw) ? raw[0] : raw);
-  const [items, counts] = await Promise.all([listClasses(filter), activeCounts()]);
+  const [, items, counts] = await Promise.all([
+    requireRole('teacher'),
+    listClasses(filter),
+    activeCounts(),
+  ]);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
@@ -29,9 +33,12 @@ export default async function ClassesPage({
           <h1 className="text-3xl font-bold">{c.title}</h1>
           <p className="max-w-2xl text-muted-foreground">{c.intro}</p>
         </div>
-        <Link href="/t/classes/new" className={`${ui.btnPrimary} no-underline`}>
-          {c.add}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <ExportLink href="/api/exports/classes" />
+          <Link href="/t/classes/new" className={`${ui.btnPrimary} no-underline`}>
+            {c.add}
+          </Link>
+        </div>
       </div>
 
       <nav aria-label={c.filter.label} className="flex flex-wrap gap-2">

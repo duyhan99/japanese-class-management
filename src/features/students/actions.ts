@@ -4,11 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { BAN_FOREVER } from '@/features/accounts/logic';
 import { provisionStudentLogin } from '@/features/accounts/provision';
 import { getActiveStudent, getActiveTeacher } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { submittedValues } from '@/lib/forms';
 import { runSafely } from '@/lib/server/safe-action';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 import { AVATAR_CONTENT_TYPE, avatarObjectPath, avatarProblem, sniffImageType } from './logic';
@@ -23,7 +25,8 @@ import {
 /**
  * Student records (Phase 3a, OD-25, OD-31). Teacher actions run under the
  * teacher's session (RLS: teacher only); the admin client is used only inside
- * provisionStudentLogin, after getActiveTeacher(). Student actions go through
+ * provisionStudentLogin and, for erasure (OD-19), to replace an erased login's
+ * e-mail — both after getActiveTeacher(). Student actions go through
  * SECURITY DEFINER RPCs that act on the caller only.
  */
 
@@ -298,6 +301,67 @@ async function removeMyAvatarImpl(): Promise<StudentActionState> {
   return { ok: true, message: vi.student.account.avatarRemoved };
 }
 
+const eraseSchema = z.object({
+  studentId: studentIdSchema,
+  confirm: z.literal('on'),
+});
+
+const erasedRow = z.object({ profile_id: z.uuid().nullable(), avatar_path: z.string().nullable() });
+
+/** E-mail given to an erased login: unique, not deliverable (RFC 2606 `.invalid`). */
+const erasedLoginEmail = (profileId: string) => `erased-${profileId}@erased.invalid`;
+
+/**
+ * OD-19: erase a stopped student's personal data. The RPC checks the rules and
+ * anonymizes the rows; then the avatar file is deleted (teacher storage
+ * policy) and the login's e-mail is replaced and kept locked (Auth admin API).
+ * The RPC is idempotent, so a failed last step is fixed by submitting again.
+ */
+async function eraseStudentDataImpl(formData: FormData): Promise<StudentActionState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const er = vi.students.erase.errors;
+  const id = studentIdSchema.safeParse(formData.get('studentId'));
+  if (!id.success) return notAllowed;
+  const parsed = eraseSchema.safeParse({
+    studentId: id.data,
+    confirm: formData.get('confirm'),
+  });
+  if (!parsed.success) return { ok: false, message: er.confirm };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc('erase_student_data', { p_student_id: parsed.data.studentId })
+    .maybeSingle();
+  if (error) {
+    if (error.code === '22023') return { ok: false, message: er.notStopped };
+    if (error.code === 'JC020') return { ok: false, message: er.stillEnrolled };
+    if (error.code === 'JC021') return { ok: false, message: er.outstanding };
+    if (error.code === 'P0002' || error.code === '42501') return notAllowed;
+    return generic;
+  }
+  const row = erasedRow.safeParse(data);
+  if (!row.success) return generic;
+
+  if (row.data.avatar_path) {
+    await supabase.storage.from('avatars').remove([row.data.avatar_path]);
+  }
+  if (row.data.profile_id) {
+    const admin = createAdminClient();
+    const { error: authError } = await admin.auth.admin.updateUserById(row.data.profile_id, {
+      email: erasedLoginEmail(row.data.profile_id),
+      email_confirm: true,
+      user_metadata: { display_name: null }, // GoTrue merges metadata; null removes the key
+      ban_duration: BAN_FOREVER,
+    });
+    if (authError) {
+      revalidatePath(LIST, 'layout');
+      return { ok: false, message: er.login };
+    }
+  }
+  revalidatePath(LIST, 'layout');
+  return { ok: true, message: vi.students.erase.done };
+}
+
 // ---------------------------------------------------------------------------
 // Exported actions (runSafely: unexpected errors → generic message + log)
 // ---------------------------------------------------------------------------
@@ -346,4 +410,11 @@ export async function uploadMyAvatar(
 
 export async function removeMyAvatar(): Promise<StudentActionState> {
   return runSafely('removeMyAvatar', generic, () => removeMyAvatarImpl());
+}
+
+export async function eraseStudentData(
+  _prev: StudentActionState,
+  formData: FormData,
+): Promise<StudentActionState> {
+  return runSafely('eraseStudentData', generic, () => eraseStudentDataImpl(formData));
 }

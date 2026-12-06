@@ -14,8 +14,11 @@ const t = vi.student.classes;
 
 /** Student "Lớp học" tab: own classes, the catalogue (OD-21), past classes (OD-08). */
 export default async function StudentClassesPage() {
-  const user = await requireRole('student');
-  const [mine, catalog] = await Promise.all([getMyClasses(), getCatalog()]);
+  const [user, mine, catalog] = await Promise.all([
+    requireRole('student'),
+    getMyClasses(),
+    getCatalog(),
+  ]);
   const active = mine.filter((c) => c.status === 'active');
   const history = mine.filter((c) => c.status !== 'active');
   const open = catalog.filter((c) => !c.isEnrolled);
