@@ -2,14 +2,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ui } from '@/components/ui/styles';
+import { ClassFees, type FeeRowView } from '@/features/classes/components/class-fees';
 import { ClassForm } from '@/features/classes/components/class-form';
 import { ClassStatusBadge } from '@/features/classes/components/class-status-badge';
 import { ClassStatusForm } from '@/features/classes/components/class-status-form';
-import { isReadOnly } from '@/features/classes/logic';
+import { feeTimeline, isReadOnly } from '@/features/classes/logic';
 import { getClass, locationOptions } from '@/features/classes/queries';
 import { classIdSchema } from '@/features/classes/schemas';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { formatVnd } from '@/lib/money';
+import { formatLocalDate, todayLocalDate } from '@/lib/time';
 
 const c = vi.classes;
 
@@ -32,6 +35,23 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
         ]
       : locations;
 
+  const today = todayLocalDate();
+  const timeline = feeTimeline(klass.fees, today);
+  const view =
+    (kind: FeeRowView['kind']) =>
+    (f: (typeof klass.fees)[number]): FeeRowView => ({
+      id: f.id,
+      amount: formatVnd(f.monthlyFee),
+      from: formatLocalDate(f.effectiveFrom),
+      note: f.note,
+      kind,
+    });
+  const feeRows: FeeRowView[] = [
+    ...timeline.upcoming.map(view('upcoming')),
+    ...(timeline.current ? [view('current')(timeline.current)] : []),
+    ...timeline.past.map(view('past')),
+  ];
+
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <Link href="/t/classes" className="text-sm">
@@ -50,7 +70,19 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
         <ClassStatusForm classId={klass.id} status={klass.status} />
       </section>
 
-      <section className={`${ui.card} p-5 md:p-6`}>
+      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+        <h2 className="text-lg font-bold">{c.fees.heading}</h2>
+        <ClassFees
+          key={klass.status}
+          classId={klass.id}
+          rows={feeRows}
+          today={today}
+          readOnly={isReadOnly(klass.status)}
+        />
+      </section>
+
+      <section className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
+        <h2 className="text-lg font-bold">{c.form.heading}</h2>
         <ClassForm
           key={klass.status}
           klass={klass}

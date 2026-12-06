@@ -6,6 +6,7 @@ import { CLASS_FILTERS, parseClassFilter } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { formatVnd } from '@/lib/money';
 import { formatLocalDate } from '@/lib/time';
 
 const c = vi.classes;
@@ -67,6 +68,7 @@ export default async function ClassesPage({
                       {[
                         k.level,
                         c.capacityShort(k.capacity),
+                        k.currentFee === null ? null : c.fees.perMonth(formatVnd(k.currentFee)),
                         k.locationName ?? c.noLocation,
                         k.startDate
                           ? `${formatLocalDate(k.startDate)}${k.endDate ? ` – ${formatLocalDate(k.endDate)}` : ''}`

@@ -100,3 +100,58 @@ export function isLocalDate(input: string): boolean {
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Class fees (Phase 3c, BR-FEE-12, AC3.3). Teacher only (OD-36).
+// ---------------------------------------------------------------------------
+
+export const MAX_MONTHLY_FEE = 100_000_000n;
+
+export type ClassFee = {
+  id: string;
+  monthlyFee: bigint;
+  effectiveFrom: LocalDate;
+  note: string | null;
+};
+
+/** "1.200.000", "1 200 000 ₫", "1200000" → 1200000n; 0 allowed; a comma (decimal in Vietnamese) or anything else → 'invalid'. */
+export function parseMonthlyFee(input: string): bigint | 'invalid' {
+  const cleaned = input.trim().replace(/[\s.₫đ]|VND/gi, '');
+  if (!/^[0-9]{1,9}$/.test(cleaned)) return 'invalid';
+  const v = BigInt(cleaned);
+  return v <= MAX_MONTHLY_FEE ? v : 'invalid';
+}
+
+/** Fee in force on `date`: latest effective_from ≤ date (mirrors app.class_fee_on). */
+export function feeOn<T extends Pick<ClassFee, 'effectiveFrom'>>(
+  fees: readonly T[],
+  date: LocalDate,
+): T | null {
+  let best: T | null = null;
+  for (const f of fees) {
+    if (f.effectiveFrom <= date && (!best || f.effectiveFrom > best.effectiveFrom)) best = f;
+  }
+  return best;
+}
+
+export type FeeTimeline<T> = { current: T | null; upcoming: T[]; past: T[] };
+
+/** Current fee, upcoming fees (soonest first) and past fees (latest first). */
+export function feeTimeline<T extends Pick<ClassFee, 'effectiveFrom'>>(
+  fees: readonly T[],
+  today: LocalDate,
+): FeeTimeline<T> {
+  const current = feeOn(fees, today);
+  const upcoming = fees
+    .filter((f) => f.effectiveFrom > today)
+    .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+  const past = fees
+    .filter((f) => f !== current && f.effectiveFrom <= today)
+    .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
+  return { current, upcoming, past };
+}
+
+/** Only a fee that has not taken effect yet may be deleted (matches the RLS policy). */
+export function canDeleteFee(effectiveFrom: LocalDate, today: LocalDate): boolean {
+  return effectiveFrom > today;
+}

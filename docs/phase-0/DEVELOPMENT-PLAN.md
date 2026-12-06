@@ -109,14 +109,14 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 **Tests:** clock checks use DB time (client clock manipulated → no effect); code wrong/expired (OD-27); teacher bulk mark with mixed statuses; student reading classmates' attendance → none.
 
 ### Phase 7 — Monthly tuition & payments
-**Deliverables:** manual tuition creation; batch generation with preview (OD-02); amount source per OD-06/OD-01; waive; amount adjustment with reason; payment recording; void; balances & derived status; student tuition page; teacher outstanding list.
+**Deliverables:** manual tuition creation; batch generation with preview (OD-02); amount source per OD-06/OD-01; waive; amount adjustment with reason; payment recording; void; balances & derived status; teacher outstanding list. *(No student tuition page — OD-36: tuition is teacher-only.)*
 **Acceptance criteria**
 - AC7.1 Only one tuition record per enrollment per month (DB); batch re-run creates only missing ones.
 - AC7.2 Changing a class fee never changes existing tuition amounts.
 - AC7.3 Payments: amount must be > 0; sum of non-voided payments cannot exceed amount due, including under concurrent inserts.
 - AC7.4 Balance = due − sum(non-voided payments); status follows BR-FEE-14 for each boundary (0 paid, partial, exact, waived, due date passed, future month).
 - AC7.5 Payments cannot be edited or deleted; voiding requires a reason and is audited; voided payments are excluded from balance and shown struck-through.
-- AC7.6 A student sees only their own tuition and payments.
+- AC7.6 A student cannot read any tuition, payment or class-fee row (OD-36).
 - AC7.7 Billing month is derived in business TZ (23:30 on the last day of the month local time belongs to that month).
 **Tests:** amounts 0, 1, due−1, due, due+1; void then re-record; reduce amount below paid → blocked; waive with payments → blocked; student in 2 classes; very large amounts (bigint).
 
@@ -161,8 +161,8 @@ For each table × {anon, teacher, student A (owner), student B (other), inactive
 1. Sign in as teacher and as student; each lands on own dashboard; student blocked from `/t/*`. *(Phase 2)*
 2. Student requests class → teacher approves → student sees schedule & location. *(Phase 4–5)*
 3. Student self-checks in (mobile viewport) → teacher sees and corrects. *(Phase 6)*
-4. Teacher creates monthly tuition → records partial → records remainder → student sees Paid. *(Phase 7)*
-5. Student B opens URL of student A's tuition → denied. *(Phase 7)*
+4. Teacher creates monthly tuition → records partial → records remainder → teacher sees Paid. *(Phase 7)*
+5. A student opens a teacher tuition URL → denied, and no tuition data reaches the student. *(Phase 7, OD-36)*
 
 Other scenarios previously listed as E2E (capacity full, reschedule/cancel, void payment, materials/assignments) are covered by **pgTAP** (data rules) and the **manual UAT script**.
 

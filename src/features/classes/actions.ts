@@ -9,7 +9,13 @@ import { vi } from '@/lib/i18n/vi';
 import { runSafely } from '@/lib/server/safe-action';
 import { createClient } from '@/lib/supabase/server';
 
-import { canTransition, endBeforeStart, isLocalDate, type ClassStatus } from './logic';
+import {
+  canTransition,
+  endBeforeStart,
+  isLocalDate,
+  parseMonthlyFee,
+  type ClassStatus,
+} from './logic';
 
 import { CLASS_FIELDS, classFormSchema, classIdSchema, classStatusSchema } from './schemas';
 
@@ -175,6 +181,66 @@ async function deleteDraftClassImpl(formData: FormData): Promise<FormState> {
   if (error || !data?.length) return { ok: false, message: vi.classes.lifecycle.deleteFailed };
   revalidatePath(LIST, 'layout');
   redirect(LIST);
+}
+
+// ---------------------------------------------------------------------------
+// Fees (Phase 3c). Append-only history; teacher only (OD-36).
+// ---------------------------------------------------------------------------
+
+const FEE_FIELDS = ['amount', 'effectiveFrom', 'note'] as const;
+
+async function addClassFeeImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = classIdSchema.safeParse(formData.get('classId'));
+  if (!id.success) return notAllowed;
+  const fe = vi.classes.fees.errors;
+  const values = submittedValues(formData, FEE_FIELDS);
+  const amount = parseMonthlyFee(formText(formData, 'amount'));
+  const effectiveFrom = formText(formData, 'effectiveFrom').trim();
+  const note = formText(formData, 'note').trim();
+  const errs: Record<string, string> = {};
+  if (amount === 'invalid') errs.amount = fe.amount;
+  if (!isLocalDate(effectiveFrom)) errs.effectiveFrom = fe.date;
+  if (note.length > 500) errs.note = fe.note;
+  if (Object.keys(errs).length || amount === 'invalid')
+    return { ok: false, message: null, fieldErrors: errs, values };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from('class_fees').insert({
+    class_id: id.data,
+    // bigint → decimal string: PostgREST casts it to bigint exactly.
+    monthly_fee: amount.toString(),
+    effective_from: effectiveFrom,
+    note: note || null,
+  });
+  if (error) {
+    if (error.code === '23505')
+      return { ok: false, message: null, fieldErrors: { effectiveFrom: fe.dateTaken }, values };
+    if (error.code === '55000') return { ok: false, message: vi.classes.fees.readOnly };
+    return { ...generic, values };
+  }
+  revalidatePath(LIST, 'layout');
+  return { ok: true, message: vi.classes.fees.added };
+}
+
+async function deleteClassFeeImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = classIdSchema.safeParse(formData.get('feeId'));
+  if (!id.success) return notAllowed;
+  const supabase = await createClient();
+  // RLS allows deleting only fees that are not in force yet.
+  const { data, error } = await supabase.from('class_fees').delete().eq('id', id.data).select('id');
+  if (error || !data?.length) return { ok: false, message: vi.classes.fees.errors.deleteFailed };
+  revalidatePath(LIST, 'layout');
+  return { ok: true, message: vi.classes.fees.deleted };
+}
+
+export async function addClassFee(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('addClassFee', generic, () => addClassFeeImpl(formData));
+}
+
+export async function deleteClassFee(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('deleteClassFee', generic, () => deleteClassFeeImpl(formData));
 }
 
 export async function createClass(_prev: FormState, formData: FormData): Promise<FormState> {

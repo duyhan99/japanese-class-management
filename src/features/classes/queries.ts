@@ -3,8 +3,17 @@ import 'server-only';
 import { z } from 'zod';
 
 import { createClient } from '@/lib/supabase/server';
+import { todayLocalDate } from '@/lib/time';
 
-import { CLASS_STATUSES, statusesFor, type ClassFilter, type ClassStatus } from './logic';
+import { feeRows, toFee } from './fee-rows';
+import {
+  CLASS_STATUSES,
+  feeOn,
+  statusesFor,
+  type ClassFee,
+  type ClassFilter,
+  type ClassStatus,
+} from './logic';
 
 const row = z.object({
   id: z.uuid(),
@@ -18,6 +27,7 @@ const row = z.object({
   end_date: z.string().nullable(),
   default_location_id: z.uuid().nullable(),
   location: z.object({ name: z.string(), is_active: z.boolean() }).nullable(),
+  fees: feeRows.optional(),
 });
 
 export type ClassItem = {
@@ -33,25 +43,34 @@ export type ClassItem = {
   locationId: string | null;
   locationName: string | null;
   locationActive: boolean | null;
+  /** Fee history (teacher only, OD-36), loaded with the class in one query. */
+  fees: ClassFee[];
+  /** Fee in force today (VND), null when none is set. */
+  currentFee: bigint | null;
 };
 
-const toItem = (r: z.infer<typeof row>): ClassItem => ({
-  id: r.id,
-  code: r.code,
-  name: r.name,
-  level: r.level,
-  description: r.description,
-  capacity: r.capacity,
-  status: r.status,
-  startDate: r.start_date,
-  endDate: r.end_date,
-  locationId: r.default_location_id,
-  locationName: r.location?.name ?? null,
-  locationActive: r.location?.is_active ?? null,
-});
+const toItem = (r: z.infer<typeof row>): ClassItem => {
+  const fees = (r.fees ?? []).map(toFee);
+  return {
+    id: r.id,
+    code: r.code,
+    name: r.name,
+    level: r.level,
+    description: r.description,
+    capacity: r.capacity,
+    status: r.status,
+    startDate: r.start_date,
+    endDate: r.end_date,
+    locationId: r.default_location_id,
+    locationName: r.location?.name ?? null,
+    locationActive: r.location?.is_active ?? null,
+    fees,
+    currentFee: feeOn(fees, todayLocalDate())?.monthlyFee ?? null,
+  };
+};
 
 const COLUMNS =
-  'id, code, name, level, description, capacity, status, start_date, end_date, default_location_id, location:locations!classes_default_location_id_fkey(name, is_active)';
+  'id, code, name, level, description, capacity, status, start_date, end_date, default_location_id, location:locations!classes_default_location_id_fkey(name, is_active), fees:class_fees(id, monthly_fee, effective_from, note)';
 
 /** Teacher's class list (RLS: teacher only), filtered by status, newest start first. */
 export async function listClasses(filter: ClassFilter): Promise<ClassItem[]> {

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   CLASS_STATUSES,
   canDelete,
+  canDeleteFee,
+  feeOn,
+  feeTimeline,
+  parseMonthlyFee,
   canTransition,
   endBeforeStart,
   isLocalDate,
@@ -93,5 +97,39 @@ describe('locations', () => {
     expect(isHttpsUrl('javascript:alert(1)')).toBe(false);
     expect(isHttpsUrl('https://exa mple.com')).toBe(false);
     expect(isHttpsUrl('not a url')).toBe(false);
+  });
+});
+
+describe('class fees (AC3.3)', () => {
+  const fees = [
+    { id: 'a', effectiveFrom: '2027-01-01', monthlyFee: 1_200_000n, note: null },
+    { id: 'b', effectiveFrom: '2027-03-01', monthlyFee: 1_500_000n, note: null },
+    { id: 'c', effectiveFrom: '2026-09-01', monthlyFee: 1_000_000n, note: null },
+  ];
+  it('a future fee does not change the current fee', () => {
+    expect(feeOn(fees, '2027-02-15')?.id).toBe('a');
+    expect(feeOn(fees, '2027-03-01')?.id).toBe('b');
+    expect(feeOn(fees, '2026-08-31')).toBeNull();
+  });
+  it('splits the history into current, upcoming and past', () => {
+    const t = feeTimeline(fees, '2027-02-15');
+    expect(t.current?.id).toBe('a');
+    expect(t.upcoming.map((f) => f.id)).toEqual(['b']);
+    expect(t.past.map((f) => f.id)).toEqual(['c']);
+  });
+  it('only fees not yet in force can be deleted', () => {
+    expect(canDeleteFee('2027-02-16', '2027-02-15')).toBe(true);
+    expect(canDeleteFee('2027-02-15', '2027-02-15')).toBe(false);
+  });
+  it('parses VND input', () => {
+    expect(parseMonthlyFee('1.200.000')).toBe(1_200_000n);
+    expect(parseMonthlyFee('1 200 000 ₫')).toBe(1_200_000n);
+    expect(parseMonthlyFee('0')).toBe(0n);
+    expect(parseMonthlyFee('100.000.000')).toBe(100_000_000n);
+    expect(parseMonthlyFee('100.000.001')).toBe('invalid');
+    expect(parseMonthlyFee('-5')).toBe('invalid');
+    expect(parseMonthlyFee('1,5')).toBe('invalid'); // Vietnamese decimal comma: not đồng
+    expect(parseMonthlyFee('abc')).toBe('invalid');
+    expect(parseMonthlyFee('')).toBe('invalid');
   });
 });

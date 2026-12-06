@@ -220,7 +220,7 @@ E-32	Teacher records 2 payments simultaneously that together exceed due.	Second 
 E-33	Teacher mistypes 5,000,000 instead of 500,000.	Overpayment check blocks if > due; otherwise void + re-enter.
 E-34	Teacher reduces amount_due below amount already paid.	Blocked (would create overpayment) unless refund policy (OD-05/OD-12).
 E-35	Student withdraws on the 10th after paying the full month.	No automatic change; handled per OD-05.
-E-36	Student in two classes.	Two enrollments → two tuition records per month; student dashboard sums them.
+E-36	Student in two classes.	Two enrollments → two tuition records per month; the teacher's view sums them (students see no tuition — OD-36).
 E-37	Payment for a tuition record later waived.	Waive blocked if non-voided payments exist (or requires voiding first).
 E-38	Billing month boundary at 23:30 on 31 Jan in Huế (16:30 UTC).	Month derived in business TZ, not UTC.
 E-39	Amount due = 0 (e.g., scholarship).	Status Paid (or Waived if flagged); no payment needed.
@@ -251,7 +251,7 @@ OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present
 OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason
 OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	Effective-dated class fee + optional per-student override
 OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
-OD-08	Withdrawal & re-enrollment	4	H	—	Teacher-initiated withdrawal; re-enroll = new row; withdrawn students keep read access to own attendance/tuition/grades, lose access to class materials
+OD-08	Withdrawal & re-enrollment	4	H	—	Teacher-initiated withdrawal; re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials
 OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP
 OD-10	Attendance correction	6	M	—	Allowed any time; reason mandatory after session day; before/after audited
 OD-11	Assignment rules & file limits	8	M	—	Late allowed & flagged; resubmit until graded; due date optional; 20 MB, allow-list
