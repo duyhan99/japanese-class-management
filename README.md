@@ -26,7 +26,7 @@ The cloud container has Docker and a preinstalled Chromium, so the "local" stack
 ```bash
 npm ci
 sudo dockerd > /tmp/dockerd.log 2>&1 &      # if `docker ps` says the daemon is not running
-npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
 npx supabase status -o env                   # API_URL, PUBLISHABLE_KEY, SECRET_KEY for the variables below
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost   # local stack must bypass the agent proxy
 npm run test:db

@@ -6,6 +6,9 @@
 export const TEMP_PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 export const TEMP_PASSWORD_LENGTH = 12;
 
+/** Auth ban used for a locked account (~100 years; never 'infinity', GoTrue cannot read it). */
+export const BAN_FOREVER = '876000h';
+
 /**
  * Builds a temporary password from random bytes with rejection sampling
  * (no modulo bias). `nextBytes(n)` must return n cryptographically random
@@ -28,15 +31,18 @@ export function generateTempPassword(
   return out;
 }
 
-export type AccountStatusView = 'active' | 'inactive' | 'mustChangePassword' | 'noAccount';
+export type AccountStatusView =
+  'active' | 'inactive' | 'mustChangePassword' | 'noAccount' | 'recordInactive';
 
 /** What the teacher's list shows for one student. */
 export function accountStatusView(input: {
   hasAccount: boolean;
   profileStatus: 'active' | 'inactive' | null;
   mustChangePassword: boolean | null;
+  /** students.status — for a record without a login (OD-25). Defaults to active. */
+  recordStatus?: 'active' | 'inactive';
 }): AccountStatusView {
-  if (!input.hasAccount) return 'noAccount';
+  if (!input.hasAccount) return input.recordStatus === 'inactive' ? 'recordInactive' : 'noAccount';
   if (input.profileStatus === 'inactive') return 'inactive';
   if (input.mustChangePassword) return 'mustChangePassword';
   return 'active';

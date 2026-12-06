@@ -2,14 +2,14 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { getCurrentUser } from '@/lib/auth/session';
+import { getActiveTeacher } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { runSafely } from '@/lib/server/safe-action';
 
-import { generateTempPassword } from './logic';
-import { createStudentAccountSchema, profileIdSchema, setActiveSchema } from './schemas';
+import { BAN_FOREVER, generateTempPassword } from './logic';
+import { profileIdSchema, setActiveSchema } from './schemas';
 
 /**
  * Teacher-provisioned accounts (OD-14, ADR-012).
@@ -29,15 +29,8 @@ export type AccountActionState = {
 };
 
 const PATH = '/t/students';
-const BAN_FOREVER = '876000h'; // ~100 years
 
 const randomBytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
-
-async function requireTeacher() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'teacher' || user.mustChangePassword) return null;
-  return user;
-}
 
 const notAllowed: AccountActionState = { ok: false, message: vi.accounts.actions.notAllowed };
 const unexpected: AccountActionState = { ok: false, message: vi.common.genericError };
@@ -54,68 +47,8 @@ async function loadStudentProfile(profileId: string) {
   return { supabase, profile: data as { id: string; role: string; display_name: string } };
 }
 
-async function createStudentAccountImpl(formData: FormData): Promise<AccountActionState> {
-  if (!(await requireTeacher())) return notAllowed;
-
-  const parsed = createStudentAccountSchema.safeParse({
-    fullName: formData.get('fullName') ?? '',
-    email: formData.get('email') ?? '',
-  });
-  if (!parsed.success) {
-    const field = parsed.error.issues[0]?.path[0];
-    return {
-      ok: false,
-      message: field === 'email' ? vi.accounts.create.invalidEmail : vi.accounts.create.invalidName,
-    };
-  }
-  const { fullName, email } = parsed.data;
-  const supabase = await createClient();
-
-  // Friendly duplicate check first (the DB unique index is the real guard).
-  const { data: existing } = await supabase
-    .from('students')
-    .select('id')
-    .eq('email', email) // stored lower-case by this action and the seed
-    .limit(1);
-  if (existing && existing.length > 0) return { ok: false, message: vi.accounts.create.emailTaken };
-
-  const tempPassword = generateTempPassword(randomBytes);
-  const admin = createAdminClient();
-  const { data: created, error: createError } = await admin.auth.admin.createUser({
-    email,
-    password: tempPassword,
-    email_confirm: true,
-    user_metadata: { display_name: fullName },
-  });
-  if (createError || !created.user) {
-    return {
-      ok: false,
-      message:
-        createError?.code === 'email_exists'
-          ? vi.accounts.create.emailTaken
-          : vi.common.genericError,
-    };
-  }
-
-  // The auth trigger created the profile (role student, must_change_password).
-  const { error: insertError } = await supabase.from('students').insert({
-    profile_id: created.user.id,
-    full_name: fullName,
-    email,
-  });
-  if (insertError) {
-    // Profiles cannot be deleted (history); lock the orphan account instead.
-    await admin.auth.admin.updateUserById(created.user.id, { ban_duration: BAN_FOREVER });
-    await supabase.from('profiles').update({ status: 'inactive' }).eq('id', created.user.id);
-    return { ok: false, message: vi.common.genericError };
-  }
-
-  revalidatePath(PATH);
-  return { ok: true, message: vi.accounts.create.success(fullName), tempPassword };
-}
-
 async function resetStudentPasswordImpl(formData: FormData): Promise<AccountActionState> {
-  if (!(await requireTeacher())) return notAllowed;
+  if (!(await getActiveTeacher())) return notAllowed;
   const parsed = profileIdSchema.safeParse({ profileId: formData.get('profileId') });
   if (!parsed.success) return notAllowed;
 
@@ -135,7 +68,7 @@ async function resetStudentPasswordImpl(formData: FormData): Promise<AccountActi
     .eq('id', target.profile.id);
   if (flagError) return { ok: false, message: vi.common.genericError };
 
-  revalidatePath(PATH);
+  revalidatePath(PATH, 'layout');
   return {
     ok: true,
     message: vi.accounts.actions.resetDone(target.profile.display_name),
@@ -144,7 +77,7 @@ async function resetStudentPasswordImpl(formData: FormData): Promise<AccountActi
 }
 
 async function setStudentActiveImpl(formData: FormData): Promise<AccountActionState> {
-  if (!(await requireTeacher())) return notAllowed;
+  if (!(await getActiveTeacher())) return notAllowed;
   const parsed = setActiveSchema.safeParse({
     profileId: formData.get('profileId'),
     active: formData.get('active'),
@@ -170,19 +103,12 @@ async function setStudentActiveImpl(formData: FormData): Promise<AccountActionSt
   });
   if (banError) return { ok: false, message: vi.common.genericError };
 
-  revalidatePath(PATH);
+  revalidatePath(PATH, 'layout');
   const name = target.profile.display_name;
   return {
     ok: true,
     message: active ? vi.accounts.actions.reactivated(name) : vi.accounts.actions.deactivated(name),
   };
-}
-
-export async function createStudentAccount(
-  _prev: AccountActionState,
-  formData: FormData,
-): Promise<AccountActionState> {
-  return runSafely('createStudentAccount', unexpected, () => createStudentAccountImpl(formData));
 }
 
 export async function resetStudentPassword(

@@ -14,7 +14,7 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 
 The owner works **only in the browser** (Claude Code cloud sessions, GitHub, Netlify, Supabase dashboards) and never runs a local machine. Therefore:
 
-- **Claude runs the stack inside the cloud container** before pushing: start `dockerd` if `docker ps` fails, `npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta`, export the keys from `npx supabase status -o env`, set `NO_PROXY=127.0.0.1,localhost`, then `npm run test:db`, `npm run build`, `CI=1 PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e` (the preinstalled Chromium may not match the pinned Playwright; never `playwright install`). Report real results; if the stack cannot start, say so and rely on PR CI.
+- **Claude runs the stack inside the cloud container** before pushing: start `dockerd` if `docker ps` fails, `npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta`, export the keys from `npx supabase status -o env`, set `NO_PROXY=127.0.0.1,localhost`, then `npm run test:db`, `npm run build`, `CI=1 PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e` (the preinstalled Chromium may not match the pinned Playwright; never `playwright install`). Report real results; if the stack cannot start, say so and rely on PR CI.
 - **Never tell the owner to run a command on their own machine** (`npx supabase …`, `node scripts/…`, `npm …`). Give dashboard/GitHub steps instead, short and numbered.
 - **Production migrations** go through the manual workflow `.github/workflows/db-migrate.yml` ("DB migrate (production)"): run on `main`, `dry-run` first, then `apply` + confirm `APPLY`; it makes the OPS-04 dump (encrypted `.7z`, artifact 30 days) before `supabase db push`. Secrets: `SUPABASE_ACCESS_TOKEN`, `PROD_SUPABASE_PROJECT_REF`, `PROD_SUPABASE_DB_PASSWORD`, `PROD_BACKUP_PASSPHRASE`. A PR with a migration must say in its description that the workflow has to be run after merge.
 - **Teacher account** in production: Supabase Dashboard (Add user + SQL that sets `role = 'teacher'`, `must_change_password = true`), see README "Teacher account". `scripts/bootstrap-teacher.mjs` stays for anyone with a machine.
@@ -37,7 +37,8 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 - Authorization: never trust client-supplied user IDs or roles. Role comes from `profiles.role`, never `user_metadata`; no authenticated role may update `profiles.role` (column privilege). On the server use `getCurrentUser()` / `requireRole()` (`src/lib/auth/session.ts`), built on `getClaims()` — never `getSession()`. DB helpers live in schema `app`: `app.my_role()`, `app.is_teacher()`, `app.is_active_user()`, `app.current_student_id()`; wrap them as `(select app.is_teacher())` in policies.
 - `SECURITY DEFINER` functions: `SET search_path = ''`, fully-qualified names, explicit `auth.uid()` checks, `REVOKE EXECUTE ... FROM public, anon`.
 - Views: always `WITH (security_invoker = true)`.
-- Storage buckets private; downloads via short-lived signed URLs.
+- Storage buckets private; downloads via short-lived signed URLs, or through an app route that downloads with the caller's session (avatars: `/api/avatars/[profileId]`, bucket `avatars`, path `<profile_id>/<uuid>.<ext>`).
+- Teacher notes (`students.notes`) never reach a student: students have no SELECT on `students`; they read their record via `get_my_student_profile()`.
 - No hard deletes of enrollment, attendance, tuition, payment history. Payments are append-only (void with reason).
 - Redirect targets from user input go through `safeRedirectPath()` (`src/features/auth/logic.ts`).
 

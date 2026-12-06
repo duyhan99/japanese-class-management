@@ -18,12 +18,15 @@ export type CurrentUser = {
   role: UserRole;
   displayName: string;
   mustChangePassword: boolean;
+  /** Storage object name of the avatar (OD-31), or null. Served by /api/avatars/[profileId]. */
+  avatarPath: string | null;
 };
 
 const profileRow = z.object({
   role: z.enum(['teacher', 'student']),
   display_name: z.string(),
   must_change_password: z.boolean(),
+  avatar_path: z.string().nullable(),
 });
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -35,7 +38,7 @@ export async function fetchActiveProfile(
 ): Promise<z.infer<typeof profileRow> | null> {
   const { data: row, error } = await supabase
     .from('profiles')
-    .select('role, display_name, must_change_password')
+    .select('role, display_name, must_change_password, avatar_path')
     .eq('id', userId)
     .maybeSingle();
   if (error || !row) return null;
@@ -63,6 +66,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role: profile.role,
     displayName: profile.display_name,
     mustChangePassword: profile.must_change_password,
+    avatarPath: profile.avatar_path,
   };
 });
 
@@ -83,5 +87,22 @@ export async function requireRole(role: UserRole): Promise<CurrentUser> {
   if (!user) redirect(LOGIN_PATH);
   if (user.mustChangePassword) redirect(CHANGE_PASSWORD_PATH);
   if (user.role !== role) redirect(homePathForRole(user.role));
+  return user;
+}
+
+/**
+ * For server actions: the caller if they are an active teacher who has set
+ * their own password, else null. Required before any use of the admin client.
+ */
+export async function getActiveTeacher(): Promise<CurrentUser | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== 'teacher' || user.mustChangePassword) return null;
+  return user;
+}
+
+/** For server actions: the caller if they are an active student, else null. */
+export async function getActiveStudent(): Promise<CurrentUser | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== 'student' || user.mustChangePassword) return null;
   return user;
 }
