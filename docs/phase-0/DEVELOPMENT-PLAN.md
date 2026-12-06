@@ -55,14 +55,15 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 - AC1.5 Spike app on Netlify: sign-in, sign-out, a server action and a protected page work in production; median page response from Viet Nam measured and recorded.
 
 ### Phase 2 — Authentication, profiles, RBAC, RLS harness
-**Deliverables:** `profiles`, `students` (minimal), helper functions in `app` schema, login/logout/reset pages, invite flow (per OD-14), teacher bootstrap script, `proxy.ts` session refresh and role routing, deactivation, pgTAP helpers to run queries as teacher / student A / student B / anon / inactive user.
+**Deliverables:** `profiles`, `students` (minimal), helper functions in `app` schema, login/logout pages, forced first-sign-in password change, teacher-provisioned accounts with temporary passwords (OD-14 decided, ADR-012: create / reset password / lock-unlock on the teacher's "Học viên" page; no invite emails, no SMTP), teacher bootstrap script, `proxy.ts` session refresh and role routing, deactivation, pgTAP helpers to run queries as teacher / student A / student B / anon / inactive user.
 **Acceptance criteria**
 - AC2.1 Given valid credentials, when a user signs in, then they land on the dashboard for their role.
 - AC2.2 Given a student session, when requesting any `/t/*` route, then access is denied (redirect) **and** direct API/RPC calls to teacher-only operations fail at DB level.
 - AC2.3 Given a student, when they try to update `profiles.role`, then the DB rejects it.
 - AC2.4 Given an inactive user with a still-valid token, when querying any table, then zero rows / permission denied.
 - AC2.5 Given the public sign-up endpoint, when called, then it is disabled (if OD-14 = teacher-provisioned).
-**Test scenarios:** wrong password; expired session refresh; password reset email; invite link reuse; role spoofing via `user_metadata`; anon access to every table returns nothing.
+**Test scenarios:** wrong password; locked account; expired session refresh; forced password change after a temporary password; teacher resets a student's password; role spoofing via `user_metadata`; anon access to every table returns nothing.
+**Status:** done — merged in PR #16 (05-Dec-2026), follow-ups #18 and the Phase 2 polish PR; deployed to production 05-Dec-2026 (migrations via the "DB migrate (production)" workflow).
 
 ### Phase 3 — Students, classes, locations, fees
 **Deliverables:** CRUD/deactivate students; classes with status lifecycle and capacity; locations; effective-dated class fees; teacher list/search screens; student "my profile" view.
@@ -129,7 +130,7 @@ Each phase ends with: migration(s) reviewed, pgTAP RLS + constraint tests green,
 **Tests:** disallowed file types (HTML, SVG, EXE); oversize files; path traversal names; unpublished material access.
 
 ### Phase 9 — Dashboards, hardening, deployment, UAT
-**Deliverables:** teacher & student dashboards; CSV export (if approved, S-6); security review (checklist + Supabase Security Advisor clean); performance check on mobile; go-live on Netlify Free + Supabase Free; email per OD-14 (free SMTP tier or temporary passwords); daily backup + monthly file sync jobs (OPS-02/03) + restore drill (OPS-05); runbook (deploy, restore, teacher account recovery); **keep-alive secrets added and workflow run once (OPS-01, deferred from Phase 1)**; production region decided (OD-35); latency from Viet Nam measured (deferred from Phase 1); privacy notice; UAT with the teacher on real scenarios; data migration of current students (if any — see RISK-B07).
+**Deliverables:** teacher & student dashboards; CSV export (if approved, S-6); security review (checklist + Supabase Security Advisor clean); performance check on mobile; go-live on Netlify Free + Supabase Free; email per OD-14 (decided: temporary passwords handed over in person, no SMTP in MVP); daily backup + monthly file sync jobs (OPS-02/03) + restore drill (OPS-05); runbook (deploy, restore, teacher account recovery); **keep-alive secrets added and workflow run once (OPS-01, deferred from Phase 1)**; production region decided (OD-35); latency from Viet Nam measured (deferred from Phase 1); privacy notice; UAT with the teacher on real scenarios; data migration of current students (if any — see RISK-B07).
 **Acceptance criteria (= MVP release gate, MVP §8)**
 - All smoke E2E journeys (§3.3) pass on desktop and mobile viewports; all P0 journeys pass the manual UAT script, including one pass on a real iPhone and a real Android phone.
 - 100% of tables have RLS enabled and pgTAP tests for teacher/student/other-student/anon.

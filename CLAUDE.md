@@ -52,9 +52,10 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 
 - `src/features/<domain>/{actions,queries,schemas,logic}.ts` + `components/`.
 - `logic.ts` = pure functions only (unit-tested with Vitest).
-- Server Actions: authenticate → Zod parse → RPC/table op → revalidate. Return typed results, no thrown raw DB errors to the UI.
+- Server Actions: authenticate → Zod parse → RPC/table op → revalidate. Return typed results, no thrown raw DB errors to the UI. Wrap every exported action body in `runSafely(name, fallback, body)` (`src/lib/server/safe-action.ts`): an unexpected exception (missing env, network) becomes the generic error message and a `[action:<name>]` line in the Netlify function log instead of an HTTP 500 page. Server-component errors show `src/app/error.tsx`.
 - Migrations: SQL in `supabase/migrations/`, forward-only, reviewed. Applied to production only by the "DB migrate (production)" workflow, which takes the OPS-04 dump first.
 - Routes: `/login`, `/change-password` (auth); `/t/*` teacher (layout calls `requireRole('teacher')`); `/s/*` student. `proxy.ts` only refreshes the session and sends signed-out users to `/login` — it does no DB queries.
+- CSS: element rules in `globals.css` go inside `@layer base`; an unlayered rule beats every Tailwind v4 utility (that made link-buttons teal-on-teal).
 - Shared UI: Aqua Splash tokens in `src/app/globals.css`, class sets in `src/components/ui/styles.ts`, `StudentHeader` for every student tab. Design reference: the "UI mockup (Aqua Splash)" canvas.
 
 ## Tests (OD-17)
