@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 
-// SEC-17 baseline headers. A nonce-based CSP (SEC-09) is added in Phase 9.
+// SEC-17 baseline headers. The full nonce-based CSP (SEC-09) is set per request
+// in src/lib/supabase/proxy.ts; this one only covers files the proxy skips.
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },

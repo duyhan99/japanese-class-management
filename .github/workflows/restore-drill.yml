@@ -1,0 +1,89 @@
+name: Restore drill (backup check)
+
+# OPS-05: proves a backup can be restored. Takes the newest successful
+# "Backup (production)" artifact (or the run you name), decrypts it on the
+# runner, restores it into a fresh EMPTY local Supabase stack and compares
+# the row count of every public table with the dump. Never touches
+# production; the decrypted data never leaves the runner and is not uploaded.
+# Runs by hand, and on the 2nd of every month.
+#
+# Secret: PROD_BACKUP_PASSPHRASE (to decrypt).
+on:
+  schedule:
+    - cron: '17 21 2 * *' # 04:17 Asia/Ho_Chi_Minh on the 2nd
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Backup run id to test (empty = newest successful backup)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read # download artifacts of the backup workflow
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BACKUP_PASSPHRASE: ${{ secrets.PROD_BACKUP_PASSPHRASE }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Find the backup
+        id: find
+        run: |
+          set -euo pipefail
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Secret PROD_BACKUP_PASSPHRASE is not set."; exit 1; }
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow backup.yml --status success \
+              --limit 20 --json databaseId,createdAt --jq '.[].databaseId' | while read -r id; do
+                if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.total_count')" != 0 ]; then echo "$id"; break; fi
+              done)
+          fi
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::No backup run with an artifact found. Run \"Backup (production)\" first."; exit 1; }
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Download and decrypt
+        env:
+          ID: ${{ steps.find.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -D dl
+          archive=$(find dl -name '*.7z' | head -n1)
+          [ -n "$archive" ] || { echo "::error::No .7z in run $ID"; exit 1; }
+          echo "ARCHIVE=$(basename "$archive")" >> "$GITHUB_ENV"
+          7z x -p"$BACKUP_PASSPHRASE" -o"$RUNNER_TEMP/restore" "$archive" > /dev/null
+          dir=$(find "$RUNNER_TEMP/restore" -maxdepth 1 -type d -name 'backup-*' | head -n1)
+          echo "DUMP_DIR=$dir" >> "$GITHUB_ENV"
+          if [ -d "$dir/storage" ]; then echo "Storage files in backup: $(find "$dir/storage" -type f | wc -l)"; fi
+
+      - name: Restore into an empty local stack and compare
+        run: |
+          set -o pipefail
+          scripts/restore-drill.sh "$DUMP_DIR" "$PWD/node_modules/.bin/supabase" | tee report.txt
+          status=${PIPESTATUS[0]}
+          {
+            echo "### Restore drill — $ARCHIVE"
+            echo '```'
+            sed -n '/== Row counts/,$p' report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Remove decrypted data
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/restore" dl

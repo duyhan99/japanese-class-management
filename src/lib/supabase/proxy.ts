@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { getSupabasePublicEnv } from '@/lib/env';
+import { buildCsp, newNonce } from '@/lib/security/csp';
 
 /**
  * Paths that require a signed-in user. Role checks (teacher vs student, forced
@@ -19,6 +20,15 @@ export function isProtectedPath(pathname: string): boolean {
  * This is NOT a security boundary (RLS is) — it only gives a clean redirect.
  */
 export async function updateSession(request: NextRequest) {
+  // SEC-09: a fresh nonce per request, on the request (Next.js tags its inline
+  // scripts with it) and on the response (the browser enforces it).
+  const csp = buildCsp(newNonce(), { dev: process.env.NODE_ENV === 'development' });
+  request.headers.set('Content-Security-Policy', csp);
+  const withCsp = (res: NextResponse) => {
+    res.headers.set('Content-Security-Policy', csp);
+    return res;
+  };
+
   let response = NextResponse.next({ request });
   const { url, publishableKey } = getSupabasePublicEnv();
 
@@ -49,5 +59,5 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return response;
+  return withCsp(response);
 }
