@@ -7,7 +7,7 @@ Planning documents live in the claude.ai Project (`01-BRD.md` … `05-OPEN-DECIS
 
 - BRD, MVP Scope and Business Rules are the source of truth. Never invent or silently change a business rule.
 - Before implementing anything touching an **OPEN** decision (see `docs/05-OPEN-DECISIONS.md` and the Project's `phase-0/BUSINESS-RULES-REVIEW.md` §5), stop and ask, or implement the documented policy-neutral form (settings / manual input) and say so in the PR.
-- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle (+ Draft/Open → Closed, delete Draft); OD-36 fees/tuition/payments **teacher only** (no student access); Phase 4 gate: OD-08 teacher-only withdrawal (+ delete a direct enrollment added by mistake), OD-21 catalogue, OD-22 direct enrollment, BR-CLS-04 dropped — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
+- Decided so far: OD-14 teacher-provisioned accounts with temporary password (ADR-012), OD-15 stack, OD-16 free-tier hosting, OD-17 reduced tests, OD-26 Vietnamese UI / dd/MM/yyyy / 24h / VND; Phase 3 gate (06-Dec-2026): OD-07 capacity, OD-25 no-login students / no guardian, OD-31 name + avatar self-edit, OD-34 class lifecycle (+ Draft/Open → Closed, delete Draft); OD-36 fees/tuition/payments **teacher only** (no student access); Phase 4 gate: OD-08 teacher-only withdrawal (+ delete a direct enrollment added by mistake), OD-21 catalogue, OD-22 direct enrollment, BR-CLS-04 dropped; OD-06 effective-dated fee only (no per-student override), OD-37 **no attendance** (Phase 6 removed), OD-38 tuition paid in full (no partial payments) — see `docs/05-OPEN-DECISIONS.md`. OD-35 production region: interim, review before go-live.
 - Work phase by phase (`docs/phase-0/DEVELOPMENT-PLAN.md`). Do not start the next phase without explicit owner approval.
 
 ## Cloud-only workflow (owner decision, 05-Dec-2026)
@@ -20,6 +20,10 @@ The owner works **only in the browser** (Claude Code cloud sessions, GitHub, Net
 - **App deploys are manual** (Netlify Free: 15 of 300 monthly credits per production deploy): merging to `main` does not deploy; the owner runs GitHub Actions → "Deploy production" (build hook, secret `NETLIFY_BUILD_HOOK_URL`) after merging one or more PRs, and after "DB migrate" when a migration is included. `scripts/netlify-ignore.sh` also skips builds where only docs/migrations/tests changed. After a merge, remind the owner of both steps.
 - **Teacher account** in production: Supabase Dashboard (Add user + SQL that sets `role = 'teacher'`, `must_change_password = true`), see README "Teacher account". `scripts/bootstrap-teacher.mjs` stays for anyone with a machine.
 - Production secrets never go into a Claude session or chat; the owner pastes them into GitHub/Netlify/Supabase settings personally.
+
+## Owner reminders
+
+- **Bank QR code (OD-38):** when Phase 7 (tuition) is merged, remind the owner to add the bank QR code for payments, and ask how it is shown (OD-36: students see no tuition data).
 
 ## Deferred to Phase 9 — remind the owner when Phase 9 starts (or earlier if production must stay up)
 

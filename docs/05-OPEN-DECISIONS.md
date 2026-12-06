@@ -50,7 +50,7 @@ Options: 1. A configurable window, for example 30 minutes before until 15 minute
 
 **Impact:** Attendance validation, timezone handling, user experience, and abuse prevention.
 
-**Status:** OPEN.
+**Status:** MOOT — attendance dropped from the MVP (owner, 06 December 2026, see OD-37).
 
 ### OD-04 — Attendance Confirmation
 
@@ -60,7 +60,7 @@ Options: 1. Check-in creates a Pending record; Teacher must confirm it before it
 
 **Impact:** Attendance statuses, dashboard counts, attendance reports, and Teacher workload.
 
-**Status:** OPEN.
+**Status:** MOOT — attendance dropped from the MVP (owner, 06 December 2026, see OD-37).
 
 ### OD-05 — Withdrawal and Mid-Month Refund
 
@@ -80,7 +80,9 @@ Options: 1. Keep the fee captured at enrollment for the entire course. 2. Allow 
 
 **Impact:** Enrollment fee snapshots, monthly tuition generation, historical billing, and student communication.
 
-**Status:** OPEN.
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** Option 2 only: the class fee is an effective-dated history (built in Phase 3c); a tuition record takes the fee in force for its billing month and keeps that amount as a snapshot. **No per-student fee override** (option 3 dropped); a one-off difference is an amount adjustment with a reason on that tuition record.
 
 ## 3. Additional Business Clarifications
 
@@ -139,7 +141,7 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Should a reason be mandatory?
 - Should the system retain before/after values in an audit log?
 
-**Status:** OPEN.
+**Status:** MOOT — attendance dropped from the MVP (owner, 06 December 2026, see OD-37).
 
 ### OD-11 — Assignment Rules
 
@@ -216,6 +218,20 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 
 **Consequences:** Phase 3c `class_fees` has no student access. In Phase 7 the "student tuition page" deliverable is dropped; AC7.6 becomes "a student cannot read any tuition or payment row"; smoke journey 4 ends with the teacher seeing Paid, and journey 5 checks that a student gets no tuition data. In OD-08, withdrawn students keep read access to their attendance and grades only.
 
+
+### OD-37 — Attendance Dropped from the MVP
+
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** No attendance feature: no self check-in, no teacher roll call, no attendance history. Phase 6 is removed from the plan; OD-03, OD-04, OD-10 and OD-27 become moot; smoke journey 3 is removed. Tuition does not depend on attendance (OD-24). Lesson sessions (Phase 5) stay. Can be added back later as a new phase.
+
+### OD-38 — Tuition Is Paid in Full
+
+**Status:** DECIDED — 06 December 2026 (owner).
+
+**Decision:** No partial payments: one payment settles a monthly tuition record in full (payment amount = amount due). Statuses: Upcoming, Unpaid, Paid, Overdue, Waived (no Partial). A payment recorded by mistake is voided with a reason (append-only, audited) and recorded again. Supersedes PBR-FEE-03 (multiple partial payments).
+
+**Follow-up (owner):** after monthly tuition exists, the owner wants to add a **bank QR code** for payment. Remind the owner when Phase 7 is done; how it is shown (OD-36: students see no tuition data) is decided then.
 ## 4. Technical Decisions for Phase 0
 
 ### OD-15 — Final Technology Stack
@@ -279,4 +295,7 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-21 | Catalogue: Open + In progress classes; code, name, level, description, dates, location, seats left; no fee, no other students | Project owner | 2026-12-06 |
 | OD-22 | Teacher direct enrollment allowed (incl. no-login students), audited; class page shows and manages all students | Project owner | 2026-12-06 |
 | BR-CLS-04 | Dropped: capacity may go below the active count | Project owner | 2026-12-06 |
+| OD-06 | Effective-dated class fee only (Phase 3c); tuition snapshots the fee in force; no per-student override | Project owner | 2026-12-06 |
+| OD-37 | Attendance dropped from the MVP (Phase 6 removed; OD-03, OD-04, OD-10, OD-27 moot) | Project owner | 2026-12-06 |
+| OD-38 | Tuition paid in full: one payment per tuition record, no partial payments; bank QR code to be added after Phase 7 | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |

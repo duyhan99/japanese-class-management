@@ -88,37 +88,37 @@ BR-SCH-12	Overlap of teacher sessions or location bookings.	OPEN — OD-33 (reco
 BR-SCH-13	Who proposes/confirms flexible sessions; no-shows.	OPEN — OD-09, OD-20
 1.6 Attendance
 ID	Rule	Status
-PBR-ATT-01	Attendance keyed to Enrollment + LessonSession.	PROPOSED
-PBR-ATT-02	At most one record per Enrollment + Session.	PROPOSED
-PBR-ATT-03	Only active/eligible enrollments may self-check-in.	PROPOSED
-PBR-ATT-04	Student checks in only for own enrollment and an eligible session.	PROPOSED
-PBR-ATT-05	Students cannot edit/delete confirmed attendance.	PROPOSED
-PBR-ATT-06	Teacher records/corrects attendance, audited.	PROPOSED
-PBR-ATT-07	Statuses: Present, Absent, Late, Excused (+ Pending Confirmation if OD-04 option 1).	PROPOSED
-BR-ATT-08	The enrollment and the session must belong to the same class (DB-enforced).	PROPOSED (NEW)
-BR-ATT-09	Eligibility for a session = enrollment Active and session date ≥ enrollment start date and (no end date or session date ≤ end date).	PROPOSED (NEW)
-BR-ATT-10	Self-check-in is only possible for sessions in status Scheduled (not Cancelled).	PROPOSED (NEW)
-BR-ATT-11	Self-check-in is idempotent: a second attempt returns the existing record, does not error noisily, does not overwrite a teacher-set status.	PROPOSED (NEW)
-BR-ATT-12	Each record stores its source (self / teacher) and who/when confirmed.	PROPOSED (NEW)
-BR-ATT-13	Check-in window.	OPEN — OD-03 (implemented as configurable settings)
-BR-ATT-14	Pending vs immediate Present.	OPEN — OD-04 (status model supports both)
-BR-ATT-15	Correction after the lesson date; mandatory reason.	OPEN — OD-10 (audit log captures before/after regardless)
-BR-ATT-16	Check-in verification (code/QR).	OPEN — OD-27
-BR-ATT-17	"No record" for a past session is displayed as "Not recorded", not silently as Absent.	PROPOSED (NEW)
+PBR-ATT-01	Attendance keyed to Enrollment + LessonSession.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-02	At most one record per Enrollment + Session.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-03	Only active/eligible enrollments may self-check-in.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-04	Student checks in only for own enrollment and an eligible session.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-05	Students cannot edit/delete confirmed attendance.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-06	Teacher records/corrects attendance, audited.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+PBR-ATT-07	Statuses: Present, Absent, Late, Excused (+ Pending Confirmation if OD-04 option 1).	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-08	The enrollment and the session must belong to the same class (DB-enforced).	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-09	Eligibility for a session = enrollment Active and session date ≥ enrollment start date and (no end date or session date ≤ end date).	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-10	Self-check-in is only possible for sessions in status Scheduled (not Cancelled).	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-11	Self-check-in is idempotent: a second attempt returns the existing record, does not error noisily, does not overwrite a teacher-set status.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-12	Each record stores its source (self / teacher) and who/when confirmed.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-13	Check-in window.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-14	Pending vs immediate Present.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-15	Correction after the lesson date; mandatory reason.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-16	Check-in verification (code/QR).	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
+BR-ATT-17	"No record" for a past session is displayed as "Not recorded", not silently as Absent.	DROPPED — attendance removed from the MVP (OD-37, 06-Dec-2026)
 1.7 Tuition & Fees
 ID	Rule	Status
 PBR-FEE-01	One monthly tuition record per Enrollment per billing month.	PROPOSED
 PBR-FEE-02	Uniqueness on (enrollment, billing month).	PROPOSED
-PBR-FEE-03	Multiple partial payments per tuition record.	PROPOSED
+PBR-FEE-03	Multiple partial payments per tuition record.	DROPPED — tuition is paid in full, one payment per record (OD-38, 06-Dec-2026)
 PBR-FEE-04	Payments recorded manually.	PROPOSED (= CBR-10)
 PBR-FEE-05	Payment fields: amount, date, method/reference, recorder, notes.	PROPOSED
 PBR-FEE-06	Payment amount > 0; tuition amount ≥ 0.	PROPOSED (see CF-06)
 PBR-FEE-07	No overpayment without a credit/refund policy.	PROPOSED
 PBR-FEE-08	Historical tuition/payments never silently rewritten on fee change.	PROPOSED
-PBR-FEE-09	Statuses: Upcoming, Unpaid, Partial, Paid, Overdue, Waived.	PROPOSED — calculation in BR-FEE-14
+PBR-FEE-09	Statuses: Upcoming, Unpaid, Paid, Overdue, Waived (no Partial — OD-38).	CONFIRMED — OD-38 (06-Dec-2026); calculation in BR-FEE-14
 BR-FEE-10	billing_month is the first day of a calendar month in business TZ (e.g., 2027-01-01).	PROPOSED (NEW)
 BR-FEE-11	Monthly tuition stores an amount snapshot at creation; later class-fee changes never alter it. Editing the amount requires a reason and is audited.	PROPOSED (NEW; satisfies PBR-FEE-08 under every OD-06 option)
-BR-FEE-12	Class fee kept as an effective-dated history (fee, effective_from). Optional per-enrollment override. Which value is used for a given month depends on OD-06.	PROPOSED (NEW; policy-neutral)
+BR-FEE-12	Class fee kept as an effective-dated history (fee, effective_from). Optional per-enrollment override. Which value is used for a given month depends on OD-06.	CONFIRMED — OD-06 (06-Dec-2026): effective-dated class fee only, no per-enrollment override
 BR-FEE-13	Amount paid and balance are derived from non-voided payments; never stored as independently editable values.	PROPOSED (Arch §7)
 BR-FEE-14	Status derivation (proposal): Waived if waived flag; else Paid if paid ≥ due (incl. due = 0); else Upcoming if today < first day of billing month; else Overdue if due date set and today > due date; else Partial if paid > 0; else Unpaid.	PROPOSED (NEW; depends on OD-23)
 BR-FEE-15	Money currency VND, stored as integer đồng (no fractional units).	Currency CONFIRMED VND (OD-26, 05-Dec-2026); integer storage PROPOSED
@@ -246,14 +246,14 @@ Priority: H = blocks a P0 phase · M = blocks a P1 phase or ops · L = can be de
 ID	Topic	Blocks phase	Priority	Options (summary)	Recommendation (NOT approved)
 OD-01	First-month tuition, mid-month start	7	H	Full / prorate by sessions / start next month / case-by-case	Case-by-case with a suggested prorated amount shown to teacher
 OD-02	Tuition generation	7	H	Manual / automatic / both	Teacher-triggered batch + manual single create (no cron)
-OD-03	Self-check-in window	6	H	Configurable window / during session / no limit	Configurable; default 30 min before → 15 min after start
-OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present	Immediate Present, teacher corrects (lower workload) — if OD-27 code is adopted; otherwise Pending
+OD-03	Self-check-in window	6	H	Configurable window / during session / no limit	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
+OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason
-OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	Effective-dated class fee + optional per-student override
+OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	✅ DECIDED 06-Dec-2026: effective-dated class fee (snapshot on tuition); no per-student override
 OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
 OD-08	Withdrawal & re-enrollment	4	H	—	✅ DECIDED 06-Dec-2026: teacher-only withdrawal (optional reason); re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials; a direct enrollment added by mistake may be deleted
 OD-09	Flexible session booking	5	M	Teacher / student proposes	Teacher-created only in MVP
-OD-10	Attendance correction	6	M	—	Allowed any time; reason mandatory after session day; before/after audited
+OD-10	Attendance correction	6	M	—	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-11	Assignment rules & file limits	8	M	—	Late allowed & flagged; resubmit until graded; due date optional; 20 MB, allow-list
 OD-12	Currency & payment methods	7	H	—	Currency = VND decided via OD-26. Still open: methods (rec. Cash, Bank transfer, Other); proof optional; void for mistakes
 OD-13	Notifications	—	L	—	Out of MVP
@@ -270,7 +270,7 @@ OD-23	Due date & overdue	7	H	—	Configurable due day (e.g., 10th)
 OD-24	Cancelled sessions vs tuition	7	M	—	No automatic effect; manual adjustment
 OD-25	Student without login; guardian info	3	H	—	✅ DECIDED 06-Dec-2026: record without login allowed; no guardian information
 OD-26	UI language & formats	1	H	—	✅ DECIDED 05-Dec-2026: Vietnamese UI, dd/MM/yyyy, 24h, VND; other languages later
-OD-27	Check-in verification	6	M	None / session code / QR / geolocation	Teacher-displayed short code
+OD-27	Check-in verification	6	M	None / session code / QR / geolocation	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-28	Grade format & release	8	M	—	Numeric with max score + feedback; explicit release
 OD-29	P1 release requirement	9	M	—	Release 1 = P0 + dashboards
 OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit balance
