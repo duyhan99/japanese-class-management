@@ -3,9 +3,10 @@
 [build]
   command = "npm run build"
   publish = ".next"
-  # OPS-06: build ONLY production (main). Deploy previews and branch deploys
-  # are skipped to save free credits — exit 0 means "skip this build".
-  ignore = "if [ \"$CONTEXT\" = \"production\" ]; then exit 1; else exit 0; fi"
+  # Saves Free credits (15 per production deploy): previews never build, and
+  # production builds only from the "Deploy production" GitHub workflow (build
+  # hook) when app files changed. Exit 0 = skip. See scripts/netlify-ignore.sh.
+  ignore = "bash scripts/netlify-ignore.sh"
 
 # Declared explicitly: automatic framework detection did not run the adapter on
 # this project (first deploy had "No functions deployed" → every route 404).

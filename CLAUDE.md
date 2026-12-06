@@ -17,6 +17,7 @@ The owner works **only in the browser** (Claude Code cloud sessions, GitHub, Net
 - **Claude runs the stack inside the cloud container** before pushing: start `dockerd` if `docker ps` fails, `npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta`, export the keys from `npx supabase status -o env`, set `NO_PROXY=127.0.0.1,localhost`, then `npm run test:db`, `npm run build`, `CI=1 PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e` (the preinstalled Chromium may not match the pinned Playwright; never `playwright install`). Report real results; if the stack cannot start, say so and rely on PR CI.
 - **Never tell the owner to run a command on their own machine** (`npx supabase …`, `node scripts/…`, `npm …`). Give dashboard/GitHub steps instead, short and numbered.
 - **Production migrations** go through the manual workflow `.github/workflows/db-migrate.yml` ("DB migrate (production)"): run on `main`, `dry-run` first, then `apply` + confirm `APPLY`; it makes the OPS-04 dump (encrypted `.7z`, artifact 30 days) before `supabase db push`. Secrets: `SUPABASE_ACCESS_TOKEN`, `PROD_SUPABASE_PROJECT_REF`, `PROD_SUPABASE_DB_PASSWORD`, `PROD_BACKUP_PASSPHRASE`. A PR with a migration must say in its description that the workflow has to be run after merge.
+- **App deploys are manual** (Netlify Free: 15 of 300 monthly credits per production deploy): merging to `main` does not deploy; the owner runs GitHub Actions → "Deploy production" (build hook, secret `NETLIFY_BUILD_HOOK_URL`) after merging one or more PRs, and after "DB migrate" when a migration is included. `scripts/netlify-ignore.sh` also skips builds where only docs/migrations/tests changed. After a merge, remind the owner of both steps.
 - **Teacher account** in production: Supabase Dashboard (Add user + SQL that sets `role = 'teacher'`, `must_change_password = true`), see README "Teacher account". `scripts/bootstrap-teacher.mjs` stays for anyone with a machine.
 - Production secrets never go into a Claude session or chat; the owner pastes them into GitHub/Netlify/Supabase settings personally.
 
@@ -75,5 +76,5 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 
 ## Git
 
-- Branch from `main`; PRs to `main`; CI must be green. Netlify deploys `main` only.
+- Branch from `main`; PRs to `main`; CI must be green. Netlify deploys `main` only, and only via the "Deploy production" workflow.
 - Never commit `.env*` except `.env.example`.
