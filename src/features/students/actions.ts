@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { provisionStudentLogin } from '@/features/accounts/provision';
 import { getActiveStudent, getActiveTeacher } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { submittedValues } from '@/lib/forms';
 import { runSafely } from '@/lib/server/safe-action';
 import { createClient } from '@/lib/supabase/server';
 
@@ -60,15 +61,6 @@ function formValues(formData: FormData) {
   };
 }
 
-/** Submitted text fields, for re-filling the form after a validation error. */
-function submitted(formData: FormData, keys: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const k of keys) {
-    const v = formData.get(k);
-    if (typeof v === 'string') out[k] = v;
-  }
-  return out;
-}
 const STUDENT_FIELDS = ['fullName', 'email', 'phone', 'dateOfBirth', 'notes', 'createAccount'];
 
 const isUniqueViolation = (code: string | undefined) => code === '23505';
@@ -80,7 +72,7 @@ const isUniqueViolation = (code: string | undefined) => code === '23505';
 async function createStudentImpl(formData: FormData): Promise<StudentActionState> {
   if (!(await getActiveTeacher())) return notAllowed;
   const parsed = studentFormSchema.safeParse(formValues(formData));
-  const values = submitted(formData, STUDENT_FIELDS);
+  const values = submittedValues(formData, STUDENT_FIELDS);
   if (!parsed.success)
     return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error), values };
   const v = parsed.data;
@@ -131,7 +123,7 @@ async function updateStudentImpl(formData: FormData): Promise<StudentActionState
   const id = studentIdSchema.safeParse(formData.get('studentId'));
   if (!id.success) return notAllowed;
   const parsed = studentFormSchema.safeParse({ ...formValues(formData), createAccount: undefined });
-  const values = submitted(formData, STUDENT_FIELDS);
+  const values = submittedValues(formData, STUDENT_FIELDS);
   if (!parsed.success)
     return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error), values };
   const v = parsed.data;
@@ -202,7 +194,7 @@ async function createLoginForStudentImpl(formData: FormData): Promise<StudentAct
   if (!(await getActiveTeacher())) return notAllowed;
   const id = studentIdSchema.safeParse(formData.get('studentId'));
   if (!id.success) return notAllowed;
-  const values = submitted(formData, ['email']);
+  const values = submittedValues(formData, ['email']);
   const email = loginEmailSchema.safeParse(formData.get('email') ?? '');
   if (!email.success) return { ok: false, message: null, fieldErrors: { email: e.email }, values };
 
@@ -243,7 +235,7 @@ const ACCOUNT_PAGE = '/s';
 
 async function updateMyNameImpl(formData: FormData): Promise<StudentActionState> {
   if (!(await getActiveStudent())) return notAllowed;
-  const values = submitted(formData, ['fullName']);
+  const values = submittedValues(formData, ['fullName']);
   const parsed = myNameSchema.safeParse(formData.get('fullName') ?? '');
   if (!parsed.success)
     return { ok: false, message: null, fieldErrors: { fullName: e.name }, values };

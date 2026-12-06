@@ -8,7 +8,7 @@ import { TempPasswordNotice } from '@/features/accounts/components/temp-password
 import { vi } from '@/lib/i18n/vi';
 
 import { createStudent, updateStudent, type StudentActionState } from '../actions';
-import { Field } from './field';
+import { Field } from '@/components/shared/field';
 
 const initial: StudentActionState = { ok: false, message: null };
 const f = vi.students.form;

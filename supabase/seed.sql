@@ -57,3 +57,13 @@ insert into public.students (profile_id, full_name, email, phone, date_of_birth,
   ('33333333-3333-4333-8333-333333333333', 'Trần Minh Khoa', 'hocvien.b@example.com', null, null, null, 'active', '11111111-1111-4111-8111-111111111111'),
   ('44444444-4444-4444-8444-444444444444', 'Lê Văn Nghỉ', 'hocvien.nghi@example.com', null, null, null, 'inactive', '11111111-1111-4111-8111-111111111111'),
   (null, 'Phạm Thu Hà', null, '+84912345678', null, null, 'active', '11111111-1111-4111-8111-111111111111');
+
+-- Phase 3b: locations and classes (local only).
+insert into public.locations (id, name, address, map_url, created_by) values
+  ('55555555-0000-4000-8000-000000000001', 'Phòng học Lê Lợi', '12 Lê Lợi, TP Huế', 'https://maps.google.com/?q=12+Le+Loi+Hue', '11111111-1111-4111-8111-111111111111'),
+  ('55555555-0000-4000-8000-000000000002', 'Online (Google Meet)', null, null, '11111111-1111-4111-8111-111111111111');
+
+insert into public.classes (id, code, name, level, capacity, start_date, end_date, default_location_id, created_by) values
+  ('66666666-0000-4000-8000-000000000001', 'N5-2027-01', 'Tiếng Nhật sơ cấp N5 — tối thứ 2, 4', 'N5', 10, '2027-01-04', '2027-06-30', '55555555-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111'),
+  ('66666666-0000-4000-8000-000000000002', 'N4-2027-01', 'Tiếng Nhật N4 にほんご', 'N4', null, null, null, '55555555-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111');
+update public.classes set status = 'open' where id = '66666666-0000-4000-8000-000000000001';
