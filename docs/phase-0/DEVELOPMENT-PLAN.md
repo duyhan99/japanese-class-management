@@ -103,6 +103,7 @@ Dropped by the owner on 06-Dec-2026 (OD-37). No attendance tables, check-in or r
 
 ### Phase 7 — Monthly tuition & payments
 **Deliverables:** manual tuition creation; batch generation with preview (OD-02); amount = class fee in force for the month (OD-06, snapshot) with OD-01 for a mid-month start; waive; amount adjustment with reason; payment recording — one payment settles the record in full (OD-38); void; derived status; teacher outstanding list. Owner follow-up after this phase: bank QR code (OD-38). *(No student tuition page — OD-36: tuition is teacher-only.)*
+**As built (06-Dec-2026):** OD-01 suggestion prorated by sessions left (rounded to 1.000 ₫); OD-02 teacher-triggered batch (all classes or one) + single create, up to 12 months ahead (OD-30); OD-05/OD-24 manual adjust or waive with a reason; OD-23 due day setting (default 10). A paid record cannot be adjusted or waived (void the payment first); tuition records are never deleted; an enrollment with tuition can no longer be deleted as a mistake.
 **Acceptance criteria**
 - AC7.1 Only one tuition record per enrollment per month (DB); batch re-run creates only missing ones.
 - AC7.2 Changing a class fee never changes existing tuition amounts.

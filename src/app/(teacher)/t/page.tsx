@@ -5,21 +5,32 @@ import { countPendingRequests } from '@/features/enrollments/queries';
 import { SessionLine } from '@/features/schedule/components/session-line';
 import { sessionState } from '@/features/schedule/logic';
 import { listSessions } from '@/features/schedule/queries';
+import { isOutstanding, tuitionStatus } from '@/features/tuition/logic';
+import { listUnsettled } from '@/features/tuition/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { addLocalDays, nowMs, todayLocalDate, todayLongDate, zonedToInstant } from '@/lib/time';
+import {
+  addLocalDays,
+  currentBillingMonth,
+  nowMs,
+  todayLocalDate,
+  todayLongDate,
+  zonedToInstant,
+} from '@/lib/time';
 
 export default async function TeacherDashboardPage() {
   const user = await requireRole('teacher');
   const today = todayLocalDate();
   const now = nowMs();
-  const [pending, sessions] = await Promise.all([
+  const [pending, sessions, unsettled] = await Promise.all([
     countPendingRequests(),
     listSessions(
       zonedToInstant(today, '00:00').toISOString(),
       zonedToInstant(addLocalDays(today, 1), '00:00').toISOString(),
     ),
+    listUnsettled(currentBillingMonth()),
   ]);
+  const owed = unsettled.filter((t) => isOutstanding(tuitionStatus(t, today))).length;
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div>
@@ -80,6 +91,14 @@ export default async function TeacherDashboardPage() {
             {vi.teacher.dashboard.reviewRequests}
           </Link>
         ) : null}
+      </section>
+      <section className={`${ui.card} flex flex-wrap items-center justify-between gap-3 p-5`}>
+        <p className={owed ? 'font-semibold' : 'text-muted-foreground'}>
+          {vi.teacher.dashboard.outstanding(owed)}
+        </p>
+        <Link href="/t/tuition" className={`${ui.btnSoft} no-underline`}>
+          {vi.teacher.dashboard.seeTuition}
+        </Link>
       </section>
     </div>
   );

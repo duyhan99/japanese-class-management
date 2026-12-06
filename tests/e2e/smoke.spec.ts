@@ -91,6 +91,29 @@ test('student requests a class and the teacher approves it', async ({ browser },
   await expect(upcoming.getByText(/Phòng học Lê Lợi/).first()).toBeVisible();
 });
 
+// Smoke journey 4 (DEVELOPMENT-PLAN §3.3, OD-38): the teacher creates the month's
+// tuition, records Mai's payment in full and sees "Đã đóng". Desktop only (changes data).
+test('teacher creates monthly tuition and records a payment', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'changes data: desktop run only');
+  await signIn(page, TEACHER);
+  await expect(page).toHaveURL(/\/t$/);
+  await page.getByRole('link', { name: 'Học phí', exact: true }).click();
+  await page.getByRole('button', { name: 'Xem trước' }).click();
+  await page.getByRole('button', { name: /^Tạo \d+ khoản học phí$/ }).click();
+  await expect(page.getByText(/^Đã tạo \d+ khoản học phí\.$/)).toBeVisible();
+
+  const row = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Nguyễn Thị Mai' })
+    .filter({ hasText: 'Hạn' });
+  await expect(row.getByText('Chưa đóng').or(row.getByText('Quá hạn'))).toBeVisible();
+  await row.getByText('Ghi nhận đã đóng').click();
+  await row.getByLabel('Mã giao dịch / ghi chú chuyển khoản').fill('CK 0001');
+  await row.getByRole('button', { name: 'Xác nhận đã đóng' }).click();
+  await expect(row.getByText(/^✓\sĐã đóng$/)).toBeVisible();
+  await expect(row.getByText(/CK 0001/)).toBeVisible();
+});
+
 test('inactive account cannot sign in', async ({ page }) => {
   await signIn(page, INACTIVE);
   await expect(alertWith(page, 'Tài khoản đã bị khóa')).toBeVisible();

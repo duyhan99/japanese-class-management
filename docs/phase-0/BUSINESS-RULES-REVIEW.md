@@ -120,19 +120,19 @@ BR-FEE-10	billing_month is the first day of a calendar month in business TZ (e.g
 BR-FEE-11	Monthly tuition stores an amount snapshot at creation; later class-fee changes never alter it. Editing the amount requires a reason and is audited.	PROPOSED (NEW; satisfies PBR-FEE-08 under every OD-06 option)
 BR-FEE-12	Class fee kept as an effective-dated history (fee, effective_from). Optional per-enrollment override. Which value is used for a given month depends on OD-06.	CONFIRMED — OD-06 (06-Dec-2026): effective-dated class fee only, no per-enrollment override
 BR-FEE-13	Amount paid and balance are derived from non-voided payments; never stored as independently editable values.	PROPOSED (Arch §7)
-BR-FEE-14	Status derivation (proposal): Waived if waived flag; else Paid if paid ≥ due (incl. due = 0); else Upcoming if today < first day of billing month; else Overdue if due date set and today > due date; else Partial if paid > 0; else Unpaid.	PROPOSED (NEW; depends on OD-23)
+BR-FEE-14	Status derivation: Waived if waived flag; else Paid if a non-voided payment exists or due = 0; else Upcoming if today < first day of billing month; else Overdue if due date set and today > due date; else Unpaid (no Partial, OD-38).	IMPLEMENTED (Phase 7, src/features/tuition/logic.ts)
 BR-FEE-15	Money currency VND, stored as integer đồng (no fractional units).	Currency CONFIRMED VND (OD-26, 05-Dec-2026); integer storage PROPOSED
-BR-FEE-16	Mid-month start, generation method, withdrawal refund, fee change policy, due date, cancelled sessions.	OPEN — OD-01, OD-02, OD-05, OD-06, OD-23, OD-24
-BR-FEE-17	A tuition record cannot be created for a month after the enrollment's end, or (proposal) more than N months before its start.	PROPOSED (NEW)
-BR-FEE-18	A tuition record with non-voided payments cannot be deleted; it may be waived or adjusted with reason.	PROPOSED (NEW)
+BR-FEE-16	Mid-month start, generation method, withdrawal refund, fee change policy, due date, cancelled sessions.	DECIDED — OD-01 case-by-case with prorated suggestion, OD-02 teacher-triggered batch + single, OD-05 no automatic refund (adjust/waive with reason), OD-06 class fee only, OD-23 due day 10, OD-24 no automatic effect (06-Dec-2026)
+BR-FEE-17	A tuition record can only be created for a month the enrollment covers (from the month of its start to the month of its end), and at most 12 months ahead of the current month.	IMPLEMENTED (Phase 7)
+BR-FEE-18	Tuition records are never deleted. A record with a valid payment cannot be adjusted or waived (void the payment first).	IMPLEMENTED (Phase 7; stricter than proposed, CLAUDE.md no hard deletes)
 1.8 Payments
 ID	Rule	Status
 BR-PAY-01	Payments are append-only: no edit of amount/date, no delete. Mistakes are corrected by voiding (reason required) and recording a new payment.	PROPOSED (NEW; BR §5 "prefer reversible")
-BR-PAY-02	Sum of non-voided payments ≤ amount due (enforced in DB, concurrency-safe).	PROPOSED (PBR-FEE-07)
+BR-PAY-02	One non-voided payment per tuition record, equal to the amount due (OD-38; enforced in DB, concurrency-safe).	IMPLEMENTED (Phase 7)
 BR-PAY-03	Payment date cannot be in the future (business TZ).	PROPOSED (NEW)
 BR-PAY-04	Payment against a waived tuition record is not allowed.	PROPOSED (NEW)
-BR-PAY-05	Payment methods list, proof attachment, refunds.	OPEN — OD-12
-BR-PAY-06	Multi-month / advance payments.	OPEN — OD-30
+BR-PAY-05	Payment methods list, proof attachment, refunds.	IMPLEMENTED (Phase 7): methods cash, bank transfer, other; no proof attachment and no refunds in MVP (OD-12 currency only decided)
+BR-PAY-06	Paying several months ahead = one tuition record and one payment per month.	DECIDED — OD-30 (06-Dec-2026)
 1.9 Learning Materials, Assignments, Grades
 ID	Rule	Status
 PBR-LRN-01	Students access only materials/assignments shared with their enrolled classes.	PROPOSED
@@ -244,11 +244,11 @@ Audit (OD-10, PBR-LRN-05)	Generic audit trigger on sensitive tables	Whether reas
 Priority: H = blocks a P0 phase · M = blocks a P1 phase or ops · L = can be deferred.
 
 ID	Topic	Blocks phase	Priority	Options (summary)	Recommendation (NOT approved)
-OD-01	First-month tuition, mid-month start	7	H	Full / prorate by sessions / start next month / case-by-case	Case-by-case with a suggested prorated amount shown to teacher
-OD-02	Tuition generation	7	H	Manual / automatic / both	Teacher-triggered batch + manual single create (no cron)
+OD-01	First-month tuition, mid-month start	7	H	Full / prorate by sessions / start next month / case-by-case	Case-by-case with a suggested prorated amount shown to teacher — DECIDED 06-Dec-2026 (owner)
+OD-02	Tuition generation	7	H	Manual / automatic / both	Teacher-triggered batch + manual single create (no cron) — DECIDED 06-Dec-2026 (owner)
 OD-03	Self-check-in window	6	H	Configurable window / during session / no limit	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-04	Check-in confirmation	6	H	Pending → teacher confirms / immediate Present	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
-OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason
+OD-05	Withdrawal & refund	7	M	No refund / prorate / case-by-case	No automatic refund; teacher adjusts with reason — DECIDED 06-Dec-2026 (owner)
 OD-06	Fee changes	7	H	Lock at enrollment / effective date / overrides	✅ DECIDED 06-Dec-2026: effective-dated class fee (snapshot on tuition); no per-student override
 OD-07	Capacity mandatory? exceptions? waitlist?	4	H	—	✅ DECIDED 06-Dec-2026: optional (pre-filled 10); over-capacity allowed after confirmation; no waitlist
 OD-08	Withdrawal & re-enrollment	4	H	—	✅ DECIDED 06-Dec-2026: teacher-only withdrawal (optional reason); re-enroll = new row; withdrawn students keep read access to own attendance/grades (tuition is teacher-only — OD-36), lose access to class materials; a direct enrollment added by mistake may be deleted
@@ -266,14 +266,14 @@ OD-19	Retention & deletion	9	M	Hard / soft / anonymize	Soft-delete/deactivate; a
 OD-20	Meaning & billing of individual lessons	5	H	Ad-hoc session of a class / standalone lesson	1:1 = class with capacity 1, billed monthly — DECIDED 06-Dec-2026
 OD-21	Class catalog visibility	4	H	—	✅ DECIDED 06-Dec-2026: Open + In progress classes; code, name, level, description, dates, location, seats left; no fee (OD-36), no other students
 OD-22	Teacher direct enrollment	4	H	—	✅ DECIDED 06-Dec-2026: yes, audited; includes students without a login
-OD-23	Due date & overdue	7	H	—	Configurable due day (e.g., 10th)
-OD-24	Cancelled sessions vs tuition	7	M	—	No automatic effect; manual adjustment
+OD-23	Due date & overdue	7	H	—	Configurable due day, default 10th — DECIDED 06-Dec-2026 (owner)
+OD-24	Cancelled sessions vs tuition	7	M	—	No automatic effect; manual adjustment — DECIDED 06-Dec-2026 (owner)
 OD-25	Student without login; guardian info	3	H	—	✅ DECIDED 06-Dec-2026: record without login allowed; no guardian information
 OD-26	UI language & formats	1	H	—	✅ DECIDED 05-Dec-2026: Vietnamese UI, dd/MM/yyyy, 24h, VND; other languages later
 OD-27	Check-in verification	6	M	None / session code / QR / geolocation	⛔ MOOT 06-Dec-2026: attendance dropped from the MVP (OD-37)
 OD-28	Grade format & release	8	M	—	Numeric with max score + feedback; explicit release
 OD-29	P1 release requirement	9	M	—	Release 1 = P0 + dashboards
-OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit balance
+OD-30	Multi-month / advance payments	7	M	—	One payment per month; no credit balance — DECIDED 06-Dec-2026 (owner)
 OD-31	Student profile self-edit	3	L	—	✅ DECIDED 06-Dec-2026: name (one name, seen everywhere) + avatar (JPG/PNG/WebP ≤ 2 MB, private); more later
 OD-32	Quantitative NFRs	9	L	—	REQUIREMENTS-REVIEW §1.3
 OD-33	Schedule conflicts	5	M	Warn / block	Block — DECIDED 06-Dec-2026 (owner)
