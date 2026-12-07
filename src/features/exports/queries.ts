@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { accountStatusView } from '@/features/accounts/logic';
 import { tuitionStatus } from '@/features/tuition/logic';
 import { listMonth } from '@/features/tuition/queries';
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import type { ClassExport, StudentExport, TuitionExport } from './logic';
@@ -33,7 +34,7 @@ export async function exportStudents(): Promise<StudentExport[] | null> {
       'full_name, email, phone, date_of_birth, status, profile_id, anonymized_at, profile:profiles!students_profile_id_fkey(status, must_change_password), enrollments(status, class:classes(code))',
     );
   if (error) return null;
-  const rows = z.array(studentRow).safeParse(data);
+  const rows = checkParse('exportStudents', z.array(studentRow), data);
   if (!rows.success) return null;
   return rows.data.map((r) => ({
     fullName: r.full_name,
@@ -73,7 +74,7 @@ export async function exportClasses(): Promise<ClassExport[] | null> {
       'code, name, status, enrollments(status, start_date, end_date, student:students(full_name))',
     );
   if (error) return null;
-  const rows = z.array(classRow).safeParse(data);
+  const rows = checkParse('exportClasses', z.array(classRow), data);
   if (!rows.success) return null;
   return rows.data.map((c) => ({
     code: c.code,

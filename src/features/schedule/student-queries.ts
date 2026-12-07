@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import { SESSION_STATUSES, type SessionStatus } from './logic';
@@ -44,7 +45,7 @@ export async function getMySessions(from: string, to: string): Promise<MySession
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_my_sessions', { p_from: from, p_to: to });
   if (error || !data) return [];
-  const rows = z.array(row).safeParse(data);
+  const rows = checkParse('getMySessions', z.array(row), data);
   if (!rows.success) return [];
   return rows.data.map((r) => ({
     id: r.id,

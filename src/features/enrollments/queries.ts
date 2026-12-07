@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { CLASS_STATUSES, type ClassStatus } from '@/features/classes/logic';
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import {
@@ -104,8 +105,8 @@ export async function getClassRoster(classId: string): Promise<{
       .eq('status', 'pending')
       .order('created_at', { ascending: true }),
   ]);
-  const rows = z.array(enrollmentRow).safeParse(enr.data ?? []);
-  const reqs = z.array(requestRow).safeParse(req.data ?? []);
+  const rows = checkParse('getClassRoster', z.array(enrollmentRow), enr.data ?? []);
+  const reqs = checkParse('getClassRoster', z.array(requestRow), req.data ?? []);
   const roster: RosterRow[] = rows.success
     ? rows.data.map((r) => ({
         id: r.id,
@@ -127,7 +128,11 @@ export async function getClassRoster(classId: string): Promise<{
 export async function enrollableStudents(): Promise<{ id: string; fullName: string }[]> {
   const supabase = await createClient();
   const { data } = await supabase.from('students').select('id, full_name').eq('status', 'active');
-  const rows = z.array(z.object({ id: z.uuid(), full_name: z.string() })).safeParse(data ?? []);
+  const rows = checkParse(
+    'enrollableStudents',
+    z.array(z.object({ id: z.uuid(), full_name: z.string() })),
+    data ?? [],
+  );
   if (!rows.success) return [];
   return rows.data
     .map((s) => ({ id: s.id, fullName: s.full_name }))
@@ -142,7 +147,7 @@ export async function listPendingRequests(): Promise<PendingRequest[]> {
     .select(REQUEST_COLUMNS)
     .eq('status', 'pending')
     .order('created_at', { ascending: true });
-  const rows = z.array(requestRow).safeParse(data ?? []);
+  const rows = checkParse('listPendingRequests', z.array(requestRow), data ?? []);
   return rows.success ? rows.data.map(toRequest) : [];
 }
 
@@ -161,7 +166,7 @@ export async function activeCounts(classIds?: readonly string[]): Promise<Map<st
   let q = supabase.from('enrollments').select('class_id').eq('status', 'active');
   if (classIds) q = q.in('class_id', [...classIds]);
   const { data } = await q;
-  const rows = z.array(z.object({ class_id: z.uuid() })).safeParse(data ?? []);
+  const rows = checkParse('activeCounts', z.array(z.object({ class_id: z.uuid() })), data ?? []);
   const out = new Map<string, number>();
   if (rows.success) for (const r of rows.data) out.set(r.class_id, (out.get(r.class_id) ?? 0) + 1);
   return out;
@@ -174,9 +179,11 @@ export async function activeEnrollmentStats(): Promise<{ students: number; class
     .from('enrollments')
     .select('student_id, class_id')
     .eq('status', 'active');
-  const rows = z
-    .array(z.object({ student_id: z.uuid(), class_id: z.uuid() }))
-    .safeParse(data ?? []);
+  const rows = checkParse(
+    'activeEnrollmentStats',
+    z.array(z.object({ student_id: z.uuid(), class_id: z.uuid() })),
+    data ?? [],
+  );
   if (!rows.success) return { students: 0, classes: 0 };
   return {
     students: new Set(rows.data.map((r) => r.student_id)).size,
@@ -202,8 +209,9 @@ export async function studentClasses(studentId: string): Promise<StudentClassRow
     .select('id, status, start_date, end_date, class:classes(id, code, name, capacity, status)')
     .eq('student_id', studentId)
     .order('start_date', { ascending: false });
-  const rows = z
-    .array(
+  const rows = checkParse(
+    'studentClasses',
+    z.array(
       z.object({
         id: z.uuid(),
         status: z.enum(ENROLLMENT_STATUSES),
@@ -211,8 +219,9 @@ export async function studentClasses(studentId: string): Promise<StudentClassRow
         end_date: z.string().nullable(),
         class: classJoin,
       }),
-    )
-    .safeParse(data ?? []);
+    ),
+    data ?? [],
+  );
   if (!rows.success) return [];
   return rows.data
     .map((r) => ({

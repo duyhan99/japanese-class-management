@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import { SESSION_STATUSES, type SessionStatus } from './logic';
@@ -110,8 +111,8 @@ export async function getClassSchedule(
       .eq('class_id', classId)
       .order('start_at'),
   ]);
-  const slots = z.array(slotRow).safeParse(s.data ?? []);
-  const sessions = z.array(sessionRow).safeParse(l.data ?? []);
+  const slots = checkParse('getClassSchedule', z.array(slotRow), s.data ?? []);
+  const sessions = checkParse('getClassSchedule', z.array(sessionRow), l.data ?? []);
   return {
     slots: slots.success
       ? slots.data.map((r) => ({
@@ -139,7 +140,7 @@ export async function listSessions(fromIso: string, toIso: string): Promise<Sess
     .gte('start_at', fromIso)
     .lt('start_at', toIso)
     .order('start_at');
-  const rows = z.array(sessionRow).safeParse(data ?? []);
+  const rows = checkParse('listSessions', z.array(sessionRow), data ?? []);
   return rows.success ? rows.data.map(toSession) : [];
 }
 
@@ -159,6 +160,6 @@ export async function findOverlap(
     .limit(1);
   if (exceptId) q = q.neq('id', exceptId);
   const { data } = await q;
-  const rows = z.array(sessionRow).safeParse(data ?? []);
+  const rows = checkParse('findOverlap', z.array(sessionRow), data ?? []);
   return rows.success && rows.data[0] ? toSession(rows.data[0]) : null;
 }

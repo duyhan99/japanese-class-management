@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 import { todayLocalDate } from '@/lib/time';
 
@@ -82,14 +83,14 @@ export async function listClasses(filter: ClassFilter): Promise<ClassItem[]> {
     .order('start_date', { ascending: false, nullsFirst: true })
     .order('code', { ascending: true });
   if (error || !data) return [];
-  const rows = z.array(row).safeParse(data);
+  const rows = checkParse('listClasses', z.array(row), data);
   return rows.success ? rows.data.map(toItem) : [];
 }
 
 export async function getClass(id: string): Promise<ClassItem | null> {
   const supabase = await createClient();
   const { data } = await supabase.from('classes').select(COLUMNS).eq('id', id).maybeSingle();
-  const r = row.safeParse(data);
+  const r = checkParse('getClass', row, data);
   return r.success ? toItem(r.data) : null;
 }
 
@@ -99,9 +100,11 @@ export type LocationOption = { id: string; name: string; isActive: boolean };
 export async function locationOptions(currentId: string | null = null): Promise<LocationOption[]> {
   const supabase = await createClient();
   const { data } = await supabase.from('locations').select('id, name, is_active');
-  const rows = z
-    .array(z.object({ id: z.uuid(), name: z.string(), is_active: z.boolean() }))
-    .safeParse(data ?? []);
+  const rows = checkParse(
+    'locationOptions',
+    z.array(z.object({ id: z.uuid(), name: z.string(), is_active: z.boolean() })),
+    data ?? [],
+  );
   if (!rows.success) return [];
   return rows.data
     .filter((l) => l.is_active || l.id === currentId)

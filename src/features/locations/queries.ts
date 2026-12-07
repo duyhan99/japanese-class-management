@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 const row = z.object({
@@ -38,7 +39,7 @@ export async function listLocations(): Promise<Location[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from('locations').select(COLUMNS);
   if (error || !data) return [];
-  const rows = z.array(row).safeParse(data);
+  const rows = checkParse('listLocations', z.array(row), data);
   if (!rows.success) return [];
   return rows.data
     .map(toLocation)
@@ -48,6 +49,6 @@ export async function listLocations(): Promise<Location[]> {
 export async function getLocation(id: string): Promise<Location | null> {
   const supabase = await createClient();
   const { data } = await supabase.from('locations').select(COLUMNS).eq('id', id).maybeSingle();
-  const r = row.safeParse(data);
+  const r = checkParse('getLocation', row, data);
   return r.success ? toLocation(r.data) : null;
 }
