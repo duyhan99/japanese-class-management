@@ -31,7 +31,7 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 2. Trang web yêu cầu **đặt mật khẩu mới**. Nhập mật khẩu mới hai lần rồi lưu.
 3. Cô vào trang **Tổng quan**.
 
-Quên mật khẩu: nhắn chủ dự án để được đặt lại (xem `README.md`, mục "Teacher account").
+**Quên mật khẩu:** nhắn chủ dự án. Chủ dự án sẽ đặt lại và đưa cô mật khẩu tạm mới; lần đăng nhập sau cô đặt lại mật khẩu của mình.
 
 ## 2. Trang Tổng quan
 
