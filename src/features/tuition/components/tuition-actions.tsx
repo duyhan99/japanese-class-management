@@ -71,7 +71,7 @@ function ReasonForm({
       <button type="submit" disabled={pending} className={`${ui.btnPrimary} self-start`}>
         {pending ? submitting : submit}
       </button>
-      <FormMessage state={{ ...state, fieldErrors: undefined }} />
+      <FormMessage state={state} />
     </form>
   );
 }

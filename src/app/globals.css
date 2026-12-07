@@ -163,4 +163,162 @@
       animation: none;
     }
   }
+
+  /* ---- UI motion. transform/opacity only (cheap phones); 150–300 ms; all of
+     it is switched off below for prefers-reduced-motion. ---- */
+
+  /* Page enter: every block of a page rises in, one after another. The blocks
+     are new DOM nodes on each navigation (and when content replaces the
+     loading skeleton), so this replays per page but not on revalidation. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .page-stack > *,
+  .stagger > * {
+    animation: rise 0.24s ease-out both;
+  }
+  .page-stack > :nth-child(2),
+  .stagger > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .page-stack > :nth-child(3),
+  .stagger > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .page-stack > :nth-child(4),
+  .stagger > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .page-stack > :nth-child(5),
+  .stagger > :nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .page-stack > :nth-child(n + 6),
+  .stagger > :nth-child(n + 6) {
+    animation-delay: 200ms;
+  }
+
+  /* Loading skeleton: a soft light sweeping across grey blocks. */
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+  .skeleton {
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.65) 50%,
+        transparent 70%
+      )
+      var(--neutral-bg);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Drop-down panels (teacher menu on phones). */
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .anim-drop {
+    animation: drop 0.2s ease-out;
+  }
+
+  /* <details> open and close smoothly where the browser can animate to
+     height:auto; elsewhere they simply snap open as before. */
+  @supports (interpolate-size: allow-keywords) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px; /* keep focus rings visible */
+      transition:
+        block-size 0.25s ease,
+        content-visibility 0.25s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  /* Hanko stamp 「済」 pressed onto a payment that was just recorded. */
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.9) rotate(-22deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.92) rotate(-6deg);
+    }
+    100% {
+      transform: scale(1) rotate(-8deg);
+    }
+  }
+  .anim-stamp {
+    transform: rotate(-8deg);
+    animation: stamp 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  /* A check mark that draws itself (success messages). The path has
+     pathLength="1", so the dash covers the whole stroke. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .anim-draw {
+    stroke-dasharray: 1;
+    animation: draw 0.4s ease-out 0.1s both;
+  }
+
+  /* Mochi covers its eyes while a password is being typed, and peeks with one
+     eye while a password is shown in clear. Paws live inside <Mochi paws>. */
+  .mochi-paw {
+    opacity: 0;
+    transform: translateY(26px);
+    transform-box: fill-box;
+    transition:
+      transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1),
+      opacity 0.15s;
+  }
+  .mochi-watch:has([data-secret]:focus) .mochi-paw {
+    opacity: 1;
+    transform: none;
+  }
+  .mochi-watch:has([data-secret][type='text']) .mochi-paw {
+    opacity: 1;
+    transform: none;
+  }
+  .mochi-watch:has([data-secret][type='text']) .mochi-paw-r {
+    transform: translate(4px, 15px) rotate(24deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-stack > *,
+    .stagger > *,
+    .skeleton,
+    .anim-drop,
+    .anim-stamp,
+    .anim-draw {
+      animation: none;
+    }
+    .mochi-paw {
+      transition: none;
+    }
+    details::details-content {
+      transition: none;
+    }
+  }
 }

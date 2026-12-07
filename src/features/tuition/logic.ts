@@ -121,4 +121,19 @@ export function totals(rows: readonly { status: TuitionStatus; amountDue: bigint
   return { due, paid, outstanding };
 }
 
+/** How long after recording a payment its row shows the hanko stamp animation. */
+export const JUST_RECORDED_MS = 30_000;
+
+/**
+ * True for a payment recorded in the last JUST_RECORDED_MS (a 「済」 stamp is
+ * pressed onto the row once, right after the teacher records it). An
+ * unparsable time or one in the future (clock skew) counts as not recent.
+ */
+export function isJustRecorded(recordedAt: string, nowMs: number): boolean {
+  const at = Date.parse(recordedAt);
+  if (Number.isNaN(at)) return false;
+  const age = nowMs - at;
+  return age >= -5_000 && age <= JUST_RECORDED_MS;
+}
+
 export type GenerateResult = 'created' | 'exists' | 'no_fee';

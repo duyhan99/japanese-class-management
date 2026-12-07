@@ -64,7 +64,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         </nav>
       </div>
       <main className="min-w-0 flex-1 px-5 pt-7 pb-10 md:px-10 md:pt-8 md:pb-14">
-        <div className="mx-auto flex max-w-[1080px] flex-col gap-6">{children}</div>
+        <div className="page-stack mx-auto flex max-w-[1080px] flex-col gap-6">{children}</div>
       </main>
       <div className="px-5 pb-6 md:hidden">{account}</div>
     </div>

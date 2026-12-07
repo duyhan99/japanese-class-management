@@ -15,6 +15,7 @@ import { TuitionActions } from '@/features/tuition/components/tuition-actions';
 import { TuitionStatusBadge } from '@/features/tuition/components/tuition-status-badge';
 import {
   addMonths,
+  isJustRecorded,
   isMonth,
   isOutstanding,
   monthAllowed,
@@ -37,6 +38,7 @@ import {
   currentBillingMonth,
   formatBillingMonth,
   formatLocalDate,
+  nowMs,
   todayLocalDate,
 } from '@/lib/time';
 
@@ -72,6 +74,7 @@ export default async function TuitionPage({
     listClasses('current'),
     enrollmentOptions(month),
   ]);
+  const now = nowMs(); // hanko stamp on a payment recorded seconds ago
   const billed = new Set(records.map((r) => r.enrollmentId));
   const options = billable.filter((o) => !billed.has(o.id));
   const withStatus = (r: TuitionItem): Row => ({ ...r, status: tuitionStatus(r, today) });
@@ -193,6 +196,15 @@ export default async function TuitionPage({
                               {formatVnd(r.amountDue)}
                             </span>
                             <TuitionStatusBadge status={r.status} />
+                            {r.payment && isJustRecorded(r.payment.recordedAt, now) ? (
+                              <span
+                                lang="ja"
+                                aria-hidden="true"
+                                className="anim-stamp inline-grid size-9 place-items-center rounded-lg border-2 border-accent-torii font-jp text-lg leading-none font-bold text-accent-torii"
+                              >
+                                {vi.ja.paidStamp}
+                              </span>
+                            ) : null}
                           </div>
                           <span className="text-sm text-muted-foreground">
                             {r.dueDate ? t.due(formatLocalDate(r.dueDate)) : t.noDue}

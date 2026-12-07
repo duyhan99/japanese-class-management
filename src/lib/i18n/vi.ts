@@ -20,6 +20,8 @@ export const vi = {
    */
   ja: {
     dashboard: '概要',
+    /** Hanko stamp pressed on a payment just recorded (decorative). */
+    paidStamp: '済',
     students: '生徒',
     schedule: '予定',
     classes: '教室',

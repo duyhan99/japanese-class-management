@@ -8,7 +8,7 @@
  * side by side line up exactly. Variants change colours only.
  */
 const BTN =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-center text-[15px] leading-snug font-semibold no-underline disabled:opacity-60';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-center text-[15px] leading-snug font-semibold no-underline transition-[transform,background-color] duration-150 disabled:opacity-60 motion-safe:active:scale-[0.97]';
 
 export const ui = {
   btnPrimary: `${BTN} border border-transparent bg-primary text-primary-foreground hover:bg-primary-hover`,
@@ -17,7 +17,7 @@ export const ui = {
   btnDanger: `${BTN} border border-danger-border bg-card text-danger hover:bg-danger-bg`,
   /** Square icon-only button (needs aria-label). */
   btnIcon:
-    'inline-flex size-11 flex-none items-center justify-center rounded-control border border-input bg-card text-foreground no-underline hover:bg-brand-soft',
+    'inline-flex size-11 flex-none items-center justify-center rounded-control border border-input bg-card text-foreground no-underline transition-[transform,background-color] duration-150 hover:bg-brand-soft motion-safe:active:scale-[0.94]',
   input:
     'h-11 w-full rounded-control border border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground',
   label: 'flex flex-col gap-1.5 text-sm font-semibold',
@@ -39,7 +39,7 @@ export const ui = {
   hint: 'text-[13px] text-muted-foreground',
   /** Row inside a list card. */
   row: 'flex items-center gap-3 rounded-row px-3 py-2.5 hover:bg-background',
-  chip: 'inline-flex h-11 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-semibold text-foreground no-underline hover:bg-brand-soft',
+  chip: 'inline-flex h-11 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-semibold text-foreground no-underline transition-[transform,background-color] duration-150 hover:bg-brand-soft motion-safe:active:scale-[0.97]',
   chipActive:
     'inline-flex h-11 items-center gap-1.5 rounded-full border border-foreground bg-foreground px-4 text-sm font-semibold text-card no-underline',
   sticker: 'shadow-sticker',

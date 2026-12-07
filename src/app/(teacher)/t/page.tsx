@@ -112,7 +112,7 @@ export default async function TeacherDashboardPage() {
         </div>
       </section>
 
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="stagger grid gap-4 sm:grid-cols-3">
         <li>
           <Link href="/t/students" className={`${ui.cardLink} flex h-full flex-col gap-2 p-6`}>
             <StickerIcon name="students" tone="brand" tilt={0} />

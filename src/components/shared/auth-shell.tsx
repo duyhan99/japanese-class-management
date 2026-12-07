@@ -5,7 +5,7 @@ import { LandscapeScene } from './scene';
 /**
  * Sign-in / change-password frame (design.md 4.2): full landscape, greeting
  * on the left, a floating white form card on the right with Mochi on its edge.
- * Stacks on phones.
+ * Stacks on phones. Mochi covers its eyes while a password is typed.
  */
 export function AuthShell({
   ja,
@@ -19,7 +19,7 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-[#BFE4EF]">
+    <div className="mochi-watch relative min-h-dvh overflow-hidden bg-[#BFE4EF]">
       <LandscapeScene />
       <main className="relative mx-auto flex min-h-dvh max-w-[1200px] flex-wrap items-center justify-between gap-x-12 gap-y-6 px-5 py-8 md:px-10 md:py-14">
         <div className="flex flex-[1_1_420px] flex-col gap-3 self-start md:gap-4 md:pt-2">
@@ -38,7 +38,7 @@ export function AuthShell({
         </div>
         <div className="relative mt-16 w-full max-w-[440px] flex-[0_1_440px]">
           <div className="absolute -top-[86px] right-9">
-            <Mochi bob className="w-[124px]" />
+            <Mochi bob paws className="w-[124px]" />
           </div>
           <div className="flex flex-col gap-4 rounded-[28px] bg-card px-6 pt-8 pb-7 shadow-form md:px-8 md:pt-9">
             {children}

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 
+import { FormMessage } from '@/components/shared/form-message';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
@@ -25,14 +26,7 @@ export function RecordStatusForm({ studentId, active }: { studentId: string; act
       >
         {active ? r.deactivate : r.reactivate}
       </button>
-      {state.message ? (
-        <p
-          role={state.ok ? 'status' : 'alert'}
-          className={state.ok ? ui.alertSuccess : ui.alertError}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormMessage state={state} />
     </form>
   );
 }

@@ -99,7 +99,7 @@ export function TeacherNav({ brand }: { brand: React.ReactNode }) {
       </div>
       <ul
         id={listId}
-        className={`${open ? 'grid' : 'hidden'} grid-cols-2 gap-1 md:flex md:flex-col`}
+        className={`${open ? 'anim-drop grid' : 'hidden'} grid-cols-2 gap-1 md:flex md:flex-col`}
       >
         {items.map((item) => {
           const active = isActive(item);
