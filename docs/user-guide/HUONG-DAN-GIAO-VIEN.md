@@ -21,6 +21,7 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 11. [Học viên nghỉ, xoá dữ liệu cá nhân](#11-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
 12. [Tài khoản của cô](#12-tài-khoản-của-cô)
 13. [Câu hỏi thường gặp](#13-câu-hỏi-thường-gặp)
+14. [Sắp có: các tính năng đang lên kế hoạch](#14-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
 
 ---
 
@@ -234,3 +235,31 @@ Tải lại trang. Nếu vẫn bị, chụp màn hình (kèm mã lỗi nếu có
 
 **Có mất dữ liệu không?**
 Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi phục mỗi tháng.
+
+## 14. Sắp có: các tính năng đang lên kế hoạch
+
+Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Chúng sẽ được làm ở các giai đoạn sau, sau khi chủ dự án đồng ý và chốt các điểm còn mở. Cô có góp ý gì thì cứ gửi chủ dự án.
+
+### Mã QR chuyển khoản học phí
+
+- Cô thêm mã QR tài khoản ngân hàng để thu học phí bằng chuyển khoản.
+- **Đang chờ quyết định:** mã QR hiện ở đâu và cho ai xem. Hiện học viên không xem được gì về học phí, nên cần chốt cách hiển thị trước.
+- Cho đến lúc đó, cô vẫn thu như bình thường, rồi ghi nhận ở mục **Học phí** (hình thức "Chuyển khoản", ghi mã giao dịch).
+
+### Tài liệu học
+
+- Cô tải lên file (bài giảng, bài đọc…) hoặc dán link, rồi chia sẻ cho một hoặc nhiều lớp.
+- Chỉ học viên của lớp được chia sẻ mới xem và tải được, và chỉ khi cô bấm công bố.
+
+### Bài tập
+
+- Cô tạo bài tập cho lớp, có hạn nộp. Cô bấm giao bài khi sẵn sàng và đóng bài khi hết hạn.
+- Học viên nộp bài trên trang web, kèm file (ảnh chụp bài làm, file Word, PDF…). Học viên không xem được bài của bạn khác.
+- Cô xem bài nộp và viết nhận xét cho từng học viên.
+- **Đang chờ quyết định:** có cho nộp muộn không (nếu có, bài nộp muộn được đánh dấu), và có cho nộp lại không.
+
+### Điểm
+
+- Cô chấm điểm từng bài, trong khoảng từ 0 đến điểm tối đa của bài.
+- Học viên chỉ thấy điểm và nhận xét khi cô bấm **công bố**.
+
