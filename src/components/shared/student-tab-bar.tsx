@@ -21,6 +21,12 @@ const icons = {
       <path d="M4 17a3 3 0 0 1 3-3h11" />
     </>
   ),
+  materials: (
+    <>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" />
+    </>
+  ),
   account: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -44,6 +50,13 @@ const tabs = [
     label: vi.student.nav.classes,
     ja: vi.ja.classes,
     icon: icons.classes,
+    exact: false,
+  },
+  {
+    href: '/s/materials',
+    label: vi.student.nav.materials,
+    ja: vi.ja.materials,
+    icon: icons.materials,
     exact: false,
   },
   {

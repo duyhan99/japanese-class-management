@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isHttpsUrl } from '@/features/locations/logic';
 import { vi } from '@/lib/i18n/vi';
 
 import {
@@ -56,6 +57,10 @@ export const classFormSchema = z
       .transform((s) => (s ?? '').trim())
       .pipe(z.union([z.literal(''), z.uuid(e.location)]))
       .transform((s) => (s === '' ? null : s)),
+    meetingUrl: optional(500, e.meetingUrl).refine(
+      (v) => v === null || isHttpsUrl(v),
+      e.meetingUrl,
+    ),
   })
   .superRefine((v, ctx) => {
     if (endBeforeStart(v.startDate, v.endDate))
@@ -73,6 +78,7 @@ export const CLASS_FIELDS = [
   'startDate',
   'endDate',
   'locationId',
+  'meetingUrl',
 ] as const;
 
 export const classIdSchema = z.uuid();

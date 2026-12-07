@@ -75,7 +75,7 @@ select is((select due_date from public.monthly_tuitions where enrollment_id = 'e
   '2026-01-10'::date, 'due date = the configured day (10) of the month (OD-23)');
 select throws_ok($$ select * from public.generate_monthly_tuition('2026-01-15', null, true) $$,
   '22023', null, 'billing month must be the first day');
-select throws_ok(format('select * from public.generate_monthly_tuition(%L, null, true)', (date_trunc('month', current_date) + interval '13 months')::date),
+select throws_ok(format('select * from public.generate_monthly_tuition(%L, null, true)', (date_trunc('month', app.business_today()) + interval '13 months')::date),
   '22023', null, 'no more than 12 months ahead');
 
 -- 13: AC7.2 — a later fee change does not touch existing tuition
@@ -109,7 +109,7 @@ select throws_ok($$ select public.adjust_tuition((select id from public.monthly_
   'JC011', null, 'the amount of a paid record cannot change');
 select throws_ok($$ select public.waive_tuition((select id from public.monthly_tuitions where enrollment_id = 'ebe00000-0000-4000-8000-0000000000a1' and billing_month = '2026-01-01'), 'miễn') $$,
   'JC011', null, 'a paid record cannot be waived');
-select throws_ok($$ select public.record_payment((select id from public.monthly_tuitions where enrollment_id = 'ebe00000-0000-4000-8000-0000000000b1'), current_date + 1, 'cash') $$,
+select throws_ok($$ select public.record_payment((select id from public.monthly_tuitions where enrollment_id = 'ebe00000-0000-4000-8000-0000000000b1'), app.business_today() + 1, 'cash') $$,
   '22023', null, 'no payment dated in the future');
 select throws_ok($$ select public.void_payment((select p.id from public.payments p join public.monthly_tuitions t on t.id = p.monthly_tuition_id where t.enrollment_id = 'ebe00000-0000-4000-8000-0000000000a1'), '  ') $$,
   '22023', null, 'voiding needs a reason');
@@ -177,7 +177,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"fb222222-2222-4222-8222-222222222222","role":"authenticated"}';
 select is((select count(*)::int from public.monthly_tuitions) + (select count(*)::int from public.payments) + (select count(*)::int from public.app_settings), 0,
   'student A reads no tuition, payment or settings row, not even their own (OD-36)');
-select throws_ok($$ select public.record_payment((select id from public.monthly_tuitions limit 1), current_date, 'cash') $$,
+select throws_ok($$ select public.record_payment((select id from public.monthly_tuitions limit 1), app.business_today(), 'cash') $$,
   '42501', null, 'student A cannot record a payment');
 select throws_ok($$ select * from public.generate_monthly_tuition('2026-01-01', null, true) $$,
   '42501', null, 'student A cannot preview tuition');

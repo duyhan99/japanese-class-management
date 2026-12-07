@@ -27,6 +27,7 @@ const row = z.object({
   start_date: z.string().nullable(),
   end_date: z.string().nullable(),
   default_location_id: z.uuid().nullable(),
+  meeting_url: z.string().nullable(),
   location: z.object({ name: z.string(), is_active: z.boolean() }).nullable(),
   fees: feeRows.optional(),
 });
@@ -44,6 +45,8 @@ export type ClassItem = {
   locationId: string | null;
   locationName: string | null;
   locationActive: boolean | null;
+  /** Online lesson link (OD-39). */
+  meetingUrl: string | null;
   /** Fee history (teacher only, OD-36), loaded with the class in one query. */
   fees: ClassFee[];
   /** Fee in force today (VND), null when none is set. */
@@ -65,13 +68,14 @@ const toItem = (r: z.infer<typeof row>): ClassItem => {
     locationId: r.default_location_id,
     locationName: r.location?.name ?? null,
     locationActive: r.location?.is_active ?? null,
+    meetingUrl: r.meeting_url,
     fees,
     currentFee: feeOn(fees, todayLocalDate())?.monthlyFee ?? null,
   };
 };
 
 const COLUMNS =
-  'id, code, name, level, description, capacity, status, start_date, end_date, default_location_id, location:locations!classes_default_location_id_fkey(name, is_active), fees:class_fees(id, monthly_fee, effective_from, note)';
+  'id, code, name, level, description, capacity, status, start_date, end_date, default_location_id, meeting_url, location:locations!classes_default_location_id_fkey(name, is_active), fees:class_fees(id, monthly_fee, effective_from, note)';
 
 /** Teacher's class list (RLS: teacher only), filtered by status, newest start first. */
 export async function listClasses(filter: ClassFilter): Promise<ClassItem[]> {

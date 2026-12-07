@@ -22,7 +22,11 @@ export function isProtectedPath(pathname: string): boolean {
 export async function updateSession(request: NextRequest) {
   // SEC-09: a fresh nonce per request, on the request (Next.js tags its inline
   // scripts with it) and on the response (the browser enforces it).
-  const csp = buildCsp(newNonce(), { dev: process.env.NODE_ENV === 'development' });
+  const { url, publishableKey } = getSupabasePublicEnv();
+  const csp = buildCsp(newNonce(), {
+    dev: process.env.NODE_ENV === 'development',
+    supabaseOrigin: url,
+  });
   request.headers.set('Content-Security-Policy', csp);
   const withCsp = (res: NextResponse) => {
     res.headers.set('Content-Security-Policy', csp);
@@ -30,7 +34,6 @@ export async function updateSession(request: NextRequest) {
   };
 
   let response = NextResponse.next({ request });
-  const { url, publishableKey } = getSupabasePublicEnv();
 
   const supabase = createServerClient(url, publishableKey, {
     cookies: {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  canJoinOnline,
   checkTimeRange,
   cleanText,
   countResults,
@@ -83,5 +84,26 @@ describe('defaultGenerateRange', () => {
   it('falls back to four weeks when the end is past, missing or too far', () => {
     expect(defaultGenerateRange('2027-07-01', null, '2027-06-30').to).toBe('2027-07-28');
     expect(defaultGenerateRange('2027-01-01', null, '2029-01-01').to).toBe('2027-01-28');
+  });
+});
+
+describe('canJoinOnline (OD-39)', () => {
+  const s = {
+    startAt: '2030-02-04T11:00:00Z', // 18:00 in Viet Nam
+    endAt: '2030-02-04T12:30:00Z',
+    status: 'scheduled' as const,
+  };
+  const at = (iso: string) => Date.parse(iso);
+
+  it('opens 15 minutes before the start and closes at the end', () => {
+    expect(canJoinOnline(s, at('2030-02-04T10:44:59Z'))).toBe(false);
+    expect(canJoinOnline(s, at('2030-02-04T10:45:00Z'))).toBe(true);
+    expect(canJoinOnline(s, at('2030-02-04T12:29:59Z'))).toBe(true);
+    expect(canJoinOnline(s, at('2030-02-04T12:30:00Z'))).toBe(false);
+  });
+
+  it('never opens for a cancelled session or bad times', () => {
+    expect(canJoinOnline({ ...s, status: 'cancelled' }, at('2030-02-04T11:10:00Z'))).toBe(false);
+    expect(canJoinOnline({ ...s, startAt: 'x' }, at('2030-02-04T11:10:00Z'))).toBe(false);
   });
 });

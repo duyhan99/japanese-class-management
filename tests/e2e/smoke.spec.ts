@@ -58,7 +58,7 @@ test('teacher signs in and lands on the teacher dashboard', async ({ page }) => 
 test('student signs in, lands on the student home and cannot open /t', async ({ page }) => {
   await signIn(page, STUDENT);
   await expect(page).toHaveURL(/\/s$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Chào Mai' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mai さん' })).toBeVisible();
   await page.goto('/t');
   await expect(page).toHaveURL(/\/s$/);
   await page.goto('/t/students');

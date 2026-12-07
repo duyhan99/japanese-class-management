@@ -7,6 +7,7 @@ import { BannerScene } from '@/components/shared/scene';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
 import { getMyClasses } from '@/features/enrollments/student-queries';
+import { canJoinOnline } from '@/features/schedule/logic';
 import { getMySessions } from '@/features/schedule/student-queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
@@ -39,6 +40,7 @@ export default async function StudentHomePage() {
   const next = upcoming[0];
   const later = upcoming.slice(1, 4);
   const multipleClasses = new Set(upcoming.map((s) => s.classId)).size > 1;
+  const joinNow = next?.meetingUrl && canJoinOnline(next, now) ? next.meetingUrl : null;
   const firstName = user.displayName.trim().split(/\s+/).pop() ?? user.displayName;
 
   return (
@@ -60,6 +62,7 @@ export default async function StudentHomePage() {
         <Mochi
           mood={next ? 'happy' : 'sleep'}
           bob
+          wave
           className="absolute right-4 bottom-2 w-16 sm:right-6 sm:w-24"
         />
         <div className="relative flex flex-col gap-2 p-5 pb-28 sm:p-6 sm:pr-36">
@@ -99,10 +102,26 @@ export default async function StudentHomePage() {
           ) : (
             <p className="text-foreground">{vi.student.home.nextSessionEmpty}</p>
           )}
-          <Link href="/s/schedule" className={`${ui.btnSecondary} mt-1 self-start`}>
-            <Icon name="calendar" size={18} />
-            {vi.student.home.seeSchedule}
-          </Link>
+          {next?.meetingUrl && !joinNow ? (
+            <p className="text-sm text-foreground">{vi.student.home.joinSoon}</p>
+          ) : null}
+          <div className="mt-1 flex flex-wrap gap-2">
+            {joinNow ? (
+              <a
+                href={joinNow}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${ui.btnPrimary} no-underline`}
+              >
+                <Icon name="video" size={18} />
+                {vi.student.home.joinOnline}
+              </a>
+            ) : null}
+            <Link href="/s/schedule" className={ui.btnSecondary}>
+              <Icon name="calendar" size={18} />
+              {vi.student.home.seeSchedule}
+            </Link>
+          </div>
         </div>
       </section>
       <div className="grid gap-4 md:gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">

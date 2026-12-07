@@ -2,9 +2,9 @@
 
 Responsive web app for one Japanese-language teacher in Huế: classes, enrollment, schedules, monthly tuition and payments (no attendance, OD-37). Teacher and Student roles. UI in Vietnamese.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · Supabase (PostgreSQL, Auth, Storage) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Netlify Free + Supabase Free.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Zod · Supabase (PostgreSQL, Auth, Storage) · Vitest · pgTAP · Playwright · GitHub Actions. Hosting: Cloudflare Workers (ADR-013) + Supabase Free.
 
-Status: **Phase 2 — Authentication, profiles, RBAC.** See [`docs/`](docs/README.md) for the plan, decisions and ADRs, and [`CLAUDE.md`](CLAUDE.md) for the working rules.
+Status: **Release 1 delivered** (P0 + dashboards + CSV export). Handover: [`docs/HANDOVER.md`](docs/HANDOVER.md). User guides (Vietnamese): [teacher](docs/user-guide/HUONG-DAN-GIAO-VIEN.md), [students](docs/user-guide/HUONG-DAN-HOC-VIEN.md). See [`docs/`](docs/README.md) for the plan, decisions and ADRs, and [`CLAUDE.md`](CLAUDE.md) for the working rules.
 
 ## How we work: cloud-only
 

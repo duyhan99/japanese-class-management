@@ -150,7 +150,33 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Are due dates mandatory?
 - Which file types and maximum upload sizes are allowed?
 
-**Status:** OPEN.
+**Status:** DECIDED — 07 December 2026 (owner, Phase 8 gate).
+
+**Decision:**
+- **Late submissions** are allowed and flagged "late". After the Teacher **closes** an assignment, nothing more can be submitted.
+- **Resubmission** is allowed until the Teacher grades the submission or closes the assignment. The new submission replaces the previous one.
+- **Due dates** are optional.
+- **Student submissions:** JPG, PNG, HEIC, PDF, Word (.doc/.docx), M4A and MP3 audio; at most 10 MB per file and 5 files per submission.
+- **Teacher materials:** the same types plus PowerPoint and Excel, at most 20 MB per file, or a link instead of a file.
+- **Never accepted:** HTML, SVG and executables (AC8 tests).
+- **Grades:** each assignment has its own maximum score (default 10). An assignment may also be feedback-only, with no score. Grades and feedback are hidden from the student until the Teacher releases them (AC8.4).
+
+### OD-39 — Online Lesson Link
+
+**Status:** DECIDED — 07 December 2026 (owner, from the teacher's UAT feedback).
+
+**Decision:** Each class may have one online meeting link (Google Meet or similar, `https://` only). Only students of that class see it. On the student home, a **"Vào lớp online"** button appears from **15 minutes before** a scheduled session until it ends. The link is also shown with each session in the schedule. Browsers cannot open a meeting by themselves, so the student taps the button. Delivered as Phase 8a.
+
+### OD-40 — Material Sharing and Notifications
+
+**Status:** DECIDED — 07 December 2026 (owner, Phase 8 gate).
+
+**Decision:**
+- Materials and assignments are shared **per class**. A material can go to several classes ("general" material). Material for one student uses that student's 1:1 class (OD-20). There is no sharing to one student inside a group class.
+- A material is visible only after the Teacher **publishes** it, and only to students with an active enrollment in a shared class. Withdrawn students lose access (OD-08).
+- **Uploads** go from the browser straight to the private Storage bucket, with a signed upload URL issued by a server action after the teacher check. This keeps large files off the Worker (CPU and body limits, ADR-013) and makes one network hop to Singapore.
+- **Downloads** use short-lived signed URLs, created with the caller's session (Storage RLS).
+- **No e-mail or push notifications** (as OD-14). Students see new items when they open the app.
 
 ### OD-12 — Currency and Payment Methods
 
@@ -316,6 +342,9 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 
 | Decision ID | Final decision | Approved by | Date |
 |---|---|---|---|
+| OD-11 | Assignments: late allowed + flagged, closed = no more submissions; resubmit until graded/closed; due date optional; files: images/PDF/Word/audio ≤ 10 MB × 5 (materials + PPT/Excel ≤ 20 MB or a link); max score per assignment (default 10) or feedback-only; release before students see | Project owner | 2026-12-07 |
+| OD-39 | Online lesson link per class; "Vào lớp online" from 15 min before a session to its end; enrolled students only | Project owner | 2026-12-07 |
+| OD-40 | Materials per class (no per-student sharing in a group), publish to show; direct browser upload to private Storage via signed URL; no notifications | Project owner | 2026-12-07 |
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only (web moved to Cloudflare Workers on 2026-12-07, ADR-013) | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |

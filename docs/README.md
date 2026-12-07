@@ -10,6 +10,8 @@ The planning documents live in the **claude.ai Project "Japanese Class Managemen
 | [`phase-0/DATABASE-DESIGN.md`](phase-0/DATABASE-DESIGN.md) | Logical database design (Phase 0 proposal, copied verbatim from the Project). Differences in the implemented schema are listed below. |
 | [`adr/`](adr/README.md) | Architecture Decision Records ADR-001 … ADR-012. |
 | [`phase-1/DEPLOYMENT-SPIKE.md`](phase-1/DEPLOYMENT-SPIKE.md) | Netlify + Supabase spike checklist and measured results (AC1.5, OPS-08). |
+| [`HANDOVER.md`](HANDOVER.md) | Release 1 handover: what is delivered, where it runs, documents, open items. |
+| [`user-guide/`](user-guide/) | User guides in Vietnamese: teacher (`HUONG-DAN-GIAO-VIEN.md`) and students (`HUONG-DAN-HOC-VIEN.md`). |
 | [`RUNBOOK.md`](RUNBOOK.md) | Operating production: releases, backups, restore drill, disaster recovery, accounts, erasure, monitoring. |
 | [`phase-9/GO-LIVE.md`](phase-9/GO-LIVE.md) | Owner go-live checklist. |
 | [`phase-9/UAT-SCRIPT.md`](phase-9/UAT-SCRIPT.md) | UAT scenarios with the teacher on real phones. |

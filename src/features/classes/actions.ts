@@ -82,6 +82,7 @@ function columns(v: NonNullable<ReturnType<typeof classFormSchema.safeParse>['da
     start_date: v.startDate,
     end_date: v.endDate,
     default_location_id: v.locationId,
+    meeting_url: v.meetingUrl,
   };
 }
 

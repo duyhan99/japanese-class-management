@@ -9,6 +9,7 @@ export function Mochi({
   className = 'w-[120px]',
   bob = false,
   paws = false,
+  wave = false,
 }: {
   /** relax: content closed eyes and a floating note (nothing left to do). */
   mood?: 'happy' | 'sleep' | 'relax';
@@ -20,13 +21,15 @@ export function Mochi({
    * inside a `.mochi-watch` container whose `[data-secret]` input has focus).
    */
   paws?: boolean;
+  /** A paw that waves hello on arrival and again every few seconds (happy mood). */
+  wave?: boolean;
 }) {
   return (
     <svg
       viewBox="0 0 120 104"
       aria-hidden="true"
       focusable="false"
-      className={`block h-auto drop-shadow-mochi ${bob ? 'anim-bob' : ''} ${className}`}
+      className={`block h-auto overflow-visible drop-shadow-mochi ${bob ? 'anim-bob' : ''} ${className}`}
     >
       <g fill="#ffffff" stroke="#ffffff" strokeWidth="10" strokeLinejoin="round">
         <ellipse cx="60" cy="66" rx="50" ry="34" />
@@ -96,6 +99,34 @@ export function Mochi({
       )}
       <ellipse cx="34" cy="72" rx="7" ry="4" fill="#F3A6B5" />
       <ellipse cx="86" cy="72" rx="7" ry="4" fill="#F3A6B5" />
+      {wave && mood === 'happy' ? (
+        <g className="anim-wave" strokeLinecap="round">
+          <ellipse
+            cx="106"
+            cy="40"
+            rx="9.5"
+            ry="8.5"
+            fill="#ffffff"
+            stroke="#ffffff"
+            strokeWidth="9"
+          />
+          <ellipse
+            cx="106"
+            cy="40"
+            rx="9.5"
+            ry="8.5"
+            fill="#FFFBF2"
+            stroke="#2F3A36"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M102 31.5l1 3.2M107 30l.2 3.4M112 31.5l-1 3.2"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2"
+          />
+        </g>
+      ) : null}
       {paws ? (
         <g fill="#FFFBF2" stroke="#2F3A36" strokeWidth="2.5" strokeLinecap="round">
           <g className="mochi-paw">
