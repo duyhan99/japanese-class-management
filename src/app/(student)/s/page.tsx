@@ -11,6 +11,7 @@ import { getMySessions } from '@/features/schedule/student-queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { seasonOf } from '@/lib/season';
 import {
   addLocalDays,
   formatDateTime,
@@ -54,7 +55,7 @@ export default async function StudentHomePage() {
         className="relative overflow-hidden rounded-hero bg-brand-soft shadow-lift"
       >
         <div className="absolute inset-x-0 bottom-0 h-24 sm:inset-y-0 sm:h-auto">
-          <BannerScene />
+          <BannerScene season={seasonOf(today)} />
         </div>
         <Mochi
           mood={next ? 'happy' : 'sleep'}

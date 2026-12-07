@@ -16,6 +16,7 @@ import { isOutstanding, totals, tuitionStatus } from '@/features/tuition/logic';
 import { listMonth, listUnsettled } from '@/features/tuition/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { seasonOf } from '@/lib/season';
 import { formatVnd } from '@/lib/money';
 import {
   addLocalDays,
@@ -99,7 +100,7 @@ export default async function TeacherDashboardPage() {
       />
 
       <section className="relative min-h-55 overflow-hidden rounded-[26px] bg-brand">
-        <BannerScene />
+        <BannerScene season={seasonOf(today)} />
         <div className="absolute right-32 bottom-4 hidden lg:block">
           <Mochi className="w-25" />
         </div>

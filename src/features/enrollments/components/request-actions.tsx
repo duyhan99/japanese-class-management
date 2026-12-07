@@ -18,7 +18,8 @@ export function RequestActions({ requestId, name }: { requestId: string; name: s
   const [rejState, rejAction, rejPending] = useActionState(rejectRequest, initialFormState);
   const busy = pending || rejPending;
   return (
-    <div className="flex flex-col gap-2">
+    // data-leaving: the card around slides away while an action runs (globals.css).
+    <div className="flex flex-col gap-2" data-leaving={busy || undefined}>
       <div className="flex flex-wrap items-start gap-2">
         <form action={action}>
           <input type="hidden" name="requestId" value={requestId} />

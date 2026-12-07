@@ -5,7 +5,21 @@
  * student's next-lesson card.
  */
 
+import type { Season } from '@/lib/season';
+
 const fill = 'pointer-events-none absolute inset-0 size-full';
+
+/** Start points of the falling petals / snowflakes (viewBox units, right half). */
+const FALLERS = [
+  [520, -10],
+  [610, -40],
+  [700, 0],
+  [780, -60],
+  [860, -20],
+  [940, -50],
+  [1010, -5],
+  [1060, -35],
+] as const;
 
 /** Full-screen scene behind the sign-in and change-password forms. */
 export function LandscapeScene() {
@@ -53,7 +67,7 @@ export function LandscapeScene() {
 }
 
 /** Wide banner scene, anchored bottom-right so the left side stays calm for text. */
-export function BannerScene() {
+export function BannerScene({ season = null }: { season?: Season }) {
   return (
     <svg
       viewBox="0 0 1080 230"
@@ -80,6 +94,29 @@ export function BannerScene() {
         <circle cx="972" cy="92" r="40" />
         <circle cx="1004" cy="122" r="30" />
       </g>
+      {season ? (
+        // Seasonal decoration (lib/season): petals or snow drifting down
+        // (globals.css .fall; static with prefers-reduced-motion).
+        <g className="fallers">
+          {FALLERS.map(([x, y]) =>
+            season === 'sakura' ? (
+              <ellipse
+                key={x}
+                className="fall"
+                cx={x}
+                cy={y}
+                rx="6"
+                ry="3.6"
+                fill="#F7BFCD"
+                stroke="#E894A9"
+                strokeWidth="0.8"
+              />
+            ) : (
+              <circle key={x} className="fall" cx={x} cy={y} r="4" fill="#ffffff" />
+            ),
+          )}
+        </g>
+      ) : null}
     </svg>
   );
 }

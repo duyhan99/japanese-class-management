@@ -28,12 +28,12 @@ export default async function RequestsPage() {
       <PageHeader ja={vi.ja.requests} title={t.title} intro={t.intro} />
       {requests.length === 0 ? (
         <section className={ui.card}>
-          <EmptyState mood="happy" text={t.empty} />
+          <EmptyState mood="relax" text={t.empty} />
         </section>
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="stagger grid gap-4 lg:grid-cols-2">
           {requests.map((r) => (
-            <li key={r.id} className={`${ui.card} ${ui.cardBody}`}>
+            <li key={r.id} className={`leave-on-busy ${ui.card} ${ui.cardBody}`}>
               <div className="flex items-center gap-3">
                 <Avatar name={r.fullName} src={null} />
                 <div className="flex min-w-0 flex-1 flex-col">

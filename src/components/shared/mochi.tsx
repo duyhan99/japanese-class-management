@@ -10,7 +10,8 @@ export function Mochi({
   bob = false,
   paws = false,
 }: {
-  mood?: 'happy' | 'sleep';
+  /** relax: content closed eyes and a floating note (nothing left to do). */
+  mood?: 'happy' | 'sleep' | 'relax';
   className?: string;
   /** Gentle float (off with prefers-reduced-motion). */
   bob?: boolean;
@@ -55,6 +56,28 @@ export function Mochi({
             </text>
             <text x="106" y="18" fontSize="10">
               z
+            </text>
+          </g>
+        </>
+      ) : mood === 'relax' ? (
+        <>
+          <path
+            d="M38 64q6-6 12 0M70 64q6-6 12 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M53 71q7 7 14 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <g className="anim-drift" fill="#4E5A63" fontSize="16" fontWeight="700">
+            <text x="98" y="28">
+              ♪
             </text>
           </g>
         </>
