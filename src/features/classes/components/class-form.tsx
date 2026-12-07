@@ -127,6 +127,24 @@ export function ClassForm({
             </select>
           )}
         </Field>
+        <Field
+          name="meetingUrl"
+          label={f.meetingUrl}
+          hint={f.meetingUrlHint}
+          error={err.meetingUrl}
+        >
+          {(a) => (
+            <input
+              {...a}
+              type="url"
+              inputMode="url"
+              maxLength={500}
+              placeholder="https://meet.google.com/…"
+              defaultValue={val('meetingUrl', klass?.meetingUrl)}
+              className={ui.input}
+            />
+          )}
+        </Field>
         <Field name="description" label={f.description} error={err.description}>
           {(a) => (
             <textarea

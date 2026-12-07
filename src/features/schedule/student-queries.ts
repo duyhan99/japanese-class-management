@@ -22,6 +22,8 @@ export type MySession = {
   locationName: string;
   locationAddress: string | null;
   locationMapUrl: string | null;
+  /** Online lesson link of the class (OD-39), or null. */
+  meetingUrl: string | null;
 };
 
 const row = z.object({
@@ -38,6 +40,7 @@ const row = z.object({
   location_name: z.string(),
   location_address: z.string().nullable(),
   location_map_url: z.string().nullable(),
+  meeting_url: z.string().nullable(),
 });
 
 /** Local dates `yyyy-MM-dd`, inclusive, at most 367 days. */
@@ -61,5 +64,6 @@ export async function getMySessions(from: string, to: string): Promise<MySession
     locationName: r.location_name,
     locationAddress: r.location_address,
     locationMapUrl: r.location_map_url,
+    meetingUrl: r.meeting_url,
   }));
 }

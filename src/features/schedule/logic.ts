@@ -96,3 +96,21 @@ export function defaultGenerateRange(
       : addLocalDays(from, 27);
   return { from, to };
 }
+
+/** OD-39: the "join online" button shows from this many minutes before a session. */
+export const JOIN_EARLY_MINUTES = 15;
+
+/**
+ * True while a scheduled session can be joined online: from
+ * JOIN_EARLY_MINUTES before its start until its end (OD-39).
+ */
+export function canJoinOnline(
+  s: { startAt: string; endAt: string; status: SessionStatus },
+  nowMs: number,
+): boolean {
+  if (s.status !== 'scheduled') return false;
+  const start = Date.parse(s.startAt);
+  const end = Date.parse(s.endAt);
+  if (Number.isNaN(start) || Number.isNaN(end)) return false;
+  return nowMs >= start - JOIN_EARLY_MINUTES * 60_000 && nowMs < end;
+}

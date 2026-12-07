@@ -20,6 +20,7 @@ export function SessionLine({
   topic,
   locationName,
   locationMapUrl,
+  meetingUrl,
   classLabel,
   classHref,
   showDate = true,
@@ -33,6 +34,8 @@ export function SessionLine({
   topic: string | null;
   locationName: string;
   locationMapUrl?: string | null;
+  /** Online lesson link (OD-39), shown for sessions that are not over or cancelled. */
+  meetingUrl?: string | null;
   classLabel?: string;
   classHref?: string;
   showDate?: boolean;
@@ -68,6 +71,14 @@ export function SessionLine({
           </>
         ) : null}
         {topic ? ` · ${topic}` : ''}
+        {meetingUrl && state === 'upcoming' ? (
+          <>
+            {' · '}
+            <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
+              {vi.student.schedule.online}
+            </a>
+          </>
+        ) : null}
       </span>
       {originalStartAt ? (
         <span className="text-sm text-muted-foreground">

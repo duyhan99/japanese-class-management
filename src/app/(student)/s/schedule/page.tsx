@@ -46,6 +46,7 @@ export default async function StudentSchedulePage() {
       topic={s.topic}
       locationName={s.locationAddress ? `${s.locationName} – ${s.locationAddress}` : s.locationName}
       locationMapUrl={s.locationMapUrl}
+      meetingUrl={s.meetingUrl}
       classLabel={multipleClasses ? `${s.classCode} · ${s.className}` : undefined}
       showDate={showDate}
     />
