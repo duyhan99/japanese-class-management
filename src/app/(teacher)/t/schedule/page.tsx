@@ -77,7 +77,7 @@ export default async function SchedulePage({
             >
               <Icon name="chevronLeft" />
             </Link>
-            <span className="min-w-52 text-center font-bold tabular-nums">
+            <span className="min-w-44 text-center font-bold tabular-nums">
               {formatLocalDate(monday).slice(0, 5)} – {formatLocalDate(sunday)}
             </span>
             <Link
@@ -121,27 +121,35 @@ export default async function SchedulePage({
           </ul>
         ) : null}
         {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
-        <div className="overflow-x-auto">
+        {/* relative: the sr-only day labels are absolutely positioned and would
+            otherwise escape this scroll box and widen the whole page on phones. */}
+        <div className="relative overflow-x-auto">
           <ol className="grid min-w-[860px] grid-cols-7 gap-2">
             {days.map((day) => {
               const list = byDay.get(day) ?? [];
               const isToday = day === today;
               return (
                 <li key={day} className="flex flex-col gap-2">
+                  {/* Same two lines on every day: "today" is the highlight (and
+                      read out to screen readers), never an extra line that would
+                      push this column below the others. */}
                   <h2
-                    className={`rounded-control p-2 text-center text-[13px] ${
+                    className={`flex h-14 flex-col items-center justify-center rounded-control text-center text-[13px] leading-tight ${
                       isToday ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
                     }`}
                   >
                     <span className="sr-only">
                       {weekdayVi(day)}, {formatLocalDate(day)}
+                      {isToday ? `, ${t.today}` : ''}
                     </span>
-                    <span aria-hidden="true">
-                      <b className={`block text-[15px] ${isToday ? '' : 'text-foreground'}`}>
-                        {vi.schedule.weekdaysShort[isoWeekday(day)]}
-                      </b>
+                    <b
+                      aria-hidden="true"
+                      className={`text-[15px] ${isToday ? '' : 'text-foreground'}`}
+                    >
+                      {vi.schedule.weekdaysShort[isoWeekday(day)]}
+                    </b>
+                    <span aria-hidden="true" className="tabular-nums">
                       {formatLocalDate(day).slice(0, 5)}
-                      {isToday ? ` · ${t.today}` : ''}
                     </span>
                   </h2>
                   <ul

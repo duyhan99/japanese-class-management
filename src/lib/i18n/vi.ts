@@ -90,6 +90,8 @@ export const vi = {
   teacher: {
     nav: {
       label: 'Menu giáo viên',
+      open: 'Mở menu',
+      close: 'Đóng menu',
       dashboard: 'Tổng quan',
       students: 'Học viên',
       classes: 'Lớp học',
@@ -479,10 +481,9 @@ export const vi = {
     slots: {
       heading: 'Khung giờ hằng tuần',
       intro:
-        'Dùng để tạo buổi học tự động. Đổi khung giờ không làm đổi các buổi đã tạo; muốn áp dụng giờ mới thì xoá các buổi chưa học rồi tạo lại.',
+        'Khung giờ là mẫu lịch hằng tuần. Buổi học chỉ hiện trên lịch sau khi cô bấm “Xem trước” rồi “Tạo buổi” ở mục bên dưới. Đổi khung giờ không làm đổi các buổi đã tạo.',
       none: 'Chưa có khung giờ nào.',
       range: (from: string, to: string | null) => (to ? `${from} – ${to}` : `từ ${from}`),
-      inactive: 'Ngưng dùng',
       add: 'Thêm khung giờ',
       weekday: 'Thứ',
       startTime: 'Bắt đầu',
@@ -493,10 +494,18 @@ export const vi = {
       effectiveToHint: 'Để trống nếu chưa biết ngày kết thúc.',
       submit: 'Thêm khung giờ',
       submitting: 'Đang thêm…',
-      added: 'Đã thêm khung giờ.',
-      end: 'Ngưng dùng',
-      endConfirm: 'Ngưng dùng khung giờ này? Các buổi đã tạo vẫn giữ nguyên.',
-      ended: 'Đã ngưng khung giờ.',
+      added:
+        'Đã thêm khung giờ. Bấm “Xem trước” ở mục “Tạo buổi học từ khung giờ” để đưa các buổi lên lịch.',
+      end: 'Xoá',
+      endLabel: (slot: string) => `Xoá khung giờ ${slot}`,
+      endConfirm: 'Xoá khung giờ này? Các buổi học đã tạo vẫn giữ nguyên.',
+      ended: 'Đã xoá khung giờ.',
+    },
+    nudge: {
+      noSessions:
+        'Lớp đã có khung giờ nhưng chưa có buổi học nào sắp tới trên lịch. Bấm “Xem trước”, rồi “Tạo buổi” ở mục “Tạo buổi học từ khung giờ” bên dưới để cô và học viên thấy lịch.',
+      noSlots:
+        'Lớp chưa có lịch. Thêm khung giờ hằng tuần, rồi tạo buổi học để cô và học viên thấy lịch.',
     },
     generate: {
       heading: 'Tạo buổi học từ khung giờ',
