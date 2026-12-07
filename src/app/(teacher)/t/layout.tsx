@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Avatar } from '@/components/shared/avatar';
 import { HankoLogo } from '@/components/shared/hanko-logo';
+import { Icon } from '@/components/shared/icon';
 import { TeacherNav } from '@/components/shared/teacher-nav';
 import { avatarSrc } from '@/features/students/logic';
 import { signOut } from '@/features/auth/actions';
@@ -19,13 +20,18 @@ export default async function TeacherLayout({ children }: { children: React.Reac
 
   const account = (
     <div className="flex flex-col gap-2 rounded-2xl bg-background p-3">
-      <div className="flex items-center gap-2.5">
+      <Link
+        href="/t/account"
+        aria-label={`${user.displayName} · ${vi.teacher.account.open}`}
+        className="flex min-h-11 items-center gap-2.5 rounded-[10px] p-1 text-foreground no-underline hover:bg-card"
+      >
         <Avatar name={user.displayName} src={avatarSrc(user.id, user.avatarPath)} size="sm" />
-        <p className="flex min-w-0 flex-col leading-tight">
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate text-sm font-bold">{user.displayName}</span>
           <span className="text-xs text-muted-foreground">{vi.teacher.role}</span>
-        </p>
-      </div>
+        </span>
+        <Icon name="chevronRight" size={16} className="text-muted-foreground" />
+      </Link>
       <div className="flex gap-1.5">
         <Link href={CHANGE_PASSWORD_PATH} className={`${accountButton} text-foreground`}>
           {vi.teacher.nav.changePassword}

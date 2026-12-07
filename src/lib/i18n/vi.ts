@@ -8,7 +8,7 @@
  */
 export const vi = {
   app: {
-    name: 'Quản lý lớp tiếng Nhật',
+    name: 'Haku',
     tagline: 'Lịch học, lớp học và học phí — gọn trong một nơi.',
     welcomeJa: 'ようこそ',
   },
@@ -99,8 +99,21 @@ export const vi = {
       tuition: 'Học phí',
       changePassword: 'Đổi mật khẩu',
     },
-    brand: 'Lớp tiếng Nhật',
+    brand: 'Haku',
     role: 'Giáo viên',
+    account: {
+      title: 'Tài khoản',
+      intro: 'Tên hiển thị của cô trên thanh bên và lời chào ở trang Tổng quan.',
+      open: 'Mở trang tài khoản',
+      name: 'Tên hiển thị',
+      nameHint: 'Ví dụ: Cô Huế. Tối đa 100 ký tự.',
+      nameError: 'Tên cần từ 1 đến 100 ký tự.',
+      save: 'Lưu',
+      saving: 'Đang lưu…',
+      saved: 'Đã lưu tên.',
+      email: 'Email đăng nhập',
+      security: 'Bảo mật',
+    },
     dashboard: {
       title: 'Tổng quan',
       today: 'Hôm nay',
