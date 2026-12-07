@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 
 import { vi } from '@/lib/i18n/vi';
 
+import { BrandLogo } from './brand-logo';
+
 const icons = {
   home: <path d="M4 11l8-7 8 7v9H4z" />,
   schedule: (
@@ -29,33 +31,61 @@ const icons = {
 
 // No Điểm danh tab (OD-37) and no Học phí tab (OD-36).
 const tabs = [
-  { href: '/s', label: vi.student.nav.home, icon: icons.home, exact: true },
-  { href: '/s/schedule', label: vi.student.nav.schedule, icon: icons.schedule, exact: false },
-  { href: '/s/classes', label: vi.student.nav.classes, icon: icons.classes, exact: false },
-  { href: '/s/account', label: vi.student.nav.account, icon: icons.account, exact: false },
+  { href: '/s', label: vi.student.nav.home, ja: vi.ja.dashboard, icon: icons.home, exact: true },
+  {
+    href: '/s/schedule',
+    label: vi.student.nav.schedule,
+    ja: vi.ja.schedule,
+    icon: icons.schedule,
+    exact: false,
+  },
+  {
+    href: '/s/classes',
+    label: vi.student.nav.classes,
+    ja: vi.ja.classes,
+    icon: icons.classes,
+    exact: false,
+  },
+  {
+    href: '/s/account',
+    label: vi.student.nav.account,
+    ja: vi.ja.account,
+    icon: icons.account,
+    exact: false,
+  },
 ] as const;
 
+/**
+ * Bottom tab bar on phones; from `md` up the same links become a sidebar on the
+ * left (like the teacher's), so the student pages use the wider screen.
+ */
 export function StudentTabBar() {
   const pathname = usePathname();
   return (
     <nav
       aria-label={vi.student.nav.label}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card px-2.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),14px)]"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card px-2.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),14px)] md:inset-y-0 md:right-auto md:flex md:w-60 md:flex-col md:gap-6 md:overflow-y-auto md:border-t-0 md:border-r md:px-3.5 md:py-5.5"
     >
-      <ul className="mx-auto flex max-w-md justify-around">
+      <div className="hidden min-w-0 items-center gap-2.5 px-1.5 md:flex">
+        <BrandLogo />
+        <p className="text-base leading-tight font-bold">{vi.teacher.brand}</p>
+      </div>
+      <ul className="mx-auto flex w-full max-w-md justify-around md:mx-0 md:max-w-none md:flex-col md:gap-1">
         {tabs.map((t) => {
           const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
           return (
-            <li key={t.href} className="flex-1">
+            <li key={t.href} className="flex-1 md:flex-none">
               <Link
                 href={t.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs no-underline ${
-                  active ? 'font-bold text-primary' : 'font-medium text-muted-foreground'
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs no-underline md:h-11 md:min-h-0 md:flex-row md:justify-start md:gap-3 md:rounded-row md:px-3 md:text-[15px] ${
+                  active
+                    ? 'font-bold text-primary md:bg-brand-soft'
+                    : 'font-medium text-muted-foreground md:text-foreground md:hover:bg-background'
                 }`}
               >
                 <span
-                  className={`flex h-7 w-14 items-center justify-center rounded-full ${
+                  className={`flex h-7 w-14 items-center justify-center rounded-full md:w-auto ${
                     active ? 'bg-brand-soft' : ''
                   }`}
                 >
@@ -73,7 +103,16 @@ export function StudentTabBar() {
                     {t.icon}
                   </svg>
                 </span>
-                {t.label}
+                <span className="md:min-w-0 md:flex-1 md:truncate">{t.label}</span>
+                <span
+                  lang="ja"
+                  aria-hidden="true"
+                  className={`font-jp hidden text-xs font-medium md:inline ${
+                    active ? 'text-primary' : 'text-muted-foreground'
+                  }`}
+                >
+                  {t.ja}
+                </span>
               </Link>
             </li>
           );

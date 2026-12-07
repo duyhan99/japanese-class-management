@@ -71,32 +71,34 @@ export default async function StudentSchedulePage() {
             <EmptyState compact text={t.upcomingEmpty} />
           </section>
         ) : (
-          groupBy(upcoming, (s) => toLocalDate(s.startAt)).map(([day, list]) => (
-            <div key={day} className={`${ui.card} flex gap-4 p-4 sm:p-5`}>
-              <span
-                aria-hidden="true"
-                className={`flex w-14 flex-none flex-col items-center self-start rounded-control py-2 ${
-                  day === today
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-brand-soft text-brand-ink'
-                }`}
-              >
-                <b className="text-xl leading-none">{formatLocalDate(day).slice(0, 2)}</b>
-                <span className="text-xs">{vi.schedule.weekdaysShort[isoWeekday(day)]}</span>
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <h3 className={`font-bold ${day === today ? 'text-primary' : ''}`}>
-                  {weekdayVi(day)}, {formatLocalDate(day)}
-                  {day === today ? ` · ${vi.schedule.teacher.today}` : ''}
-                </h3>
-                <ul className="divide-y divide-border">
-                  {list.map((s) => (
-                    <li key={s.id}>{line(s, false)}</li>
-                  ))}
-                </ul>
+          <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+            {groupBy(upcoming, (s) => toLocalDate(s.startAt)).map(([day, list]) => (
+              <div key={day} className={`${ui.card} flex gap-4 p-4 sm:p-5`}>
+                <span
+                  aria-hidden="true"
+                  className={`flex w-14 flex-none flex-col items-center self-start rounded-control py-2 ${
+                    day === today
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-brand-soft text-brand-ink'
+                  }`}
+                >
+                  <b className="text-xl leading-none">{formatLocalDate(day).slice(0, 2)}</b>
+                  <span className="text-xs">{vi.schedule.weekdaysShort[isoWeekday(day)]}</span>
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <h3 className={`font-bold ${day === today ? 'text-primary' : ''}`}>
+                    {weekdayVi(day)}, {formatLocalDate(day)}
+                    {day === today ? ` · ${vi.schedule.teacher.today}` : ''}
+                  </h3>
+                  <ul className="divide-y divide-border">
+                    {list.map((s) => (
+                      <li key={s.id}>{line(s, false)}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </section>
 

@@ -29,7 +29,7 @@ export function PageSkeleton({ variant = 'teacher' }: { variant?: 'teacher' | 's
       </div>
       <div
         aria-hidden="true"
-        className={student ? 'flex flex-col gap-4' : 'grid gap-4 sm:grid-cols-3'}
+        className={student ? 'grid gap-4 md:grid-cols-3' : 'grid gap-4 sm:grid-cols-3'}
       >
         {[0, 1, 2].map((i) => (
           <div key={i} className={`${ui.card} flex flex-col gap-3 p-5`}>
