@@ -8,8 +8,8 @@ import { unstable_rethrow } from 'next/navigation';
  * shows a message instead of Next's "This page couldn't load" (HTTP 500).
  *
  * - Next.js control flow (redirect, notFound…) is re-thrown untouched.
- * - Only the action name and the error message are logged (Netlify function
- *   logs). Never pass passwords or keys into error messages.
+ * - Only the action name and the error message are logged (Cloudflare Workers
+ *   Logs, ADR-013). Never pass passwords or keys into error messages.
  */
 export async function runSafely<T>(
   action: string,

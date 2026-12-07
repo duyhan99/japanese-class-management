@@ -1,0 +1,23 @@
+// Cloudflare Workers config (ADR-013). The Next.js app runs as one Worker built
+// by the OpenNext adapter (`npm run cf:build`); static files are served from
+// the assets binding. Deployed only by the "Deploy production" workflow.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "haku",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat: Next.js needs Node APIs; with this date it also fills
+  // process.env from the Worker's variables and secrets (SUPABASE_SECRET_KEY).
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "haku" }],
+  // Free address haku.<account>.workers.dev; no preview URLs (they would run
+  // unreviewed versions against the production database).
+  "workers_dev": true,
+  "preview_urls": false,
+  // Workers Logs: the [action:<name>] lines from runSafely() land here.
+  "observability": { "enabled": true },
+}

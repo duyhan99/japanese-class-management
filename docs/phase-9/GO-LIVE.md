@@ -22,7 +22,7 @@ GitHub → repository → Settings → Secrets and variables → Actions → **N
 
 ## D. Supabase settings
 - [ ] 11. Authentication → Sign In / Providers → **Allow new users to sign up: OFF** (OD-14). Leave the Email provider ON.
-- [ ] 12. Authentication → URL Configuration → Site URL = the Netlify address.
+- [ ] 12. Authentication → URL Configuration → Site URL = the Cloudflare address (`https://haku.<account>.workers.dev`, ADR-013), also added to Redirect URLs.
 - [ ] 13. **Advisors → Security Advisor** → Refresh: no errors or warnings. The same check now runs in CI on the local database.
 - [ ] 14. Delete any test or spike users that are left in Authentication → Users.
 

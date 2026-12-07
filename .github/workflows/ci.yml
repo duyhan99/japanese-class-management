@@ -106,12 +106,33 @@ jobs:
           . /tmp/sb.env
           echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> "$GITHUB_ENV"
-      - run: npm run build
+      # ADR-013: build what production runs, a Cloudflare Worker (OpenNext;
+      # it runs `next build` itself), and test that.
+      - run: npm run cf:build
       - name: Client bundle must not contain secrets (AC1.4)
         run: npm run check:bundle
+      - name: Worker fits the Workers Free size limit
+        run: npm run check:worker
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Start the Worker locally (workerd)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          nohup npm run cf:dev > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:8787/login && exit 0
+            sleep 2
+          done
+          cat /tmp/wrangler.log
+          exit 1
+      - name: E2E smoke against the Worker
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: npm run test:e2e
+      - name: Worker log
+        if: failure()
+        run: cat /tmp/wrangler.log || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

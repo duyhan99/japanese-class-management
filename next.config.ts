@@ -1,13 +1,15 @@
 import type { NextConfig } from 'next';
 
-// SEC-17 baseline headers. The full nonce-based CSP (SEC-09) is set per request
-// in src/lib/supabase/proxy.ts; this one only covers files the proxy skips.
+// SEC-17 baseline headers. The nonce-based CSP (SEC-09, including
+// frame-ancestors 'none') is set per request in src/lib/supabase/proxy.ts.
+// No CSP here: on Cloudflare Workers (ADR-013) a static CSP header from this
+// list replaces the proxy's one instead of adding to it. Files the proxy
+// skips are still protected from framing by X-Frame-Options.
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 

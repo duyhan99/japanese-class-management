@@ -270,6 +270,8 @@ Additional open items OD-20 to OD-34 raised during Phase 0 are listed in `phase-
 
 **Rationale:** Fewer than 50 students; usage is far below free quotas. Vercel Hobby was rejected because it is limited to non-commercial use. Moving to paid plans later requires no code change (upgrade triggers in `phase-0/ARCHITECTURE.md` §9).
 
+**Revision (owner, 07-Dec-2026):** the web app moves from Netlify Free to **Cloudflare Workers** (Worker `haku` at `*.workers.dev`, built with OpenNext), starting on Workers Free. It upgrades to Workers Paid ($5/month) if the CPU limit causes errors. Reason: Netlify Free charges 15 credits per deploy, and running out of credits pauses the whole site. Deploys stay manual ("Deploy production"). Supabase Free, the environments and the operating rules are unchanged. See [ADR-013](adr/013-cloudflare-workers-hosting.md).
+
 ### OD-17 — Testing Toolchain
 
 **Status:** DECIDED — 05 December 2026 (reduced scope, owner asked to drop anything unnecessary).
@@ -308,12 +310,14 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 
 **Status:** DECIDED — 06 December 2026 (owner): **keep as is** (Supabase Singapore, Netlify Free functions in Ohio), accepting slower pages. Pages keep database round trips low (parallel queries, RPCs where it helps). Can be revisited later (moving means a new Supabase project + data migration).
 
+**Update (07-Dec-2026, OD-16 revision):** on Cloudflare Workers the app runs at the edge location nearest the user (Viet Nam), so each round trip to Supabase Singapore is much shorter than from Ohio. Supabase stays in Singapore. Keeping round trips low still applies.
+
 ## 5. Decision Log
 
 | Decision ID | Final decision | Approved by | Date |
 |---|---|---|---|
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
-| OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only | Project owner | 2026-12-05 |
+| OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only (web moved to Cloudflare Workers on 2026-12-07, ADR-013) | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
 | OD-14 | Teacher creates student accounts with a temporary password; forced change at first sign-in; no public sign-up; teacher resets forgotten passwords | Project owner | 2026-12-05 |
 | OD-07 | Capacity optional (pre-filled 10); over-capacity approval allowed after confirmation; no waitlist | Project owner | 2026-12-06 |
