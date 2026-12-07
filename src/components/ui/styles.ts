@@ -2,21 +2,24 @@
  * Shared Tailwind class sets ("Aqua Splash × Sticker", docs: design.md).
  * Radii: control 12px < row 14px < card 20px < hero 24px; pills for badges,
  * chips and avatars. Touch targets ≥ 44px. One btnPrimary per screen.
+ *
+ * Every button shares BTN: the same 44px height, padding, radius and type, and
+ * a 1px border (transparent where unseen) so a filled and an outlined button
+ * side by side line up exactly. Variants change colours only.
  */
+const BTN =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-center text-[15px] leading-snug font-semibold no-underline disabled:opacity-60';
+
 export const ui = {
-  btnPrimary:
-    'inline-flex h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-primary-foreground no-underline shadow-press hover:bg-primary-hover disabled:opacity-60',
-  btnSecondary:
-    'inline-flex h-11 items-center justify-center gap-2 rounded-control border border-input bg-card px-4 font-medium text-foreground no-underline hover:bg-brand-soft disabled:opacity-60',
-  btnSoft:
-    'inline-flex h-11 items-center justify-center gap-2 rounded-control bg-brand-soft px-4 font-semibold text-primary no-underline hover:bg-brand disabled:opacity-60',
-  btnDanger:
-    'inline-flex h-11 items-center justify-center gap-2 rounded-control border border-danger-border bg-card px-4 font-semibold text-danger no-underline hover:bg-danger-bg disabled:opacity-60',
+  btnPrimary: `${BTN} border border-transparent bg-primary text-primary-foreground hover:bg-primary-hover`,
+  btnSecondary: `${BTN} border border-input bg-card text-foreground hover:bg-brand-soft`,
+  btnSoft: `${BTN} border border-transparent bg-brand-soft text-primary hover:bg-brand`,
+  btnDanger: `${BTN} border border-danger-border bg-card text-danger hover:bg-danger-bg`,
   /** Square icon-only button (needs aria-label). */
   btnIcon:
     'inline-flex size-11 flex-none items-center justify-center rounded-control border border-input bg-card text-foreground no-underline hover:bg-brand-soft',
   input:
-    'h-12 w-full rounded-control border border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground',
+    'h-11 w-full rounded-control border border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground',
   label: 'flex flex-col gap-1.5 text-sm font-semibold',
   card: 'rounded-card border border-border bg-card',
   /** Card padding + vertical rhythm used by most cards. */

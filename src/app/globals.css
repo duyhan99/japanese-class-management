@@ -79,13 +79,18 @@
   --radius-card: 20px;
   --radius-hero: 24px;
   --shadow-sticker: 0 0 0 3px #ffffff, 0 2px 6px rgb(0 0 0 / 0.1);
-  --shadow-press: 0 3px 0 var(--primary-hover);
   --shadow-lift: 0 10px 24px rgb(27 35 40 / 0.08);
   --shadow-float: 0 8px 24px rgb(27 35 40 / 0.12);
   --shadow-form: 0 24px 60px rgb(27 35 40 / 0.2);
   --drop-shadow-mochi: 0 4px 6px rgb(27 35 40 / 0.22);
-  --font-sans: var(--font-be-vietnam), var(--font-noto-jp), system-ui, sans-serif;
-  --font-jp: var(--font-noto-jp), var(--font-be-vietnam), sans-serif;
+  /* Apple's system font (SF Pro on iPhone/Mac), then each platform's own UI font,
+     all with Vietnamese glyphs. Japanese: Hiragino on Apple, Yu Gothic on
+     Windows, Noto Sans JP as the downloaded fallback. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Hiragino Sans', var(--font-noto-jp), sans-serif;
+  --font-jp:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', var(--font-noto-jp), sans-serif;
 }
 
 /* In @layer base so Tailwind utilities (e.g. text-primary-foreground on a link
@@ -96,6 +101,7 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     line-height: 1.6; /* room for Vietnamese diacritics */
+    text-rendering: optimizeLegibility;
   }
 
   a {
