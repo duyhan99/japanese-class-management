@@ -1,25 +1,23 @@
 name: Deploy production
 
-# Starts a Netlify production deploy of `main` from the browser. Merging to main
-# does NOT deploy (scripts/netlify-ignore.sh): each production deploy costs 15
-# of the 300 monthly Netlify Free credits, so merge several PRs, then deploy once.
-# If the PRs include a migration, run "DB migrate (production)" (apply) FIRST.
+# Builds `main` as a Cloudflare Worker (OpenNext, ADR-013) and deploys it to the
+# Worker "haku" (https://haku.<account>.workers.dev). Started by hand from the
+# browser: merging to main does NOT deploy. Deploys have no monthly limit.
+# If the merged PRs include a migration, run "DB migrate (production)" (apply)
+# FIRST, then this.
 #
-#   force = false (default) → Netlify skips the build when no app file changed
-#                             since the last deploy (only docs/migrations/tests).
-#   force = true            → always build and deploy.
-#
-# Repository secret (Settings → Secrets and variables → Actions):
-#   NETLIFY_BUILD_HOOK_URL   Netlify → Project configuration → Build & deploy →
-#                            Continuous deployment → Build hooks → Add build hook
-#                            (branch: main). Treat the URL as a secret.
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   CLOUDFLARE_API_TOKEN    Cloudflare → My Profile → API Tokens → template
+#                           "Edit Cloudflare Workers"
+#   CLOUDFLARE_ACCOUNT_ID   Cloudflare → Workers & Pages → Account ID
+# Repository variables (same page → Variables; public values, inlined at build):
+#   NEXT_PUBLIC_SUPABASE_URL
+#   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+# Worker secret (Cloudflare → Workers & Pages → haku → Settings → Variables and
+# Secrets, added once after the first deploy; deploys keep it):
+#   SUPABASE_SECRET_KEY
 on:
   workflow_dispatch:
-    inputs:
-      force:
-        description: 'Deploy even if only docs/migrations/tests changed'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -28,26 +26,48 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  NODE_VERSION: '22'
+
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
     steps:
-      - name: Trigger the Netlify build hook
-        env:
-          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
-          FORCE: ${{ inputs.force }}
+      - name: Check settings
         run: |
-          fail() { echo "::error::$1"; exit 1; }
-          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Run this workflow on branch main only."
-          [ -n "$HOOK" ] || fail "Secret NETLIFY_BUILD_HOOK_URL is missing (see README → Deployment)."
-          body=normal
-          [ "$FORCE" = "true" ] && body=force
-          curl -fsS -X POST -d "$body" \
-            "$HOOK?trigger_title=GitHub+Actions+deploy+%28${body}%29" >/dev/null \
-            || fail "Netlify did not accept the build hook request."
+          missing=""
+          for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing:$missing (see the comment at the top of deploy-production.yml)."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci
+      - name: Build the Worker
+        run: npm run cf:build
+      - name: Client bundle must not contain secrets (AC1.4)
+        run: npm run check:bundle
+      - name: Deploy to Cloudflare
+        run: npm run cf:deploy 2>&1 | tee /tmp/deploy.log
+      - name: Summary
+        if: success()
+        run: |
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 || true)"
           {
-            echo "### Netlify deploy requested ($body)"
-            echo "Commit: \`${GITHUB_SHA:0:7}\` on main."
-            echo "Follow it in Netlify → Deploys. \"Canceled\" means nothing in the app changed since the last deploy (no credits used); run again with **force** if you still want a deploy."
+            echo "### Deployed \`main\` ($(git rev-parse --short HEAD)) to Cloudflare"
+            [ -n "$url" ] && echo "Open: $url"
           } >> "$GITHUB_STEP_SUMMARY"

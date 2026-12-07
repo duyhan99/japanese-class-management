@@ -2,7 +2,7 @@
 # AC1.5 / OPS-08 — measure median page response time, run FROM VIET NAM.
 #
 # Usage:
-#   scripts/measure-latency.sh https://<site>.netlify.app [runs] [cookie-header]
+#   scripts/measure-latency.sh https://haku.<account>.workers.dev [runs] [cookie-header]
 #
 # Without a cookie it measures the public home page and the sign-in page; with a cookie also the student home /s.
 # To measure the protected page, copy the "Cookie" request header from the

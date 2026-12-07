@@ -29,6 +29,12 @@ supabase/.branches/
 npm-debug.log*
 .netlify/
 
+# Cloudflare Workers build output and local state (ADR-013)
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # backups must never be committed (OPS-02)
 *.dump
 *.sql.gz

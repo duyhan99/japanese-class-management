@@ -1,16 +1,18 @@
 # Runbook: operating the app in production
 
-The owner works only in the browser (GitHub, Netlify, Supabase dashboards). Every procedure here is a numbered list of dashboard steps. If something isn't covered, open a Claude Code cloud session and ask; don't improvise on production.
+The owner works only in the browser (GitHub, Cloudflare, Supabase dashboards). Every procedure here is a numbered list of dashboard steps. If something isn't covered, open a Claude Code cloud session and ask; don't improvise on production.
 
 **Where things live**
-- App: Netlify Free (functions in Ohio).
+- App: Cloudflare Worker `haku` (`haku.<account>.workers.dev`, ADR-013). The old Netlify site stays as a fallback until it is removed.
 - Database, auth and files: Supabase Free (Singapore, OD-35).
 - Backups: GitHub Actions artifacts.
-- Secrets: GitHub → Settings → Secrets and variables → Actions, and Netlify → Project configuration → Environment variables. Production secrets never go into a chat or a Claude session.
+- Secrets: GitHub → Settings → Secrets and variables → Actions, and Cloudflare → Workers & Pages → `haku` → Settings → Variables and Secrets (`SUPABASE_SECRET_KEY`). Production secrets never go into a chat or a Claude session.
 
 | GitHub secret | Used by | Where to get it |
 |---|---|---|
-| `NETLIFY_BUILD_HOOK_URL` | Deploy production | Netlify → Build & deploy → Build hooks |
+| `CLOUDFLARE_API_TOKEN` | Deploy production | Cloudflare → My Profile → API Tokens → template "Edit Cloudflare Workers" |
+| `CLOUDFLARE_ACCOUNT_ID` | Deploy production | Cloudflare → Workers & Pages → Account ID |
+| Variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Deploy production (built into the app) | Supabase → Project Settings → API Keys / Data API |
 | `SUPABASE_ACCESS_TOKEN` | DB migrate, Backup, Restore production | Supabase → Account → Access Tokens |
 | `PROD_SUPABASE_PROJECT_REF` | DB migrate, Backup | Supabase → Project Settings → General → Project ID |
 | `PROD_SUPABASE_DB_PASSWORD` | DB migrate, Backup | Supabase → Project Settings → Database (reset if unknown) |
@@ -24,7 +26,7 @@ The owner works only in the browser (GitHub, Netlify, Supabase dashboards). Ever
 2. If a merged PR contains a migration, update the database:
    1. GitHub → Actions → **DB migrate (production)** → Run workflow on `main` with mode `dry-run`. Check that the list shows the expected migration(s).
    2. Run it again with mode `apply` and confirm `APPLY`. The workflow takes its own encrypted dump first (OPS-04, kept 30 days).
-3. GitHub → Actions → **Deploy production** → Run workflow on `main`. This costs 15 of the 300 monthly Netlify credits; it is skipped for free if only docs, tests, migrations or workflows changed.
+3. GitHub → Actions → **Deploy production** → Run workflow on `main`. It builds and deploys to Cloudflare in a few minutes. There is no monthly limit.
 4. Open the site, sign in, and look at the dashboard.
 
 ## 2. Backups (OD-18, OPS-02/03)
@@ -69,7 +71,7 @@ Use this only when the Supabase project cannot be repaired (deleted, corrupted).
    The workflow refuses a project that already has tables. It restores the database, uploads the Storage files from the newest monthly file backup, and must end with `RESTORE: PASS`.
 5. **Point everything at the new project:**
    - GitHub secrets `PROD_SUPABASE_PROJECT_REF`, `PROD_SUPABASE_DB_PASSWORD`, `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`.
-   - Netlify environment variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (new project → Project Settings → API Keys).
+   - GitHub variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the Cloudflare Worker secret `SUPABASE_SECRET_KEY` (new project → Project Settings → API Keys).
 6. **Turn off public sign-ups** in the new project: Authentication → Sign In / Providers → **Allow new users to sign up** = off (OD-14).
 7. **Deploy and check.** Run **Deploy production**, then sign in as the teacher and check students, classes and tuition.
 8. **Clean up.** Delete the `RESTORE_TARGET_DB_URL` secret. Everyone must sign in again: sessions don't carry over, but passwords do.
@@ -94,7 +96,7 @@ What can be lost: everything after the last daily backup, at most about 1 day. A
 ## 8. Monitoring
 
 - Failed GitHub workflows (backup, keep-alive, restore drill) e-mail the repository owner (OPS-07).
-- App errors: Netlify → Logs → Functions. Search for `[action:` or `[route:`. The error page shows a code (digest) the user can read out.
+- App errors: Cloudflare → Workers & Pages → `haku` → **Observability** (Logs). Search for `[action:` or `[route:`. The same page shows CPU time per request: on Workers Free, errors 1102 (CPU limit) mean it is time to upgrade to Workers Paid (Workers & Pages → Plans), with no code change. The error page shows a code (digest) the user can read out.
 - Supabase → Advisors → Security / Performance: check after each migration. It must show no errors.
 
 ## Restore drill log

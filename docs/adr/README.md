@@ -13,6 +13,7 @@ One file per decision. Status: **Accepted** (owner decision recorded) · **Propo
 | [007](007-tuition-amount-snapshot-effective-dated-class-fees.md) | Tuition amount snapshot + effective-dated class fees | Proposed |
 | [008](008-teacher-triggered-idempotent-generation-no-cron.md) | Teacher-triggered, idempotent generation (no cron) | Proposed |
 | [009](009-integer-vnd-and-explicit-business-timezone.md) | Integer VND and explicit business timezone | Accepted (OD-26 for VND/format, 05-Dec-2026); storage approach Proposed |
-| [010](010-free-tier-hosting-with-self-managed-operations.md) | Free-tier hosting with self-managed operations | Accepted (OD-16, 05-Dec-2026) |
+| [010](010-free-tier-hosting-with-self-managed-operations.md) | Free-tier hosting with self-managed operations | Accepted (OD-16, 05-Dec-2026); web hosting revised by ADR-013 |
 | [011](011-reduced-test-toolchain.md) | Reduced test toolchain | Accepted (OD-17, 05-Dec-2026) |
 | [012](012-teacher-provisioned-accounts-with-temporary-passwords.md) | Teacher-provisioned accounts with temporary passwords | Accepted (OD-14, 05-Dec-2026) |
+| [013](013-cloudflare-workers-hosting.md) | Web app on Cloudflare Workers (OpenNext) | Accepted (owner, 07-Dec-2026) |

@@ -30,6 +30,17 @@ test('wrong password shows a generic error', async ({ page }) => {
   await expect(alertWith(page, 'Email hoặc mật khẩu không đúng.')).toBeVisible();
 });
 
+// SEC-09: exactly one CSP, the per-request nonce one from the proxy. Guards the
+// Cloudflare build (ADR-013), where a static header could replace it.
+test('pages carry the nonce-based CSP', async ({ request }) => {
+  const res = await request.get('/login');
+  expect(res.ok()).toBe(true);
+  const csp = res.headersArray().filter((h) => h.name.toLowerCase() === 'content-security-policy');
+  expect(csp).toHaveLength(1);
+  expect(csp[0]?.value).toMatch(/script-src [^;]*'nonce-[A-Za-z0-9+/=]+'/);
+  expect(csp[0]?.value).toContain("frame-ancestors 'none'");
+});
+
 // Smoke journey 1 (DEVELOPMENT-PLAN §3.3): each role lands on its own dashboard;
 // a student is blocked from /t/*.
 test('teacher signs in and lands on the teacher dashboard', async ({ page }) => {

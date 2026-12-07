@@ -17,7 +17,7 @@ The owner does **not** run anything locally. Everything happens in the browser:
 | Deploy the app              | GitHub Actions → **Deploy production** (manual button) — [below](#deployment)                           |
 | Apply DB migrations         | GitHub Actions → **DB migrate (production)** (manual button) — [below](#database-migrations-production) |
 | Teacher account             | Supabase Dashboard — [below](#teacher-account-production)                                               |
-| Environment variables, keys | Netlify / Supabase / GitHub dashboards                                                                  |
+| Environment variables, keys | Cloudflare / Supabase / GitHub dashboards                                                               |
 
 ### Running the stack inside a Claude Code cloud session
 
@@ -106,7 +106,7 @@ docs/                  # decisions, plan, ADRs, phase notes
 
 ## CI (GitHub Actions)
 
-On every push: lint, format check, typecheck, unit tests under three time zones, pgTAP, gitleaks. On PRs to `main` additionally: production build, client-bundle secret check, Playwright smoke (desktop + mobile Chromium) against a local Supabase.
+On every push: lint, format check, typecheck, unit tests under three time zones, pgTAP, gitleaks. On PRs to `main` additionally: Cloudflare Worker build (OpenNext), client-bundle secret check, Worker size check, Playwright smoke (desktop + mobile Chromium) against the Worker running in workerd with a local Supabase.
 
 Manual: **DB migrate (production)** (`.github/workflows/db-migrate.yml`) — see [Deployment](#database-migrations-production) — and **Deploy production** (`.github/workflows/deploy-production.yml`) — see [Deployment](#deployment).
 
@@ -114,18 +114,25 @@ Scheduled: **Keep-alive** (`.github/workflows/keep-alive.yml`) calls `health_che
 
 ## Deployment
 
-Netlify Free gives 300 credits a month and each **production deploy costs 15**, so deploys are manual (`scripts/netlify-ignore.sh`, run by `netlify.toml`):
+The app runs as a Cloudflare Worker named `haku`, built with the OpenNext adapter ([ADR-013](docs/adr/013-cloudflare-workers-hosting.md)). Its address is `https://haku.<account>.workers.dev`.
 
-- Deploy previews and branch deploys never build (OPS-06).
-- **Merging to `main` does not deploy.** Merge several PRs, then GitHub → Actions → **Deploy production** → Run workflow (branch `main`). If the PRs contain a migration, run **DB migrate (production)** with `apply` first.
-- That build is skipped ("Canceled" in Netlify, no credits) when nothing the app is built from changed since the last deploy — only `docs/`, `supabase/`, `tests/`, `.github/`, `scripts/` or `*.md`. Tick **force** to deploy anyway.
-- Netlify's own "Trigger deploy" button is skipped too (it is not the build hook); use the GitHub workflow.
+- **Merging to `main` does not deploy.** After merging, go to GitHub → Actions → **Deploy production** → Run workflow (branch `main`). If the PRs contain a migration, run **DB migrate (production)** with `apply` first. There is no monthly deploy limit.
+- The workflow builds `main` (`npm run cf:build`), checks the bundle for secrets and runs `wrangler deploy`.
+- Logs: Cloudflare → Workers & Pages → `haku` → **Observability** (search `[action:`).
 
-**One-time setup:** Netlify → Project configuration → Build & deploy → Continuous deployment → Build hooks → **Add build hook** (name `GitHub Actions`, branch `main`) → copy the URL → GitHub → Settings → Secrets and variables → Actions → New repository secret `NETLIFY_BUILD_HOOK_URL`.
+**One-time setup (owner, in the browser):**
 
-Netlify needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and, from Phase 2, `SUPABASE_SECRET_KEY` (Manage → Keys and secrets).
+1. Cloudflare → My Profile → API Tokens → **Create Token** → template "Edit Cloudflare Workers". Copy the token and the **Account ID** (Workers & Pages, right column).
+2. GitHub → Settings → Secrets and variables → Actions:
+   - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+   - Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API Keys / Data API).
+3. Run **Deploy production** once. This creates the Worker.
+4. Cloudflare → Workers & Pages → `haku` → Settings → Variables and Secrets → **Add** → type _Secret_, name `SUPABASE_SECRET_KEY` (Supabase → API Keys → secret key). Deploys keep it.
+5. Supabase → Authentication → URL Configuration: set **Site URL** to the `workers.dev` address and add it to **Redirect URLs**.
 
-First-time production setup and the latency measurement are in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
+Locally (Claude in the cloud container): `npm run cf:build`, then `npm run cf:dev` serves the Worker on port 8787 (workerd); `npm run check:worker` checks its size.
+
+The previous Netlify site (`netlify.toml`, `scripts/netlify-ignore.sh`) stays as a fallback until the Worker has run well for 1–2 weeks. Its history is in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
 
 ### Database migrations (production)
 

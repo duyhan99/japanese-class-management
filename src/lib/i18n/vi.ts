@@ -882,7 +882,7 @@ export const vi = {
       {
         heading: 'Lưu ở đâu',
         body: [
-          'Dữ liệu được lưu trên máy chủ của Supabase tại Singapore; trang web chạy trên máy chủ của Netlify tại Hoa Kỳ. Bản sao lưu được mã hoá và giữ tối đa 90 ngày trên GitHub. Kết nối luôn được mã hoá (HTTPS).',
+          'Dữ liệu được lưu trên máy chủ của Supabase tại Singapore; trang web chạy trên mạng máy chủ toàn cầu của Cloudflare (thường tại máy chủ gần bạn nhất). Bản sao lưu được mã hoá và giữ tối đa 90 ngày trên GitHub. Kết nối luôn được mã hoá (HTTPS).',
           'Trang web chỉ dùng cookie đăng nhập để giữ phiên đăng nhập của bạn, không dùng cookie theo dõi.',
         ],
       },

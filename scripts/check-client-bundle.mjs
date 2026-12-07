@@ -1,8 +1,9 @@
 // AC1.4 / SEC-02 — fail if a secret could reach the browser.
 //  1. No NEXT_PUBLIC_* variable may look like a secret.
 //  2. The built client bundle (.next/static) must not contain the value of
-//     SUPABASE_SECRET_KEY or well-known secret markers.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+//     SUPABASE_SECRET_KEY or well-known secret markers. After `npm run cf:build`
+//     the public static files of the Worker (.open-next/assets) are checked too.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const errors = [];
@@ -45,6 +46,8 @@ try {
   console.error(`Cannot read ${root}. Run "npm run build" first.`, e.message);
   process.exit(1);
 }
+// Cloudflare build (ADR-013): everything under .open-next/assets is public.
+if (existsSync('.open-next/assets')) walk('.open-next/assets');
 
 if (errors.length) {
   console.error('Client bundle check FAILED:\n- ' + errors.join('\n- '));
