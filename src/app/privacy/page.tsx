@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { HankoLogo } from '@/components/shared/hanko-logo';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { BackLink } from '@/components/shared/page-header';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <BackLink href="/" label={p.back} />
       <article className={`${ui.card} flex flex-col gap-6 p-5 md:p-8`}>
         <header className="flex items-center gap-4">
-          <HankoLogo />
+          <BrandLogo className="size-14" />
           <div className="flex flex-col gap-1">
             <h1 className="text-[1.75rem] leading-tight font-bold">{p.title}</h1>
             <p className="text-sm text-muted-foreground">{p.updated}</p>

@@ -9,6 +9,7 @@
 export const vi = {
   app: {
     name: 'Haku',
+    logoAlt: 'Logo Study with Haku: chú mèo Haku ôm cuốn sách',
     tagline: 'Lịch học, lớp học và học phí — gọn trong một nơi.',
     welcomeJa: 'ようこそ',
   },
@@ -18,7 +19,6 @@ export const vi = {
    * next to them carries the meaning.
    */
   ja: {
-    logo: '日',
     dashboard: '概要',
     students: '生徒',
     schedule: '予定',

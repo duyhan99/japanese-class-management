@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { Avatar } from '@/components/shared/avatar';
-import { HankoLogo } from '@/components/shared/hanko-logo';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Icon } from '@/components/shared/icon';
 import { TeacherNav } from '@/components/shared/teacher-nav';
 import { avatarSrc } from '@/features/students/logic';
@@ -53,7 +53,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
           className="flex flex-col gap-4 px-3.5 py-4 md:sticky md:top-0 md:max-h-dvh md:min-h-dvh md:gap-6 md:overflow-y-auto md:py-5.5"
         >
           <div className="flex items-center gap-2.5 px-1.5">
-            <HankoLogo />
+            <BrandLogo />
             <p className="text-base leading-tight font-bold">{vi.teacher.brand}</p>
           </div>
           <TeacherNav />
