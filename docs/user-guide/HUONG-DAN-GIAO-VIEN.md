@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng cho giáo viên
 
-Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, lịch dạy và học phí, gói gọn ở một chỗ. Dùng được trên máy tính và điện thoại, không cần cài đặt.
+Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, lịch dạy, tài liệu và học phí, gói gọn ở một chỗ. Dùng được trên máy tính và điện thoại, không cần cài đặt.
 
 - **Địa chỉ:** do chủ dự án gửi (dạng `https://haku.….workers.dev`). Nên lưu vào dấu trang, hoặc trên điện thoại chọn "Thêm vào màn hình chính".
 - **Ngày giờ:** luôn theo giờ Việt Nam. Ngày ghi dạng ngày/tháng/năm, giờ dạng 24 giờ, tiền bằng đồng (₫).
@@ -17,11 +17,12 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 7. [Yêu cầu vào lớp](#7-yêu-cầu-vào-lớp)
 8. [Lịch dạy](#8-lịch-dạy)
 9. [Học phí](#9-học-phí)
-10. [Tải file CSV](#10-tải-file-csv)
-11. [Học viên nghỉ, xoá dữ liệu cá nhân](#11-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
-12. [Tài khoản của cô](#12-tài-khoản-của-cô)
-13. [Câu hỏi thường gặp](#13-câu-hỏi-thường-gặp)
-14. [Sắp có: các tính năng đang lên kế hoạch](#14-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
+10. [Tài liệu](#10-tài-liệu)
+11. [Tải file CSV](#11-tải-file-csv)
+12. [Học viên nghỉ, xoá dữ liệu cá nhân](#12-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
+13. [Tài khoản của cô](#13-tài-khoản-của-cô)
+14. [Câu hỏi thường gặp](#14-câu-hỏi-thường-gặp)
+15. [Sắp có: các tính năng đang lên kế hoạch](#15-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
 
 ---
 
@@ -91,7 +92,7 @@ Trong hồ sơ học viên:
 - **Chờ đổi mật khẩu:** đã có mật khẩu tạm, học viên chưa đăng nhập lần đầu.
 - **Đang hoạt động:** đã đăng nhập.
 - **Đã khóa** / **Đã ngưng học:** không còn đăng nhập được, hoặc không còn học.
-- **Đã xoá dữ liệu:** dữ liệu cá nhân đã được xoá (mục 11).
+- **Đã xoá dữ liệu:** dữ liệu cá nhân đã được xoá (mục 12).
 
 Ô **Tìm học viên** tìm theo tên, email hoặc số điện thoại, gõ không dấu cũng tìm được.
 
@@ -100,6 +101,12 @@ Trong hồ sơ học viên:
 ### Mở lớp
 
 Menu **Lớp học** → **Mở lớp mới**: mã lớp, tên lớp, trình độ, địa điểm, ngày bắt đầu và kết thúc, **sĩ số tối đa** (để trống nếu không giới hạn). Lớp 1 kèm 1 là lớp có sĩ số tối đa bằng 1.
+
+### Link học online
+
+Lớp học online (Google Meet, Zoom…): trong trang lớp, dán link vào ô **Link học online** rồi lưu. Link phải bắt đầu bằng `https://`. Mỗi lớp một link, dùng cho mọi buổi của lớp.
+
+Học viên của lớp thấy nút **Vào lớp online** ở Trang chủ từ **15 phút trước giờ học** đến khi buổi học kết thúc. Buổi đã huỷ thì không có nút. Lớp học trực tiếp thì để trống ô này.
 
 ### Học phí của lớp
 
@@ -158,45 +165,80 @@ Trang web không cho tạo hai buổi trùng giờ. Huỷ buổi **không** làm
 
 ## 9. Học phí
 
-Chỉ cô xem được. Học phí tính **theo tháng**, mỗi học viên mỗi lớp một khoản, và **đóng đủ một lần**.
+Chỉ cô xem được. Mỗi học viên, mỗi lớp, mỗi tháng có **một khoản học phí**, và khoản đó **đóng đủ một lần**.
 
-### Đầu mỗi tháng
+Chỉ có 4 trạng thái cô cần nhớ: **Chưa đóng**, **Quá hạn** (chưa đóng mà đã qua hạn, mặc định ngày 10), **Đã đóng**, **Miễn**.
 
-1. Menu **Học phí** → chọn tháng (nút Tháng trước / Tháng sau / Tháng này).
-2. Mục **Tạo học phí tháng**: chọn tất cả các lớp hoặc một lớp → **Xem trước** → **Tạo … khoản học phí**.
-   - Tạo lại không bị trùng.
+### Ví dụ: tháng 12, lớp N5 có 5 học viên
+
+1. **Đầu tháng:** cô vào **Học phí** → **Tạo học phí tháng** → **Xem trước** → **Tạo**. Cả 5 bạn có học phí tháng 12.
+   - Hệ thống **không tự tạo**: cô phải bấm.
    - Lớp chưa có mức học phí sẽ bị bỏ qua và được báo rõ.
-   - Học viên vào lớp giữa tháng được **gợi ý** số tiền theo số buổi còn lại. Cô sửa lại được.
-3. **Hạn đóng mặc định** là ngày 10 hằng tháng. Đổi ở mục "Hạn đóng mặc định" (ngày 1–28). Cài đặt này chỉ áp dụng cho học phí tạo sau đó.
+2. **Bạn đã đóng:** bấm **Ghi nhận đã đóng**, chọn ngày đóng, hình thức (tiền mặt, chuyển khoản…) và mã giao dịch nếu có. Khoản đó thành **Đã đóng** (có dấu 済).
+3. **Bạn vào giữa tháng:** khi tạo học phí, hệ thống **tự gợi ý** số tiền theo số buổi còn lại. Muốn thu khác thì bấm **Sửa số tiền / hạn**.
+4. **Bạn vào lớp sau khi cô đã tạo học phí** (ví dụ vào cuối tháng): bạn này chưa có khoản học phí nào. Cô bấm **Tạo học phí tháng** lần nữa; hệ thống chỉ tạo thêm cho bạn mới, không tạo trùng. Không thu tháng này thì bấm **Miễn học phí**.
+5. **Bạn chưa đóng:** khoản đó hiện **Chưa đóng**, qua ngày 10 thì thành **Quá hạn**.
+6. **Cuối tháng:** cô chỉ cần mở mục **Đang nợ** để xem ai chưa đóng và thu tiền. Trang Tổng quan cũng nhắc số khoản chưa đóng.
 
-### Khi học viên đóng tiền
-
-Ở dòng của học viên → **Ghi nhận đã đóng** → ngày đóng, hình thức (tiền mặt, chuyển khoản, khác), mã giao dịch hoặc ghi chú → **Xác nhận đã đóng**. Khoản đó chuyển sang **Đã đóng** (có dấu 済).
-
-### Các thao tác khác
+### Tra nhanh các nút
 
 | Nút | Khi nào dùng |
 |---|---|
-| **Sửa số tiền / hạn** | Vào hoặc nghỉ giữa tháng, giảm giá. Bắt buộc ghi lý do. |
+| **Tạo học phí tháng** | Đầu tháng, hoặc khi có học viên mới vào lớp. Bấm lại nhiều lần cũng không bị trùng. |
+| **Ghi nhận đã đóng** | Học viên đã đóng tiền. |
+| **Sửa số tiền / hạn** | Thu khác số gợi ý, giảm giá, đổi hạn. Bắt buộc ghi lý do. |
 | **Miễn học phí** / **Bỏ miễn** | Không thu khoản này. Bắt buộc ghi lý do. |
-| **Huỷ ghi nhận** | Ghi nhầm (sai học viên, sai ngày). Lần huỷ vẫn hiện, gạch ngang, kèm lý do. Sau đó ghi nhận lại. |
-| **Thêm học phí lẻ** | Tạo một khoản cho một học viên (kể cả học viên đã nghỉ) trong tháng học viên còn học. |
+| **Huỷ ghi nhận** | Ghi nhận nhầm (sai bạn, sai ngày). Lần huỷ vẫn hiện, gạch ngang, kèm lý do. Sau đó ghi nhận lại. |
+| **Thêm học phí lẻ** | Tạo một khoản cho riêng một học viên, kể cả học viên đã nghỉ. |
 
-Khoản đã đóng phải **huỷ ghi nhận** trước rồi mới sửa hoặc miễn được. Lịch sử đóng tiền không bao giờ bị xoá.
+Vài điều cần biết:
 
-### Theo dõi
+- Khoản đã đóng phải **huỷ ghi nhận** trước rồi mới sửa hoặc miễn được. Lịch sử đóng tiền không bao giờ bị xoá.
+- **Hạn đóng mặc định** là ngày 10. Đổi ở mục "Hạn đóng mặc định" (ngày 1–28); cài đặt này chỉ áp dụng cho học phí tạo sau đó.
+- **Tổng kết tháng** cho biết phải thu, đã thu và còn nợ.
+- Trang web **không** tự hoàn tiền khi học viên nghỉ. Nếu cần, cô dùng "Sửa số tiền" hoặc "Miễn học phí".
 
-- **Tổng kết tháng:** phải thu, đã thu, còn nợ, và thanh tiến độ.
-- **Đang nợ:** mọi khoản chưa đóng hoặc quá hạn của mọi tháng, tháng cũ nhất trước.
-- Trang web **không** tự hoàn tiền khi học viên nghỉ. Nếu cần, cô xử lý bằng "Sửa số tiền" hoặc "Miễn học phí".
+## 10. Tài liệu
 
-## 10. Tải file CSV
+Menu **Tài liệu** chứa bài giảng, bài đọc, file nghe… mà cô chia sẻ cho học viên.
+
+### Thêm tài liệu
+
+1. **Tài liệu** → **Thêm tài liệu**.
+2. Nhập **tên tài liệu** (ví dụ "Bài 5 – Từ vựng") và mô tả nếu cần.
+3. Chọn **Tải file lên** hoặc **Dán link**:
+   - **File:** PDF, Word, PowerPoint, Excel, ảnh (JPG, PNG, HEIC) hoặc ghi âm (MP3, M4A), tối đa **20 MB** một file.
+   - **Link:** Google Drive, YouTube… (bắt đầu bằng `https://`). File lớn hơn 20 MB (ví dụ video) thì để trên Drive hoặc YouTube rồi dán link.
+4. Tích các **lớp** được xem tài liệu. Tài liệu chung cho nhiều lớp thì tích nhiều lớp.
+5. Tích **Công bố ngay** nếu muốn học viên thấy luôn. Không tích thì tài liệu là **Nháp**, chỉ cô thấy.
+6. Bấm **Thêm tài liệu**.
+
+### Tài liệu chung và tài liệu riêng
+
+- **Tài liệu chung:** chia sẻ cho lớp nhóm, cả lớp cùng thấy.
+- **Tài liệu riêng cho một học viên:** chia sẻ cho lớp 1 kèm 1 của học viên đó. Trong lớp nhóm không chia riêng cho từng người.
+
+### Ai xem được
+
+Học viên chỉ thấy tài liệu **đã công bố** của lớp **đang học**. Học viên đã nghỉ lớp hoặc học xong thì không xem được nữa. Học viên không tải được file bằng link gửi lại cho người khác: link tải chỉ dùng được trong 1 phút.
+
+### Sửa, ẩn, xoá
+
+Bấm vào tài liệu để:
+
+- sửa tên, mô tả và lớp được chia sẻ;
+- **Ẩn khỏi học viên** (tài liệu về Nháp), hoặc **Công bố**;
+- **Xoá** tài liệu. File bị xoá hẳn, không lấy lại được.
+
+Muốn thay file khác: thêm tài liệu mới rồi xoá tài liệu cũ.
+
+## 11. Tải file CSV
 
 Nút **Tải file CSV** ở trang **Học viên**, **Lớp học** và **Học phí** (theo tháng đang xem). Mở được bằng Excel hoặc Google Sheets, tiếng Việt hiển thị đúng.
 
 File chứa dữ liệu cá nhân: chỉ lưu ở máy của cô, không gửi lên nhóm chat.
 
-## 11. Học viên nghỉ, xoá dữ liệu cá nhân
+## 12. Học viên nghỉ, xoá dữ liệu cá nhân
 
 **Học viên nghỉ hẳn:**
 
@@ -211,12 +253,12 @@ File chứa dữ liệu cá nhân: chỉ lưu ở máy của cô, không gửi l
 
 Tên, email, số điện thoại, ngày sinh, ghi chú và ảnh bị xoá **vĩnh viễn**. Tên đổi thành "Học viên đã xoá …". Lịch sử học và học phí vẫn giữ để sổ sách khớp.
 
-## 12. Tài khoản của cô
+## 13. Tài khoản của cô
 
 - Bấm vào tên mình ở góc dưới thanh menu → **Tài khoản**. Ở đây đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
 - **Đổi mật khẩu** và **Đăng xuất** nằm ngay dưới tên.
 
-## 13. Câu hỏi thường gặp
+## 14. Câu hỏi thường gặp
 
 **Học viên nói không thấy lớp để xin vào.**
 Lớp phải ở trạng thái **Đang mở đăng ký**. Lớp Nháp hoặc Đã đóng thì học viên không thấy.
@@ -236,7 +278,7 @@ Tải lại trang. Nếu vẫn bị, chụp màn hình (kèm mã lỗi nếu có
 **Có mất dữ liệu không?**
 Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi phục mỗi tháng.
 
-## 14. Sắp có: các tính năng đang lên kế hoạch
+## 15. Sắp có: các tính năng đang lên kế hoạch
 
 Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Chúng sẽ được làm ở các giai đoạn sau, sau khi chủ dự án đồng ý và chốt các điểm còn mở. Cô có góp ý gì thì cứ gửi chủ dự án.
 
@@ -246,20 +288,17 @@ Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Ch
 - **Đang chờ quyết định:** mã QR hiện ở đâu và cho ai xem. Hiện học viên không xem được gì về học phí, nên cần chốt cách hiển thị trước.
 - Cho đến lúc đó, cô vẫn thu như bình thường, rồi ghi nhận ở mục **Học phí** (hình thức "Chuyển khoản", ghi mã giao dịch).
 
-### Tài liệu học
-
-- Cô tải lên file (bài giảng, bài đọc…) hoặc dán link, rồi chia sẻ cho một hoặc nhiều lớp.
-- Chỉ học viên của lớp được chia sẻ mới xem và tải được, và chỉ khi cô bấm công bố.
-
 ### Bài tập
 
-- Cô tạo bài tập cho lớp, có hạn nộp. Cô bấm giao bài khi sẵn sàng và đóng bài khi hết hạn.
-- Học viên nộp bài trên trang web, kèm file (ảnh chụp bài làm, file Word, PDF…). Học viên không xem được bài của bạn khác.
+- Cô tạo bài tập cho lớp, hạn nộp có hoặc không. Cô bấm giao bài khi sẵn sàng và đóng bài khi không nhận nữa.
+- Học viên nộp bài trên trang web, kèm tối đa 5 file (ảnh chụp bài làm, Word, PDF, ghi âm), mỗi file tối đa 10 MB. Học viên không xem được bài của bạn khác.
+- Nộp sau hạn vẫn được, nhưng bài được đánh dấu **nộp muộn**. Bài đã đóng thì không nộp được nữa.
+- Học viên nộp lại được cho đến khi cô chấm hoặc đóng bài.
 - Cô xem bài nộp và viết nhận xét cho từng học viên.
-- **Đang chờ quyết định:** có cho nộp muộn không (nếu có, bài nộp muộn được đánh dấu), và có cho nộp lại không.
 
 ### Điểm
 
+- Mỗi bài có điểm tối đa (mặc định 10), hoặc chỉ nhận xét, không chấm điểm.
 - Cô chấm điểm từng bài, trong khoảng từ 0 đến điểm tối đa của bài.
 - Học viên chỉ thấy điểm và nhận xét khi cô bấm **công bố**.
 

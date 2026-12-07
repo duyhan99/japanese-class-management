@@ -14,6 +14,16 @@ describe('buildCsp', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
+  it('connects only to self unless the Supabase origin is given (OD-40 direct upload)', () => {
+    expect(buildCsp('abc')).toContain("connect-src 'self';");
+    const csp = buildCsp('abc', { supabaseOrigin: 'https://abc.supabase.co/' });
+    expect(csp).toContain("connect-src 'self' https://abc.supabase.co;");
+    expect(buildCsp('abc', { supabaseOrigin: 'javascript:alert(1)' })).toContain(
+      "connect-src 'self';",
+    );
+    expect(buildCsp('abc', { supabaseOrigin: 'not a url' })).toContain("connect-src 'self';");
+  });
+
   it('adds unsafe-eval only in development (React dev tools need it)', () => {
     expect(buildCsp('abc', { dev: true })).toContain("'unsafe-eval'");
   });

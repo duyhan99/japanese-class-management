@@ -14,8 +14,11 @@ for (const name of Object.keys(process.env)) {
   }
 }
 
+// A secret key is `sb_secret_` followed by key characters. The bare prefix is
+// fine: supabase-js (loaded in the browser for direct Storage uploads, OD-40)
+// checks for it in `key.startsWith("sb_secret_")`.
 const needles = [
-  { label: 'sb_secret_ key prefix', value: 'sb_secret_' },
+  { label: 'sb_secret_ key', pattern: /sb_secret_[A-Za-z0-9_-]{16,}/ },
   { label: 'SUPABASE_SECRET_KEY name', value: 'SUPABASE_SECRET_KEY' },
 ];
 const secret = process.env.SUPABASE_SECRET_KEY;
@@ -34,7 +37,8 @@ function walk(dir) {
       scanned++;
       const text = readFileSync(path, 'utf8');
       for (const n of needles) {
-        if (text.includes(n.value)) errors.push(`${path} contains ${n.label}.`);
+        const hit = n.pattern ? n.pattern.test(text) : text.includes(n.value);
+        if (hit) errors.push(`${path} contains ${n.label}.`);
       }
     }
   }

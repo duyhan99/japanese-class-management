@@ -113,7 +113,15 @@ jobs:
         run: |
           set -euo pipefail
           npx supabase link --project-ref "$TARGET_REF" -p "$(node -e 'console.log(decodeURIComponent(new URL(process.argv[1]).password))' "$TARGET_DB_URL")"
-          if [ "$(find "$FILES_DIR" -type f | wc -l)" -gt 0 ]; then
+          if [ -d "$FILES_DIR/avatars" ] || [ -d "$FILES_DIR/materials" ]; then
+            # Backups since Phase 8b: one folder per bucket.
+            for bucket in avatars materials; do
+              if [ -d "$FILES_DIR/$bucket" ] && [ "$(find "$FILES_DIR/$bucket" -type f | wc -l)" -gt 0 ]; then
+                npx supabase storage cp -r "$FILES_DIR/$bucket/." "ss:///$bucket" --linked --experimental > /dev/null
+              fi
+            done
+          elif [ "$(find "$FILES_DIR" -type f | wc -l)" -gt 0 ]; then
+            # Older backups held only the avatars bucket, flat.
             npx supabase storage cp -r "$FILES_DIR/." ss:///avatars --linked --experimental > /dev/null
           fi
           echo "Uploaded $(find "$FILES_DIR" -type f | wc -l) file(s)."
