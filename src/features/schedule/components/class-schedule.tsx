@@ -48,7 +48,7 @@ export function ClassSchedule({
   return (
     <div className="flex flex-col gap-6">
       {readOnly ? (
-        <p className="rounded-xl bg-neutral-bg px-3.5 py-3 text-sm">{t.list.readOnly}</p>
+        <p className="rounded-control bg-neutral-bg px-3.5 py-3 text-sm">{t.list.readOnly}</p>
       ) : null}
 
       <div className="flex flex-col gap-3">

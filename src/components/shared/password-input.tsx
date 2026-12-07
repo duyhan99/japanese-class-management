@@ -20,7 +20,7 @@ export function PasswordInput({ name, autoComplete, label, onValueChange }: Prop
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <div className="flex h-12 items-center rounded-xl border border-input bg-card pr-1 pl-3.5 focus-within:outline-2 focus-within:outline-primary">
+      <div className="flex h-12 items-center rounded-control border border-input bg-card pr-1 pl-3.5 focus-within:outline-2 focus-within:outline-primary">
         <input
           id={id}
           name={name}

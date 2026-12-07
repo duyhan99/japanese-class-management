@@ -23,7 +23,13 @@ const items: { href: string; label: string; ja: string; icon: IconName; exact: b
     icon: 'calendar',
     exact: false,
   },
-  { href: '/t/classes', label: vi.teacher.nav.classes, ja: vi.ja.classes, icon: 'book', exact: false },
+  {
+    href: '/t/classes',
+    label: vi.teacher.nav.classes,
+    ja: vi.ja.classes,
+    icon: 'book',
+    exact: false,
+  },
   {
     href: '/t/tuition',
     label: vi.teacher.nav.tuition,

@@ -84,7 +84,9 @@ export default async function ClassesPage({
                   {
                     icon: 'wallet',
                     text:
-                      k.currentFee === null ? c.fees.none : c.fees.perMonth(formatVnd(k.currentFee)),
+                      k.currentFee === null
+                        ? c.fees.none
+                        : c.fees.perMonth(formatVnd(k.currentFee)),
                   },
                 ]}
                 seats={{ count: counts.get(k.id) ?? 0, capacity: k.capacity }}

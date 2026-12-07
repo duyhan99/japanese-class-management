@@ -1,6 +1,10 @@
 import Link from 'next/link';
 
 import { Badge } from '@/components/shared/badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
+import { PageHeader } from '@/components/shared/page-header';
+import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
 import { listLocations } from '@/features/locations/queries';
 import { requireRole } from '@/lib/auth/session';
@@ -11,40 +15,47 @@ const l = vi.locations;
 export default async function LocationsPage() {
   const [, items] = await Promise.all([requireRole('teacher'), listLocations()]);
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">{l.title}</h1>
-          <p className="max-w-2xl text-muted-foreground">{l.intro}</p>
-        </div>
-        <Link href="/t/locations/new" className={`${ui.btnPrimary} no-underline`}>
-          {l.add}
-        </Link>
-      </div>
-      <section className={`${ui.card} flex flex-col p-5 md:p-6`}>
-        {items.length === 0 ? (
-          <p className="py-4 text-muted-foreground">{l.empty}</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {items.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/t/locations/${r.id}`}
-                  className="flex items-center gap-3 rounded-lg py-3 text-foreground no-underline hover:bg-brand-soft md:px-2"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{r.name}</span>
-                    <span className="block text-sm break-words text-muted-foreground">
-                      {r.address ?? '—'}
-                    </span>
+    <>
+      <PageHeader
+        ja={vi.ja.locations}
+        title={l.title}
+        intro={l.intro}
+        actions={
+          <Link href="/t/locations/new" className={ui.btnPrimary}>
+            <Icon name="plus" size={18} />
+            {l.add}
+          </Link>
+        }
+      />
+      {items.length === 0 ? (
+        <section className={ui.card}>
+          <EmptyState text={l.empty} />
+        </section>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`/t/locations/${r.id}`}
+                className={`${ui.cardLink} flex h-full items-start gap-4 p-5 ${r.isActive ? '' : 'opacity-75'}`}
+              >
+                <StickerIcon name="pin" tone={r.isActive ? 'brand' : 'cream'} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="font-bold break-words">{r.name}</span>
+                  <span className="text-sm break-words text-muted-foreground">
+                    {r.address ?? '—'}
                   </span>
-                  {r.isActive ? null : <Badge tone="neutral" mark="○" label={l.inactiveBadge} />}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+                  {r.isActive ? null : (
+                    <span>
+                      <Badge tone="neutral" mark="○" label={l.inactiveBadge} />
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

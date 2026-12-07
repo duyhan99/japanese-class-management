@@ -34,9 +34,7 @@ export default async function ChangePasswordPage() {
           {vi.common.back}
         </Link>
       )}
-      <p className="text-center text-[13px] text-muted-foreground">
-        {vi.changePassword.footnote}
-      </p>
+      <p className="text-center text-[13px] text-muted-foreground">{vi.changePassword.footnote}</p>
     </AuthShell>
   );
 }

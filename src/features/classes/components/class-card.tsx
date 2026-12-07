@@ -51,9 +51,7 @@ export function ClassCard({
           <div className="mt-1 flex flex-col gap-1.5">
             <div className="flex justify-between text-[13px]">
               <span className="text-muted-foreground">{vi.classes.seats}</span>
-              <b className="tabular-nums">
-                {vi.classes.seatsValue(seats.count, seats.capacity)}
-              </b>
+              <b className="tabular-nums">{vi.classes.seatsValue(seats.count, seats.capacity)}</b>
             </div>
             {seats.capacity ? <ProgressBar value={seats.count} max={seats.capacity} /> : null}
           </div>

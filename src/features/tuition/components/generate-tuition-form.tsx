@@ -51,7 +51,7 @@ export function GenerateTuitionForm({
       <FormMessage state={state} />
       {preview && preview.rows.length ? (
         <>
-          <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border px-3">
+          <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-control border border-border px-3">
             {preview.rows.map((r) => (
               <li key={r.enrollmentId} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <span className="flex-1">

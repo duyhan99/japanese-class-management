@@ -1,5 +1,8 @@
 import { Badge } from '@/components/shared/badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
 import { StudentHeader } from '@/components/shared/student-header';
+import { ui } from '@/components/ui/styles';
 import { EnrollmentStatusBadge } from '@/features/enrollments/components/enrollment-status-badge';
 import { RequestClassForm } from '@/features/enrollments/components/request-class-form';
 import { StudentClassCard } from '@/features/enrollments/components/student-class-card';
@@ -27,6 +30,7 @@ export default async function StudentClassesPage() {
     <>
       <StudentHeader
         eyebrow={todayLongDate()}
+        ja={vi.ja.classes}
         title={t.title}
         name={user.displayName}
         avatarSrc={avatarSrc(user.id, user.avatarPath)}
@@ -37,7 +41,9 @@ export default async function StudentClassesPage() {
           {t.mine}
         </h2>
         {active.length === 0 ? (
-          <p className="text-muted-foreground">{t.mineEmpty}</p>
+          <section className={ui.card}>
+            <EmptyState compact text={t.mineEmpty} />
+          </section>
         ) : (
           active.map((c) => (
             <StudentClassCard
@@ -66,7 +72,9 @@ export default async function StudentClassesPage() {
           <p className="text-sm text-muted-foreground">{t.catalogIntro}</p>
         </div>
         {open.length === 0 ? (
-          <p className="text-muted-foreground">{t.catalogEmpty}</p>
+          <section className={ui.card}>
+            <EmptyState compact text={t.catalogEmpty} />
+          </section>
         ) : (
           open.map((c) => (
             <StudentClassCard
@@ -103,11 +111,12 @@ export default async function StudentClassesPage() {
       </section>
 
       {history.length ? (
-        <details className="flex flex-col gap-3">
-          <summary className="cursor-pointer text-lg font-bold">
+        <details className="group flex flex-col gap-3">
+          <summary className={`${ui.summary} px-0 md:px-0`}>
             {t.history(history.length)}
+            <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
           </summary>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-1 flex flex-col gap-3">
             {history.map((c) => (
               <StudentClassCard
                 key={c.enrollmentId}

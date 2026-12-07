@@ -103,18 +103,6 @@ export const vi = {
     role: 'Giáo viên',
     dashboard: {
       title: 'Tổng quan',
-      greeting: (name: string) => `Chào ${name}`,
-      upcoming: 'Lịch dạy, yêu cầu vào lớp và học phí ở ngay bên dưới.',
-      manageStudents: 'Quản lý học viên',
-      manageClasses: 'Quản lý lớp học',
-      pendingRequests: (n: number) =>
-        n === 0 ? 'Không có yêu cầu vào lớp nào đang chờ.' : `${n} yêu cầu vào lớp đang chờ duyệt`,
-      reviewRequests: 'Xem yêu cầu',
-      outstanding: (n: number) =>
-        n === 0
-          ? 'Không có khoản học phí nào đang nợ.'
-          : `${n} khoản học phí chưa đóng hoặc quá hạn`,
-      seeTuition: 'Xem học phí',
       today: 'Hôm nay',
       todayEmpty: 'Hôm nay không có buổi học nào.',
       openSchedule: 'Xem lịch dạy',
@@ -188,7 +176,6 @@ export const vi = {
     add: 'Thêm học viên',
     searchLabel: 'Tìm theo tên, email hoặc số điện thoại',
     searchPlaceholder: 'Tìm học viên…',
-    search: 'Tìm',
     count: (n: number) => `${n} học viên`,
     countFiltered: (shown: number, total: number) => `${shown} / ${total} học viên`,
     empty: 'Chưa có học viên nào.',
@@ -279,7 +266,7 @@ export const vi = {
       'Nơi dạy học: phòng học, nhà học viên hoặc online. Ngưng dùng thay cho xoá để giữ lịch sử.',
     add: 'Thêm địa điểm',
     empty: 'Chưa có địa điểm nào.',
-    back: '← Danh sách địa điểm',
+    back: 'Danh sách địa điểm',
     newTitle: 'Thêm địa điểm',
     detailTitle: 'Địa điểm',
     inactiveBadge: 'Ngưng dùng',
@@ -331,13 +318,18 @@ export const vi = {
       manual: 'Cô nhập',
     },
     month: (m: string) => `Tháng ${m}`,
-    prev: '← Tháng trước',
-    next: 'Tháng sau →',
+    prev: 'Tháng trước',
+    next: 'Tháng sau',
     thisMonth: 'Tháng này',
+    summary: {
+      label: 'Tổng kết tháng',
+      due: 'Phải thu',
+      paid: 'Đã thu',
+      outstanding: 'Còn nợ',
+      progress: (pct: number) => `Đã thu ${pct}% số phải thu`,
+    },
     due: (date: string) => `Hạn ${date}`,
     noDue: 'Không có hạn',
-    totals: (due: string, paid: string, outstanding: string) =>
-      `Phải thu ${due} · Đã thu ${paid} · Còn nợ ${outstanding}`,
     empty: 'Chưa có học phí nào cho tháng này.',
     outstanding: {
       heading: (n: number) => `Đang nợ (${n})`,
@@ -690,6 +682,8 @@ export const vi = {
     emptyFilter: 'Không có lớp nào ở mục này.',
     back: 'Danh sách lớp',
     newTitle: 'Mở lớp mới',
+    newIntro: 'Điền thông tin lớp. Lịch học và học phí cô thêm sau ở trang chi tiết lớp.',
+    newTip: 'Lớp mới ở dạng Nháp: học viên chưa thấy lớp cho đến khi cô bấm “Mở đăng ký”.',
     filter: {
       label: 'Lọc theo trạng thái',
       current: 'Đang dùng',
@@ -838,7 +832,7 @@ export const vi = {
     title: 'Quyền riêng tư',
     link: 'Quyền riêng tư',
     updated: 'Cập nhật ngày 06/12/2026',
-    back: '← Quay lại',
+    back: 'Quay lại',
     sections: [
       {
         heading: 'Trang này dùng để làm gì',
@@ -946,7 +940,6 @@ export const vi = {
     },
     account: {
       title: 'Tài khoản',
-      name: 'Họ và tên',
       email: 'Email',
       phone: 'Số điện thoại',
       changePassword: 'Đổi mật khẩu',

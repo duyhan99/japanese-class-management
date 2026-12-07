@@ -45,9 +45,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="text-[1.75rem] leading-tight font-bold break-words">{st.fullName}</h1>
-          {contact ? (
-            <p className="text-sm break-all text-muted-foreground">{contact}</p>
-          ) : null}
+          {contact ? <p className="text-sm break-all text-muted-foreground">{contact}</p> : null}
           <div>
             <AccountStatusBadge status={st.status} />
           </div>

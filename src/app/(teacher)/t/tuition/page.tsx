@@ -1,6 +1,11 @@
 import Link from 'next/link';
 
-import { ui } from '@/components/ui/styles';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
+import { PageHeader } from '@/components/shared/page-header';
+import { ProgressBar } from '@/components/shared/progress-bar';
+import { classToneBg, ui } from '@/components/ui/styles';
+import { classTone } from '@/features/classes/logic';
 import { ExportLink } from '@/features/exports/components/export-link';
 import { listClasses } from '@/features/classes/queries';
 import { AddTuitionForm } from '@/features/tuition/components/add-tuition-form';
@@ -78,142 +83,64 @@ export default async function TuitionPage({
   const canGenerate = monthAllowed(month, current);
   const link = (m: string) => `/t/tuition?month=${m}`;
 
+  const pct = sum.due > 0n ? Number((sum.paid * 100n) / sum.due) : 0;
+
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t.intro}</p>
-      </div>
-
-      <section aria-labelledby="owed" className={`${ui.card} flex flex-col gap-3 p-5 md:p-6`}>
-        <h2 id="owed" className="text-lg font-bold">
-          {t.outstanding.heading(owed.length)}
-        </h2>
-        {owed.length === 0 ? (
-          <p className="text-muted-foreground">{t.outstanding.empty}</p>
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">{t.outstanding.intro}</p>
-            <ul className="divide-y divide-border">
-              {owed.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-2 py-2">
-                  <span className="flex-1">
-                    <span className="font-semibold">{r.studentName}</span> · {r.classCode} ·{' '}
-                    {t.month(formatBillingMonth(monthOfDate(r.billingMonth)))} ·{' '}
-                    {formatVnd(r.amountDue)}
-                  </span>
-                  <TuitionStatusBadge status={r.status} />
-                  <Link href={link(monthOfDate(r.billingMonth))} className="text-sm">
-                    {t.outstanding.open}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-
-      <section aria-labelledby="month" className={`${ui.card} flex flex-col gap-4 p-5 md:p-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="month" className="text-lg font-bold">
-            {t.month(formatBillingMonth(month))}
-          </h2>
-          <nav className="flex flex-wrap gap-2">
-            <Link
-              href={link(addMonths(month, -1))}
-              className={`${ui.btnSecondary} h-9 no-underline`}
-            >
-              {t.prev}
+    <>
+      <PageHeader
+        ja={vi.ja.tuition}
+        title={t.title}
+        intro={t.intro}
+        actions={
+          <nav aria-label={t.month(formatBillingMonth(month))} className="flex items-center gap-2">
+            <Link href={link(addMonths(month, -1))} aria-label={t.prev} className={ui.btnIcon}>
+              <Icon name="chevronLeft" />
+            </Link>
+            <span className="min-w-32 text-center font-bold tabular-nums">
+              {t.month(formatBillingMonth(month))}
+            </span>
+            <Link href={link(addMonths(month, 1))} aria-label={t.next} className={ui.btnIcon}>
+              <Icon name="chevronRight" />
             </Link>
             {month === current ? null : (
-              <Link href="/t/tuition" className={`${ui.btnSoft} h-9 no-underline`}>
+              <Link href="/t/tuition" className={ui.btnSoft}>
                 {t.thisMonth}
               </Link>
             )}
-            <Link
-              href={link(addMonths(month, 1))}
-              className={`${ui.btnSecondary} h-9 no-underline`}
-            >
-              {t.next}
-            </Link>
           </nav>
-          <ExportLink href={`/api/exports/tuition?month=${month}`} />
-        </div>
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground">{t.empty}</p>
-        ) : (
-          <>
-            <p className="text-sm font-semibold">
-              {t.totals(formatVnd(sum.due), formatVnd(sum.paid), formatVnd(sum.outstanding))}
-            </p>
-            {[...byClass.values()].map((list) => (
-              <div key={list[0]!.classId} className="flex flex-col">
-                <h3 className="font-bold">
-                  <Link href={`/t/classes/${list[0]!.classId}`}>
-                    {list[0]!.classCode} · {list[0]!.className}
-                  </Link>
-                </h3>
-                <ul className="divide-y divide-border">
-                  {list.map((r) => {
-                    const basis = basisText(r);
-                    return (
-                      <li key={r.id} className="flex flex-col gap-1.5 py-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link href={`/t/students/${r.studentId}`} className="font-semibold">
-                            {r.studentName}
-                          </Link>
-                          <span className={r.status === 'waived' ? 'line-through' : ''}>
-                            {formatVnd(r.amountDue)}
-                          </span>
-                          <TuitionStatusBadge status={r.status} />
-                        </div>
-                        <span className="text-sm text-muted-foreground">
-                          {r.dueDate ? t.due(formatLocalDate(r.dueDate)) : t.noDue}
-                          {basis ? ` · ${basis}` : ''}
-                        </span>
-                        {r.isWaived && r.waivedReason ? (
-                          <span className="text-sm">{t.waive.because(r.waivedReason)}</span>
-                        ) : null}
-                        {r.payment ? (
-                          <span className="text-sm text-success">
-                            {t.pay.line(
-                              formatLocalDate(r.payment.paidOn),
-                              t.method[r.payment.method],
-                            )}
-                            {r.payment.reference ? ` · ${r.payment.reference}` : ''}
-                            {r.payment.note ? ` · ${r.payment.note}` : ''}
-                          </span>
-                        ) : null}
-                        {r.voided.map((p) => (
-                          <span key={p.id} className="text-sm text-muted-foreground line-through">
-                            {t.pay.voided(formatLocalDate(p.paidOn), p.voidReason ?? '')}
-                          </span>
-                        ))}
-                        {r.classArchived ? null : (
-                          <TuitionActions
-                            tuitionId={r.id}
-                            billingMonth={r.billingMonth}
-                            status={r.status}
-                            amount={formatVnd(r.amountDue)}
-                            amountDigits={r.amountDue.toString()}
-                            dueDate={r.dueDate}
-                            paymentId={r.payment?.id ?? null}
-                            today={today}
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </>
-        )}
+        }
+      />
+
+      <section aria-label={t.summary.label} className={`${ui.card} ${ui.cardBody}`}>
+        <dl className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ['due', sum.due, 'text-foreground'],
+              ['paid', sum.paid, 'text-success'],
+              [
+                'outstanding',
+                sum.outstanding,
+                sum.outstanding > 0n ? 'text-danger' : 'text-foreground',
+              ],
+            ] as const
+          ).map(([k, v, tone]) => (
+            <div key={k} className="flex flex-col gap-1">
+              <dt className="text-sm text-muted-foreground">{t.summary[k]}</dt>
+              <dd className={`text-2xl font-bold tabular-nums ${tone}`}>{formatVnd(v)}</dd>
+            </div>
+          ))}
+        </dl>
+        {sum.due > 0n ? (
+          <div className="flex flex-col gap-1.5">
+            <ProgressBar value={pct} max={100} />
+            <p className="text-[13px] text-muted-foreground">{t.summary.progress(pct)}</p>
+          </div>
+        ) : null}
       </section>
 
       {canGenerate ? (
-        <section className={`${ui.card} flex flex-col gap-3 p-5 md:p-6`}>
-          <h2 className="text-lg font-bold">
+        <section className={`${ui.card} ${ui.cardBody}`}>
+          <h2 className={ui.cardTitle}>
             {t.generate.heading} {formatBillingMonth(month)}
           </h2>
           <p className="text-sm text-muted-foreground">{t.generate.intro}</p>
@@ -227,20 +154,151 @@ export default async function TuitionPage({
         </section>
       ) : null}
 
-      {canGenerate ? (
-        <section className={`${ui.card} flex flex-col gap-3 p-5 md:p-6`}>
-          <h2 className="text-lg font-bold">{t.add.heading}</h2>
-          <p className="text-sm text-muted-foreground">{t.add.intro}</p>
-          <AddTuitionForm key={month} month={month} options={options} />
+      <div className="flex flex-wrap items-start gap-4">
+        <section
+          aria-labelledby="month"
+          className={`${ui.card} ${ui.cardBody} min-w-0 flex-[3_1_480px]`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="month" className={ui.cardTitle}>
+              {t.month(formatBillingMonth(month))}
+            </h2>
+            <ExportLink href={`/api/exports/tuition?month=${month}`} />
+          </div>
+          {rows.length === 0 ? (
+            <EmptyState compact text={t.empty} />
+          ) : (
+            <>
+              {[...byClass.values()].map((list) => (
+                <div key={list[0]!.classId} className="flex flex-col gap-1">
+                  <h3 className="flex items-center gap-2 font-bold">
+                    <span
+                      aria-hidden="true"
+                      className={`size-3 rounded ${classToneBg[classTone(list[0]!.classCode)]}`}
+                    />
+                    <Link href={`/t/classes/${list[0]!.classId}`}>
+                      {list[0]!.classCode} · {list[0]!.className}
+                    </Link>
+                  </h3>
+                  <ul className="divide-y divide-border">
+                    {list.map((r) => {
+                      const basis = basisText(r);
+                      return (
+                        <li key={r.id} className="flex flex-col gap-1.5 py-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link href={`/t/students/${r.studentId}`} className="font-semibold">
+                              {r.studentName}
+                            </Link>
+                            <span className={r.status === 'waived' ? 'line-through' : ''}>
+                              {formatVnd(r.amountDue)}
+                            </span>
+                            <TuitionStatusBadge status={r.status} />
+                          </div>
+                          <span className="text-sm text-muted-foreground">
+                            {r.dueDate ? t.due(formatLocalDate(r.dueDate)) : t.noDue}
+                            {basis ? ` · ${basis}` : ''}
+                          </span>
+                          {r.isWaived && r.waivedReason ? (
+                            <span className="text-sm">{t.waive.because(r.waivedReason)}</span>
+                          ) : null}
+                          {r.payment ? (
+                            <span className="text-sm text-success">
+                              {t.pay.line(
+                                formatLocalDate(r.payment.paidOn),
+                                t.method[r.payment.method],
+                              )}
+                              {r.payment.reference ? ` · ${r.payment.reference}` : ''}
+                              {r.payment.note ? ` · ${r.payment.note}` : ''}
+                            </span>
+                          ) : null}
+                          {r.voided.map((p) => (
+                            <span key={p.id} className="text-sm text-muted-foreground line-through">
+                              {t.pay.voided(formatLocalDate(p.paidOn), p.voidReason ?? '')}
+                            </span>
+                          ))}
+                          {r.classArchived ? null : (
+                            <TuitionActions
+                              tuitionId={r.id}
+                              billingMonth={r.billingMonth}
+                              status={r.status}
+                              amount={formatVnd(r.amountDue)}
+                              amountDigits={r.amountDue.toString()}
+                              dueDate={r.dueDate}
+                              paymentId={r.payment?.id ?? null}
+                              today={today}
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </>
+          )}
         </section>
-      ) : null}
 
-      <section className={`${ui.card} flex flex-col gap-3 p-5 md:p-6`}>
-        <h2 className="text-lg font-bold">{t.settings.heading}</h2>
-        <p>{t.settings.current(dueDay)}</p>
-        <p className="text-sm text-muted-foreground">{t.settings.hint}</p>
-        <DueDayForm day={dueDay} />
-      </section>
-    </div>
+        <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-4">
+          <section aria-labelledby="owed" className={`${ui.card} ${ui.cardBody}`}>
+            <h2 id="owed" className={ui.cardTitle}>
+              {t.outstanding.heading(owed.length)}
+            </h2>
+            {owed.length === 0 ? (
+              <EmptyState compact mood="happy" text={t.outstanding.empty} />
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">{t.outstanding.intro}</p>
+                <ul className="flex flex-col gap-2">
+                  {owed.map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        href={link(monthOfDate(r.billingMonth))}
+                        className={`${ui.row} flex-wrap text-foreground no-underline`}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{r.studentName}</span>
+                          <span className="block text-[13px] text-muted-foreground">
+                            {r.classCode} ·{' '}
+                            {t.month(formatBillingMonth(monthOfDate(r.billingMonth)))} ·{' '}
+                            {formatVnd(r.amountDue)}
+                          </span>
+                        </span>
+                        <TuitionStatusBadge status={r.status} />
+                        <span className="sr-only">{t.outstanding.open}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
+          {canGenerate ? (
+            <details className={`${ui.card} group`}>
+              <summary className={ui.summary}>
+                {t.add.heading}
+                <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+              </summary>
+              <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+                <p className="text-sm text-muted-foreground">{t.add.intro}</p>
+                <AddTuitionForm key={month} month={month} options={options} />
+              </div>
+            </details>
+          ) : null}
+
+          <details className={`${ui.card} group`}>
+            <summary className={ui.summary}>
+              {t.settings.heading}
+              <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+            </summary>
+            <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+              <p>{t.settings.current(dueDay)}</p>
+              <p className="text-sm text-muted-foreground">{t.settings.hint}</p>
+              <DueDayForm day={dueDay} />
+            </div>
+          </details>
+        </div>
+      </div>
+    </>
   );
 }
