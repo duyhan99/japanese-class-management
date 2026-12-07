@@ -115,7 +115,8 @@ export function AddSlotForm({
   );
 }
 
-export function EndSlotButton({ slotId }: { slotId: string }) {
+/** Ends a slot (is_active = false; the row stays). Ended slots are no longer listed. */
+export function EndSlotButton({ slotId, label }: { slotId: string; label: string }) {
   const [state, action, pending] = useActionState(endSlot, initialFormState);
   return (
     <form
@@ -126,7 +127,12 @@ export function EndSlotButton({ slotId }: { slotId: string }) {
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="slotId" value={slotId} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary}`}>
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={t.endLabel(label)}
+        className={ui.btnDanger}
+      >
         {t.end}
       </button>
       {state.ok ? null : <FormMessage state={state} />}

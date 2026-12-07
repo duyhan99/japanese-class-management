@@ -107,6 +107,21 @@
     outline-offset: 2px;
   }
 
+  /* iOS Safari gives date/time inputs a native minimum width wider than a phone
+     form, so they spill over the card. Drop the native box (the picker still
+     opens) and keep the value left-aligned like the other fields. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  input[type='month'] {
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
   /* Mascot motion (design.md 3.2). Off for people who ask for less motion. */
   @keyframes bob {
     0%,

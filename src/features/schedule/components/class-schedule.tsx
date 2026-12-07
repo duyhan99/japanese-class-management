@@ -44,21 +44,35 @@ export function ClassSchedule({
   const past = withState.filter((s) => !upcoming.includes(s)).reverse();
   const activeSlots = slots.filter((s) => s.isActive);
   const range = defaultGenerateRange(today, startDate, endDate);
+  // Slots are only a weekly template: sessions appear after "Xem trước" → "Tạo buổi"
+  // (BR-SCH-07). Say so while nothing upcoming is on the calendar.
+  const nudge =
+    upcoming.length > 0
+      ? null
+      : activeSlots.length
+        ? t.nudge.noSessions
+        : classStatus === 'open' || classStatus === 'in_progress'
+          ? t.nudge.noSlots
+          : null;
 
   return (
     <div className="flex flex-col gap-6">
       {readOnly ? (
         <p className="rounded-control bg-neutral-bg px-3.5 py-3 text-sm">{t.list.readOnly}</p>
+      ) : nudge ? (
+        <p role="status" className="rounded-control bg-warning-bg px-3.5 py-3 text-sm text-warning">
+          {nudge}
+        </p>
       ) : null}
 
       <div className="flex flex-col gap-3">
         <h3 className="font-bold">{t.slots.heading}</h3>
         <p className="text-sm text-muted-foreground">{t.slots.intro}</p>
-        {slots.length ? (
+        {activeSlots.length ? (
           <ul className="divide-y divide-border">
-            {slots.map((s) => (
+            {activeSlots.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
-                <div className={`flex flex-1 flex-col ${s.isActive ? '' : 'opacity-60'}`}>
+                <div className="flex min-w-0 flex-1 flex-col">
                   <span className="font-semibold">
                     {t.weekdays[s.weekday]} · {s.startTime}–{s.endTime}
                   </span>
@@ -68,10 +82,14 @@ export function ClassSchedule({
                       formatLocalDate(s.effectiveFrom),
                       s.effectiveTo ? formatLocalDate(s.effectiveTo) : null,
                     )}
-                    {s.isActive ? '' : ` · ${t.slots.inactive}`}
                   </span>
                 </div>
-                {s.isActive && !readOnly ? <EndSlotButton slotId={s.id} /> : null}
+                {readOnly ? null : (
+                  <EndSlotButton
+                    slotId={s.id}
+                    label={`${t.weekdays[s.weekday]} ${s.startTime}–${s.endTime}`}
+                  />
+                )}
               </li>
             ))}
           </ul>

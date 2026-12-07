@@ -121,7 +121,9 @@ export default async function SchedulePage({
           </ul>
         ) : null}
         {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
-        <div className="overflow-x-auto">
+        {/* relative: the sr-only day labels are absolutely positioned and would
+            otherwise escape this scroll box and widen the whole page on phones. */}
+        <div className="relative overflow-x-auto">
           <ol className="grid min-w-[860px] grid-cols-7 gap-2">
             {days.map((day) => {
               const list = byDay.get(day) ?? [];
