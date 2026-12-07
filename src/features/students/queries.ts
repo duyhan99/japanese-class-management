@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { accountStatusView, type AccountStatusView } from '@/features/accounts/logic';
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import { matchesStudentQuery } from './logic';
@@ -61,7 +62,7 @@ export async function listStudents(query = ''): Promise<{
     )
     .order('full_name', { ascending: true });
   if (error || !data) return { total: 0, items: [] };
-  const rows = z.array(listRow).safeParse(data);
+  const rows = checkParse('listStudents', z.array(listRow), data);
   if (!rows.success) return { total: 0, items: [] };
 
   const all = rows.data.map((r) => ({
@@ -101,7 +102,7 @@ export async function getStudent(id: string): Promise<StudentDetail | null> {
     )
     .eq('id', id)
     .maybeSingle();
-  const r = detailRow.safeParse(data);
+  const r = checkParse('getStudent', detailRow, data);
   if (!r.success) return null;
   return {
     id: r.data.id,
@@ -138,7 +139,7 @@ export type MyStudentProfile = {
 export async function getMyStudentProfile(): Promise<MyStudentProfile | null> {
   const supabase = await createClient();
   const { data } = await supabase.rpc('get_my_student_profile').maybeSingle();
-  const r = myRow.safeParse(data);
+  const r = checkParse('getMyStudentProfile', myRow, data);
   if (!r.success) return null;
   return {
     id: r.data.id,

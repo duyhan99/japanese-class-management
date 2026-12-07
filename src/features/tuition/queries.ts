@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import {
@@ -121,7 +122,7 @@ function toItem(r: z.infer<typeof tuitionRow>): TuitionItem {
 }
 
 function parse(data: unknown): TuitionItem[] {
-  const rows = z.array(tuitionRow).safeParse(data ?? []);
+  const rows = checkParse('parse', z.array(tuitionRow), data ?? []);
   if (!rows.success) return [];
   return rows.data
     .map(toItem)
@@ -163,7 +164,7 @@ export async function getDueDay(): Promise<number> {
     .select('tuition_due_day')
     .eq('id', 1)
     .maybeSingle();
-  const row = z.object({ tuition_due_day: z.number().int() }).safeParse(data);
+  const row = checkParse('getDueDay', z.object({ tuition_due_day: z.number().int() }), data);
   return row.success ? row.data.tuition_due_day : 10;
 }
 
@@ -180,16 +181,18 @@ export async function enrollmentOptions(month: string): Promise<EnrollmentOption
     .select('id, status, end_date, student:students(full_name), class:classes(code, status)')
     .lt('start_date', nextFirst)
     .or(`end_date.is.null,end_date.gte.${first}`);
-  const rows = z
-    .array(
+  const rows = checkParse(
+    'enrollmentOptions',
+    z.array(
       z.object({
         id: z.uuid(),
         status: z.string(),
         student: z.object({ full_name: z.string() }),
         class: z.object({ code: z.string(), status: z.string() }),
       }),
-    )
-    .safeParse(data ?? []);
+    ),
+    data ?? [],
+  );
   if (!rows.success) return [];
   return rows.data
     .filter((r) => r.class.status !== 'archived')

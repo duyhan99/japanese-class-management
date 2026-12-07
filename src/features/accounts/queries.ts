@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import { accountStatusView, type AccountStatusView } from './logic';
@@ -38,7 +39,7 @@ export async function listStudentAccounts(): Promise<StudentAccountRow[]> {
     .order('full_name', { ascending: true });
   if (error || !data) return [];
 
-  const rows = z.array(row).safeParse(data);
+  const rows = checkParse('listStudentAccounts', z.array(row), data);
   if (!rows.success) return [];
 
   return rows.data.map((r) => ({

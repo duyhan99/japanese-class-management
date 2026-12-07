@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { CLASS_STATUSES, type ClassStatus } from '@/features/classes/logic';
+import { checkParse } from '@/lib/server/observe';
 import { createClient } from '@/lib/supabase/server';
 
 import {
@@ -59,7 +60,7 @@ export async function getCatalog(): Promise<CatalogItem[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_class_catalog');
   if (error || !data) return [];
-  const rows = z.array(catalogRow).safeParse(data);
+  const rows = checkParse('getCatalog', z.array(catalogRow), data);
   if (!rows.success) return [];
   return rows.data.map((r) => ({
     id: r.id,
@@ -120,7 +121,7 @@ export async function getMyClasses(): Promise<MyClass[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_my_classes');
   if (error || !data) return [];
-  const rows = z.array(myClassRow).safeParse(data);
+  const rows = checkParse('getMyClasses', z.array(myClassRow), data);
   if (!rows.success) return [];
   return rows.data.map((r) => ({
     enrollmentId: r.enrollment_id,

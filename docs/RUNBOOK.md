@@ -96,7 +96,7 @@ What can be lost: everything after the last daily backup, at most about 1 day. A
 ## 8. Monitoring
 
 - Failed GitHub workflows (backup, keep-alive, restore drill) e-mail the repository owner (OPS-07).
-- App errors: Cloudflare → Workers & Pages → `haku` → **Observability** (Logs). Search for `[action:` or `[route:`. The same page shows CPU time per request: on Workers Free, errors 1102 (CPU limit) mean it is time to upgrade to Workers Paid (Workers & Pages → Plans), with no code change. The error page shows a code (digest) the user can read out.
+- App errors: Cloudflare → Workers & Pages → `haku` → **Observability** (Logs). Search for `[action:`, `[route:`, `[db]` or `[query:`. A `[db] … 42703 … does not exist` (column) or `42883`/`PGRST202` (function) line almost always means a migration was merged but "DB migrate (production)" was not run: run it (dry-run, then apply). The same page shows CPU time per request: on Workers Free, errors 1102 (CPU limit) mean it is time to upgrade to Workers Paid (Workers & Pages → Plans), with no code change. The error page shows a code (digest) the user can read out.
 - Supabase → Advisors → Security / Performance: check after each migration. It must show no errors.
 
 ## Restore drill log

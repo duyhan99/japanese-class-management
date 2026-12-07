@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 import { getSupabasePublicEnv } from '@/lib/env';
+import { loggingFetch } from '@/lib/server/observe';
 
 /**
  * Request-scoped Supabase client acting as the signed-in user (ADR-002).
@@ -15,6 +16,8 @@ export async function createClient() {
   const { url, publishableKey } = getSupabasePublicEnv();
 
   return createServerClient(url, publishableKey, {
+    // Failed database calls leave a line in the Worker log (observe.ts).
+    global: { fetch: loggingFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll();
