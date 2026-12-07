@@ -6,7 +6,7 @@ Real-world acceptance test with the teacher on production, **before real student
 - **Test students:** use made-up names (e.g. "Học viên Thử A"). At the end, the teacher erases their data (step 19).
 - **Recording results:** tick ✅ or write what went wrong in the "Ghi chú" column. Send the notes to Claude in a cloud session to fix.
 
-**Chuẩn bị:** địa chỉ trang web (Netlify), tài khoản cô giáo, 2 điện thoại.
+**Chuẩn bị:** địa chỉ trang web (Cloudflare, `https://haku.….workers.dev`), tài khoản cô giáo, 2 điện thoại.
 
 | # | Bước (ai làm) | Kết quả mong đợi | Máy tính | iPhone | Android | Ghi chú |
 |---|---|---|---|---|---|---|
