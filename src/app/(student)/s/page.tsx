@@ -105,58 +105,62 @@ export default async function StudentHomePage() {
           </Link>
         </div>
       </section>
-      {later.length ? (
-        <section aria-labelledby="later" className={`${ui.card} ${ui.cardBody}`}>
-          <h2 id="later" className={ui.cardTitle}>
-            {vi.student.home.later}
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {later.map((s) => {
-              const day = toLocalDate(s.startAt);
-              return (
-                <li key={s.id} className={ui.row}>
-                  <span
-                    aria-hidden="true"
-                    className="flex w-12 flex-none flex-col items-center rounded-control bg-brand-soft py-1.5 text-brand-ink"
-                  >
-                    <b className="text-lg leading-none">{formatLocalDate(day).slice(0, 2)}</b>
-                    <span className="text-[11px]">
-                      {vi.schedule.weekdaysShort[isoWeekday(day)]}
-                    </span>
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="sr-only">{formatLongDate(s.startAt)}</span>
-                    <b>
-                      {formatTime(s.startAt)}–{formatTime(s.endAt)}
-                    </b>
-                    <span className="text-[13px] text-muted-foreground">
-                      {[
-                        multipleClasses ? `${s.classCode} · ${s.className}` : null,
-                        s.locationName,
-                        s.topic,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                    {s.originalStartAt ? (
-                      <span className="text-[13px] text-muted-foreground">
-                        {vi.schedule.rescheduledFrom(formatDateTime(s.originalStartAt))}
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">
+        {later.length ? (
+          <section aria-labelledby="later" className={`${ui.card} ${ui.cardBody}`}>
+            <h2 id="later" className={ui.cardTitle}>
+              {vi.student.home.later}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {later.map((s) => {
+                const day = toLocalDate(s.startAt);
+                return (
+                  <li key={s.id} className={ui.row}>
+                    <span
+                      aria-hidden="true"
+                      className="flex w-12 flex-none flex-col items-center rounded-control bg-brand-soft py-1.5 text-brand-ink"
+                    >
+                      <b className="text-lg leading-none">{formatLocalDate(day).slice(0, 2)}</b>
+                      <span className="text-[11px]">
+                        {vi.schedule.weekdaysShort[isoWeekday(day)]}
                       </span>
-                    ) : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="sr-only">{formatLongDate(s.startAt)}</span>
+                      <b>
+                        {formatTime(s.startAt)}–{formatTime(s.endAt)}
+                      </b>
+                      <span className="text-[13px] text-muted-foreground">
+                        {[
+                          multipleClasses ? `${s.classCode} · ${s.className}` : null,
+                          s.locationName,
+                          s.topic,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      {s.originalStartAt ? (
+                        <span className="text-[13px] text-muted-foreground">
+                          {vi.schedule.rescheduledFrom(formatDateTime(s.originalStartAt))}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+        <section
+          className={`${ui.card} flex items-center gap-4 p-5 ${later.length ? 'lg:flex-col lg:items-start' : ''}`}
+        >
+          <StickerIcon name="book" tone="cream" tilt={1} />
+          <p className="min-w-0 flex-1">{vi.student.home.myClasses(active)}</p>
+          <Link href="/s/classes" className={ui.btnSoft}>
+            {vi.student.home.seeClasses}
+          </Link>
         </section>
-      ) : null}
-      <section className={`${ui.card} flex items-center gap-4 p-5`}>
-        <StickerIcon name="book" tone="cream" tilt={1} />
-        <p className="min-w-0 flex-1">{vi.student.home.myClasses(active)}</p>
-        <Link href="/s/classes" className={ui.btnSoft}>
-          {vi.student.home.seeClasses}
-        </Link>
-      </section>
+      </div>
     </>
   );
 }

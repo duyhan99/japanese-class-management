@@ -45,22 +45,24 @@ export default async function StudentClassesPage() {
             <EmptyState compact text={t.mineEmpty} />
           </section>
         ) : (
-          active.map((c) => (
-            <StudentClassCard
-              key={c.enrollmentId}
-              code={c.code}
-              name={c.name}
-              level={c.level}
-              startDate={c.startDate}
-              endDate={c.endDate}
-              locationName={c.locationName}
-              locationAddress={c.locationAddress}
-              locationMapUrl={c.locationMapUrl}
-              badges={<EnrollmentStatusBadge status={c.status} />}
-            >
-              <p className="text-sm text-muted-foreground">{t.since(formatLocalDate(c.from))}</p>
-            </StudentClassCard>
-          ))
+          <div className="grid gap-3 md:grid-cols-2 md:items-start">
+            {active.map((c) => (
+              <StudentClassCard
+                key={c.enrollmentId}
+                code={c.code}
+                name={c.name}
+                level={c.level}
+                startDate={c.startDate}
+                endDate={c.endDate}
+                locationName={c.locationName}
+                locationAddress={c.locationAddress}
+                locationMapUrl={c.locationMapUrl}
+                badges={<EnrollmentStatusBadge status={c.status} />}
+              >
+                <p className="text-sm text-muted-foreground">{t.since(formatLocalDate(c.from))}</p>
+              </StudentClassCard>
+            ))}
+          </div>
         )}
       </section>
 
@@ -76,37 +78,41 @@ export default async function StudentClassesPage() {
             <EmptyState compact text={t.catalogEmpty} />
           </section>
         ) : (
-          open.map((c) => (
-            <StudentClassCard
-              key={c.id}
-              code={c.code}
-              name={c.name}
-              level={c.level}
-              description={c.description}
-              startDate={c.startDate}
-              endDate={c.endDate}
-              locationName={c.locationName}
-              locationAddress={c.locationAddress}
-              locationMapUrl={c.locationMapUrl}
-              badges={
-                <>
-                  <Badge
-                    tone={c.status === 'open' ? 'brand' : 'neutral'}
-                    mark={c.status === 'open' ? '●' : '▶'}
-                    label={t.status[c.status === 'open' ? 'open' : 'in_progress']}
-                  />
-                  {c.hasSeats ? (
-                    <Badge tone="success" mark="✓" label={t.seats} />
-                  ) : (
-                    <Badge tone="warning" mark="!" label={t.noSeats} />
-                  )}
-                </>
-              }
-            >
-              {c.hasSeats ? null : <p className="text-sm text-muted-foreground">{t.noSeatsHint}</p>}
-              <RequestClassForm classId={c.id} view={myRequestView(c)} />
-            </StudentClassCard>
-          ))
+          <div className="grid gap-3 md:grid-cols-2 md:items-start">
+            {open.map((c) => (
+              <StudentClassCard
+                key={c.id}
+                code={c.code}
+                name={c.name}
+                level={c.level}
+                description={c.description}
+                startDate={c.startDate}
+                endDate={c.endDate}
+                locationName={c.locationName}
+                locationAddress={c.locationAddress}
+                locationMapUrl={c.locationMapUrl}
+                badges={
+                  <>
+                    <Badge
+                      tone={c.status === 'open' ? 'brand' : 'neutral'}
+                      mark={c.status === 'open' ? '●' : '▶'}
+                      label={t.status[c.status === 'open' ? 'open' : 'in_progress']}
+                    />
+                    {c.hasSeats ? (
+                      <Badge tone="success" mark="✓" label={t.seats} />
+                    ) : (
+                      <Badge tone="warning" mark="!" label={t.noSeats} />
+                    )}
+                  </>
+                }
+              >
+                {c.hasSeats ? null : (
+                  <p className="text-sm text-muted-foreground">{t.noSeatsHint}</p>
+                )}
+                <RequestClassForm classId={c.id} view={myRequestView(c)} />
+              </StudentClassCard>
+            ))}
+          </div>
         )}
       </section>
 
@@ -116,7 +122,7 @@ export default async function StudentClassesPage() {
             {t.history(history.length)}
             <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
           </summary>
-          <div className="mt-1 flex flex-col gap-3">
+          <div className="mt-1 grid gap-3 md:grid-cols-2 md:items-start">
             {history.map((c) => (
               <StudentClassCard
                 key={c.enrollmentId}
