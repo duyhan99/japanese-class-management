@@ -65,7 +65,7 @@ export default async function ClassesPage({
           <EmptyState text={c.emptyFilter} />
         </section>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((k) => (
             <li key={k.id}>
               <ClassCard

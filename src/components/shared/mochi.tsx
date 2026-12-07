@@ -8,11 +8,18 @@ export function Mochi({
   mood = 'happy',
   className = 'w-[120px]',
   bob = false,
+  paws = false,
 }: {
-  mood?: 'happy' | 'sleep';
+  /** relax: content closed eyes and a floating note (nothing left to do). */
+  mood?: 'happy' | 'sleep' | 'relax';
   className?: string;
   /** Gentle float (off with prefers-reduced-motion). */
   bob?: boolean;
+  /**
+   * Two paws that cover the eyes while a password is typed (CSS only: shown
+   * inside a `.mochi-watch` container whose `[data-secret]` input has focus).
+   */
+  paws?: boolean;
 }) {
   return (
     <svg
@@ -52,6 +59,28 @@ export function Mochi({
             </text>
           </g>
         </>
+      ) : mood === 'relax' ? (
+        <>
+          <path
+            d="M38 64q6-6 12 0M70 64q6-6 12 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M53 71q7 7 14 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <g className="anim-drift" fill="#4E5A63" fontSize="16" fontWeight="700">
+            <text x="98" y="28">
+              ♪
+            </text>
+          </g>
+        </>
       ) : (
         <>
           <ellipse cx="44" cy="62" rx="3.2" ry="4.2" fill="#2F3A36" />
@@ -67,6 +96,18 @@ export function Mochi({
       )}
       <ellipse cx="34" cy="72" rx="7" ry="4" fill="#F3A6B5" />
       <ellipse cx="86" cy="72" rx="7" ry="4" fill="#F3A6B5" />
+      {paws ? (
+        <g fill="#FFFBF2" stroke="#2F3A36" strokeWidth="2.5" strokeLinecap="round">
+          <g className="mochi-paw">
+            <ellipse cx="43" cy="64" rx="14" ry="11" transform="rotate(-18 43 64)" />
+            <path d="M36 56.5l1.5 4M42 54.5l.5 4.2M48 55l-.6 4" fill="none" strokeWidth="2" />
+          </g>
+          <g className="mochi-paw mochi-paw-r">
+            <ellipse cx="77" cy="64" rx="14" ry="11" transform="rotate(18 77 64)" />
+            <path d="M84 56.5l-1.5 4M78 54.5l-.5 4.2M72 55l.6 4" fill="none" strokeWidth="2" />
+          </g>
+        </g>
+      ) : null}
     </svg>
   );
 }

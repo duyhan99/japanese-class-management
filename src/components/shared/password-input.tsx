@@ -27,6 +27,7 @@ export function PasswordInput({ name, autoComplete, label, onValueChange }: Prop
           type={visible ? 'text' : 'password'}
           autoComplete={autoComplete}
           required
+          data-secret
           className="min-w-0 flex-1 bg-transparent text-base outline-none"
           onChange={(e) => onValueChange?.(e.target.value)}
         />

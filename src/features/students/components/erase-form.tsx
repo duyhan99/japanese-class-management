@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from 'react';
 
+import { FormMessage } from '@/components/shared/form-message';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
@@ -31,14 +32,7 @@ export function EraseForm({ studentId, stopped }: { studentId: string; stopped: 
       ) : (
         <p>{t.needsStop}</p>
       )}
-      {state.message ? (
-        <p
-          role={state.ok ? 'status' : 'alert'}
-          className={state.ok ? ui.alertSuccess : ui.alertError}
-        >
-          {state.message}
-        </p>
-      ) : null}
+      <FormMessage state={state} />
     </form>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 
+import { FormMessage } from '@/components/shared/form-message';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
@@ -57,14 +58,7 @@ export function AccountRowActions({
           {resetState.message}
         </p>
       ) : null}
-      {feedback ? (
-        <p
-          role={feedback.ok ? 'status' : 'alert'}
-          className={feedback.ok ? ui.alertSuccess : ui.alertError}
-        >
-          {feedback.message}
-        </p>
-      ) : null}
+      {feedback ? <FormMessage state={feedback} /> : null}
     </div>
   );
 }

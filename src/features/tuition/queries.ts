@@ -20,6 +20,7 @@ export type PaymentItem = {
   method: PaymentMethod;
   reference: string | null;
   note: string | null;
+  recordedAt: string;
   voidedAt: string | null;
   voidReason: string | null;
 };
@@ -88,6 +89,7 @@ const toPayment = (p: z.infer<typeof paymentRow>): PaymentItem => ({
   method: p.method,
   reference: p.reference,
   note: p.note,
+  recordedAt: p.recorded_at,
   voidedAt: p.voided_at,
   voidReason: p.void_reason,
 });

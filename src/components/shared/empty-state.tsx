@@ -11,7 +11,7 @@ export function EmptyState({
   children,
 }: {
   text: React.ReactNode;
-  mood?: 'happy' | 'sleep';
+  mood?: 'happy' | 'sleep' | 'relax';
   compact?: boolean;
   /** Optional next-step link or button. */
   children?: React.ReactNode;

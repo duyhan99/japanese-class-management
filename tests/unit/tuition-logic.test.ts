@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addMonths,
   cleanText,
+  isJustRecorded,
   isMonth,
   isOutstanding,
   monthAllowed,
@@ -100,5 +101,24 @@ describe('cleanText / totals', () => {
         { status: 'waived', amountDue: 900_000n },
       ]),
     ).toEqual({ due: 1_800_000n, paid: 1_000_000n, outstanding: 500_000n });
+  });
+});
+
+describe('isJustRecorded (hanko stamp)', () => {
+  const at = '2027-01-05T03:00:00.000Z';
+  const t0 = Date.parse(at);
+  it('is true right after recording and up to 30 s later', () => {
+    expect(isJustRecorded(at, t0)).toBe(true);
+    expect(isJustRecorded(at, t0 + 30_000)).toBe(true);
+  });
+  it('is false afterwards', () => {
+    expect(isJustRecorded(at, t0 + 30_001)).toBe(false);
+  });
+  it('tolerates a few seconds of clock skew, not more', () => {
+    expect(isJustRecorded(at, t0 - 4_000)).toBe(true);
+    expect(isJustRecorded(at, t0 - 60_000)).toBe(false);
+  });
+  it('is false for an unparsable time', () => {
+    expect(isJustRecorded('not a date', t0)).toBe(false);
   });
 });

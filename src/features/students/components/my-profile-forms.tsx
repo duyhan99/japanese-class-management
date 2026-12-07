@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from 'react';
 
+import { FormMessage } from '@/components/shared/form-message';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
@@ -12,12 +13,7 @@ const initial: StudentActionState = { ok: false, message: null };
 const a = vi.student.account;
 
 function Feedback({ state }: { state: StudentActionState }) {
-  if (!state.message) return null;
-  return (
-    <p role={state.ok ? 'status' : 'alert'} className={state.ok ? ui.alertSuccess : ui.alertError}>
-      {state.message}
-    </p>
-  );
+  return <FormMessage state={state} />;
 }
 
 /** OD-31: one name — the teacher sees the new name everywhere. */
