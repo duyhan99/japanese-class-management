@@ -1,15 +1,20 @@
 import Link from 'next/link';
 
+import { ui } from '@/components/ui/styles';
+
 import { Avatar } from './avatar';
 
-/** Shared header for every student tab (mockup: "Đầu trang học viên"). */
+/** Shared header for every student tab (design.md 4.2 "/s"). */
 export function StudentHeader({
   eyebrow,
+  ja,
   title,
   name,
   avatarSrc = null,
 }: {
   eyebrow: string;
+  /** Decorative Japanese word after the eyebrow (hidden from screen readers). */
+  ja?: string;
   title: string;
   name: string;
   avatarSrc?: string | null;
@@ -17,8 +22,18 @@ export function StudentHeader({
   return (
     <header className="flex min-h-14 items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-sm text-muted-foreground">{eyebrow}</p>
-        <h1 className="mt-0.5 text-2xl leading-tight font-bold">{title}</h1>
+        <p className="text-sm text-muted-foreground">
+          {eyebrow}
+          {ja ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
+                {ja}
+              </span>
+            </>
+          ) : null}
+        </p>
+        <h1 className="mt-0.5 text-[1.625rem] leading-tight font-bold">{title}</h1>
       </div>
       <Link href="/s/account" aria-label={name} className="flex-none rounded-full no-underline">
         <Avatar name={name} src={avatarSrc} />

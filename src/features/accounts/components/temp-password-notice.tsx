@@ -19,7 +19,7 @@ export function TempPasswordNotice({ message, password }: { message: string; pas
   return (
     <div
       role="status"
-      className="flex flex-col gap-3 rounded-xl border border-brand bg-brand-soft p-4"
+      className="flex flex-col gap-3 rounded-control border border-brand bg-brand-soft p-4"
     >
       <p className="font-semibold text-success">{message}</p>
       <div className="flex flex-wrap items-center gap-3">

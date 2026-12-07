@@ -5,14 +5,14 @@ const tones: Record<BadgeTone, string> = {
   danger: 'bg-danger-bg text-danger',
   warning: 'bg-warning-bg text-warning',
   neutral: 'bg-neutral-bg text-neutral',
-  brand: 'bg-brand-soft text-primary',
+  brand: 'bg-brand-soft text-brand-ink',
 };
 
-/** Status pill: always text + symbol, never colour alone. */
+/** Status pill with the sticker outline: always text + symbol, never colour alone. */
 export function Badge({ tone, mark, label }: { tone: BadgeTone; mark: string; label: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-[13px] leading-tight font-semibold whitespace-nowrap shadow-sticker ${tones[tone]}`}
     >
       <span aria-hidden="true">{mark}&nbsp;</span>
       {label}

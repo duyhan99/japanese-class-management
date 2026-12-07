@@ -8,9 +8,27 @@
  */
 export const vi = {
   app: {
-    name: 'Quản lý lớp tiếng Nhật',
-    tagline: 'Lịch học, điểm danh và học phí ở một nơi.',
+    name: 'Haku',
+    logoAlt: 'Logo Study with Haku: chú mèo Haku ôm cuốn sách',
+    tagline: 'Lịch học, lớp học và học phí — gọn trong một nơi.',
     welcomeJa: 'ようこそ',
+  },
+  /**
+   * Decorative Japanese words (design.md: eyebrows above titles, nav, greetings).
+   * Rendered with lang="ja" and hidden from screen readers; the Vietnamese text
+   * next to them carries the meaning.
+   */
+  ja: {
+    dashboard: '概要',
+    students: '生徒',
+    schedule: '予定',
+    classes: '教室',
+    tuition: '学費',
+    requests: '申請',
+    locations: '場所',
+    account: '私',
+    firstTime: 'はじめまして',
+    greeting: { morning: 'おはよう', afternoon: 'こんにちは', evening: 'こんばんは' },
   },
   common: {
     done: 'Xong',
@@ -53,13 +71,13 @@ export const vi = {
   },
   changePassword: {
     title: 'Đặt mật khẩu mới',
-    greeting: (name: string) => `Chào ${name}, hãy đặt mật khẩu mới`,
-    intro: 'Mật khẩu cô giáo đưa chỉ dùng cho lần đầu. Đặt mật khẩu riêng để tiếp tục.',
+    greeting: (name: string) => `Chào ${name}!`,
+    intro: 'Mật khẩu cô gửi chỉ dùng cho lần đầu. Đặt mật khẩu của riêng bạn là vào học được ngay.',
     newPassword: 'Mật khẩu mới',
     confirmPassword: 'Nhập lại mật khẩu mới',
     ruleLength: 'Ít nhất 10 ký tự',
     ruleMatch: 'Hai lần nhập trùng nhau',
-    submit: 'Lưu và tiếp tục',
+    submit: 'Lưu và vào học',
     saving: 'Đang lưu…',
     tooShort: 'Mật khẩu cần ít nhất 10 ký tự.',
     tooLong: 'Mật khẩu tối đa 72 ký tự.',
@@ -67,7 +85,7 @@ export const vi = {
     samePassword: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
     weakPassword: 'Mật khẩu quá dễ đoán. Hãy chọn mật khẩu khác.',
     reauthRequired: 'Phiên đăng nhập đã cũ. Hãy đăng xuất, đăng nhập lại rồi đổi mật khẩu.',
-    footnote: 'Không chia sẻ mật khẩu với ai. Nếu quên, cô giáo sẽ đặt lại cho bạn.',
+    footnote: 'Đừng chia sẻ mật khẩu với ai. Nếu quên, cô sẽ đặt lại cho bạn.',
   },
   teacher: {
     nav: {
@@ -81,29 +99,49 @@ export const vi = {
       tuition: 'Học phí',
       changePassword: 'Đổi mật khẩu',
     },
-    brand: 'Lớp tiếng Nhật',
+    brand: 'Haku',
+    role: 'Giáo viên',
+    account: {
+      title: 'Tài khoản',
+      intro: 'Tên hiển thị của cô trên thanh bên và lời chào ở trang Tổng quan.',
+      open: 'Mở trang tài khoản',
+      name: 'Tên hiển thị',
+      nameHint: 'Ví dụ: Cô Huế. Tối đa 100 ký tự.',
+      nameError: 'Tên cần từ 1 đến 100 ký tự.',
+      save: 'Lưu',
+      saving: 'Đang lưu…',
+      saved: 'Đã lưu tên.',
+      email: 'Email đăng nhập',
+      security: 'Bảo mật',
+    },
     dashboard: {
       title: 'Tổng quan',
-      greeting: (name: string) => `Chào ${name}`,
-      upcoming: 'Lịch dạy, yêu cầu vào lớp và học phí ở ngay bên dưới.',
-      manageStudents: 'Quản lý học viên',
-      manageClasses: 'Quản lý lớp học',
-      pendingRequests: (n: number) =>
-        n === 0 ? 'Không có yêu cầu vào lớp nào đang chờ.' : `${n} yêu cầu vào lớp đang chờ duyệt`,
-      reviewRequests: 'Xem yêu cầu',
-      outstanding: (n: number) =>
-        n === 0
-          ? 'Không có khoản học phí nào đang nợ.'
-          : `${n} khoản học phí chưa đóng hoặc quá hạn`,
-      seeTuition: 'Xem học phí',
       today: 'Hôm nay',
       todayEmpty: 'Hôm nay không có buổi học nào.',
       openSchedule: 'Xem lịch dạy',
+      hello: {
+        morning: (name: string) => `Chào buổi sáng, ${name}`,
+        afternoon: (name: string) => `Chào buổi chiều, ${name}`,
+        evening: (name: string) => `Chào buổi tối, ${name}`,
+      },
+      summary: (sessions: number, pending: number, owed: number) =>
+        (sessions ? `Hôm nay cô có ${sessions} buổi dạy. ` : 'Hôm nay cô không có buổi dạy nào. ') +
+        (pending || owed
+          ? `Có ${pending} yêu cầu vào lớp và ${owed} khoản học phí đang chờ cô xem.`
+          : 'Không có việc gì đang chờ cô xem.'),
+      todo: {
+        heading: 'Việc cần xem',
+        requests: (n: number) => `${n} yêu cầu vào lớp`,
+        requestsSub: 'Đang chờ cô duyệt',
+        tuition: (n: number) => `${n} khoản học phí chưa đóng`,
+        tuitionSub: 'Chưa đóng hoặc đã quá hạn',
+        none: 'Không có việc gì đang chờ. Cô nghỉ ngơi nhé!',
+      },
       stats: {
         students: 'Học viên đang học',
         classes: 'Lớp có học viên',
         paid: (month: string) => `Đã thu tháng ${month}`,
-        due: (amount: string) => `trên ${amount} phải thu`,
+        due: (amount: string) => `trên ${amount} cần thu`,
       },
     },
   },
@@ -147,19 +185,23 @@ export const vi = {
   students: {
     title: 'Học viên',
     intro:
-      'Hồ sơ học viên. Học viên không có email vẫn được quản lý bình thường, chỉ không đăng nhập được (OD-25).',
+      'Hồ sơ của mọi học viên. Học viên chưa có email vẫn lưu được bình thường, chỉ là chưa đăng nhập được.',
     add: 'Thêm học viên',
     searchLabel: 'Tìm theo tên, email hoặc số điện thoại',
     searchPlaceholder: 'Tìm học viên…',
-    search: 'Tìm',
     count: (n: number) => `${n} học viên`,
     countFiltered: (shown: number, total: number) => `${shown} / ${total} học viên`,
     empty: 'Chưa có học viên nào.',
     noMatch: (q: string) => `Không có học viên nào khớp với “${q}”.`,
-    back: '← Danh sách học viên',
+    back: 'Danh sách học viên',
     newTitle: 'Thêm học viên',
     detailTitle: 'Hồ sơ học viên',
+    infoTitle: 'Thông tin cá nhân',
+    newIntro: 'Chỉ cần họ tên là lưu được. Các thông tin khác cô bổ sung sau cũng được.',
+    newTip:
+      'Học viên có email thì cô tạo được tài khoản đăng nhập ngay. Mật khẩu tạm chỉ hiện một lần: cô đưa trực tiếp cho học viên.',
     form: {
+      steps: { basic: 'Thông tin cơ bản', contact: 'Liên lạc', notes: 'Ghi chú của cô' },
       fullName: 'Họ và tên',
       email: 'Email',
       emailHint: 'Không bắt buộc. Cần có email để tạo tài khoản đăng nhập.',
@@ -237,7 +279,7 @@ export const vi = {
       'Nơi dạy học: phòng học, nhà học viên hoặc online. Ngưng dùng thay cho xoá để giữ lịch sử.',
     add: 'Thêm địa điểm',
     empty: 'Chưa có địa điểm nào.',
-    back: '← Danh sách địa điểm',
+    back: 'Danh sách địa điểm',
     newTitle: 'Thêm địa điểm',
     detailTitle: 'Địa điểm',
     inactiveBadge: 'Ngưng dùng',
@@ -289,13 +331,18 @@ export const vi = {
       manual: 'Cô nhập',
     },
     month: (m: string) => `Tháng ${m}`,
-    prev: '← Tháng trước',
-    next: 'Tháng sau →',
+    prev: 'Tháng trước',
+    next: 'Tháng sau',
     thisMonth: 'Tháng này',
+    summary: {
+      label: 'Tổng kết tháng',
+      due: 'Phải thu',
+      paid: 'Đã thu',
+      outstanding: 'Còn nợ',
+      progress: (pct: number) => `Đã thu ${pct}% số phải thu`,
+    },
     due: (date: string) => `Hạn ${date}`,
     noDue: 'Không có hạn',
-    totals: (due: string, paid: string, outstanding: string) =>
-      `Phải thu ${due} · Đã thu ${paid} · Còn nợ ${outstanding}`,
     empty: 'Chưa có học phí nào cho tháng này.',
     outstanding: {
       heading: (n: number) => `Đang nợ (${n})`,
@@ -420,6 +467,7 @@ export const vi = {
       'Thứ Bảy',
       'Chủ Nhật',
     ] as const,
+    weekdaysShort: ['', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const,
     heading: 'Lịch học',
     state: {
       upcoming: 'Sắp tới',
@@ -505,12 +553,17 @@ export const vi = {
     },
     teacher: {
       title: 'Lịch dạy',
-      intro: 'Tất cả buổi học của mọi lớp, theo tuần. Giờ theo giờ Việt Nam.',
+      intro: 'Mọi buổi học của các lớp trong tuần, theo giờ Việt Nam.',
       week: (from: string, to: string) => `Tuần ${from} – ${to}`,
-      prev: '← Tuần trước',
-      next: 'Tuần sau →',
+      prev: 'Tuần trước',
+      next: 'Tuần sau',
       thisWeek: 'Tuần này',
-      empty: 'Tuần này không có buổi học nào.',
+      today: 'Hôm nay',
+      legendCancelled: 'Đã huỷ',
+      noSessionDay: 'Không có buổi',
+      empty: 'Tuần này chưa có buổi học nào. Tạo buổi từ khung giờ ở trang Lớp học.',
+      tip: 'Muốn thêm buổi học? Mở lớp ở trang Lớp học: tạo buổi từ khung giờ hằng tuần, hoặc thêm buổi lẻ (học bù).',
+      bulkToggle: 'Nghỉ nhiều ngày (lễ, Tết)',
     },
     bulk: {
       heading: 'Huỷ nhiều buổi theo khoảng ngày',
@@ -632,12 +685,18 @@ export const vi = {
   },
   classes: {
     title: 'Lớp học',
-    intro: 'Lớp mới bắt đầu ở trạng thái Nháp; học viên chỉ thấy lớp khi đã mở đăng ký.',
-    add: 'Thêm lớp',
+    intro: 'Lớp mới tạo ở dạng Nháp. Học viên chỉ thấy lớp khi cô bấm “Mở đăng ký”.',
+    add: 'Mở lớp mới',
+    seats: 'Sĩ số',
+    seatsValue: (n: number, capacity: number | null) =>
+      capacity === null ? `${n} · không giới hạn` : `${n}/${capacity}`,
+    noDates: 'Chưa có ngày học',
     empty: 'Chưa có lớp nào.',
     emptyFilter: 'Không có lớp nào ở mục này.',
-    back: '← Danh sách lớp',
-    newTitle: 'Thêm lớp',
+    back: 'Danh sách lớp',
+    newTitle: 'Mở lớp mới',
+    newIntro: 'Điền thông tin lớp. Lịch học và học phí cô thêm sau ở trang chi tiết lớp.',
+    newTip: 'Lớp mới ở dạng Nháp: học viên chưa thấy lớp cho đến khi cô bấm “Mở đăng ký”.',
     filter: {
       label: 'Lọc theo trạng thái',
       current: 'Đang dùng',
@@ -786,7 +845,7 @@ export const vi = {
     title: 'Quyền riêng tư',
     link: 'Quyền riêng tư',
     updated: 'Cập nhật ngày 06/12/2026',
-    back: '← Quay lại',
+    back: 'Quay lại',
     sections: [
       {
         heading: 'Trang này dùng để làm gì',
@@ -894,7 +953,6 @@ export const vi = {
     },
     account: {
       title: 'Tài khoản',
-      name: 'Họ và tên',
       email: 'Email',
       phone: 'Số điện thoại',
       changePassword: 'Đổi mật khẩu',

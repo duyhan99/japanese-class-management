@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CLASS_STATUSES,
+  CLASS_TONES,
+  classTone,
   canDelete,
   canDeleteFee,
   feeOn,
@@ -131,5 +133,12 @@ describe('class fees (AC3.3)', () => {
     expect(parseMonthlyFee('1,5')).toBe('invalid'); // Vietnamese decimal comma: not đồng
     expect(parseMonthlyFee('abc')).toBe('invalid');
     expect(parseMonthlyFee('')).toBe('invalid');
+  });
+});
+
+describe('classTone', () => {
+  it('gives a class the same colour everywhere, whatever the case of its code', () => {
+    expect(classTone('N5-2027-01')).toBe(classTone(' n5-2027-01 '));
+    expect(CLASS_TONES).toContain(classTone('N4-2027-01'));
   });
 });

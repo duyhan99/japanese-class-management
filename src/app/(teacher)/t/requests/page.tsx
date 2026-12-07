@@ -1,6 +1,11 @@
 import Link from 'next/link';
 
-import { ui } from '@/components/ui/styles';
+import { Avatar } from '@/components/shared/avatar';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
+import { PageHeader } from '@/components/shared/page-header';
+import { classToneBg, ui } from '@/components/ui/styles';
+import { classTone } from '@/features/classes/logic';
 import { RequestActions } from '@/features/enrollments/components/request-actions';
 import { activeCounts, listPendingRequests } from '@/features/enrollments/queries';
 import { formatPhone } from '@/features/students/logic';
@@ -19,45 +24,57 @@ export default async function RequestsPage() {
   ]);
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t.intro}</p>
-      </div>
-      <section className={`${ui.card} flex flex-col p-5 md:p-6`}>
-        {requests.length === 0 ? (
-          <p className="py-4 text-muted-foreground">{t.empty}</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-col gap-2 py-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Link href={`/t/students/${r.studentId}`} className="font-semibold">
+    <>
+      <PageHeader ja={vi.ja.requests} title={t.title} intro={t.intro} />
+      {requests.length === 0 ? (
+        <section className={ui.card}>
+          <EmptyState mood="happy" text={t.empty} />
+        </section>
+      ) : (
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {requests.map((r) => (
+            <li key={r.id} className={`${ui.card} ${ui.cardBody}`}>
+              <div className="flex items-center gap-3">
+                <Avatar name={r.fullName} src={null} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link
+                    href={`/t/students/${r.studentId}`}
+                    className="font-bold break-words text-foreground no-underline hover:underline"
+                  >
                     {r.fullName}
                   </Link>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-[13px] text-muted-foreground">
                     {t.sentAt(formatDateTime(r.createdAt))}
+                    {r.phone ? ` · ${formatPhone(r.phone)}` : ''}
                   </span>
                 </div>
-                <p className="text-sm">
-                  <Link href={`/t/classes/${r.classId}`}>
-                    <span className="font-mono">{r.classCode}</span> {r.className}
-                  </Link>
-                  {' · '}
-                  <span className="text-muted-foreground">
-                    {t.seats(counts.get(r.classId) ?? 0, r.capacity)}
+              </div>
+              <Link
+                href={`/t/classes/${r.classId}`}
+                className={`${ui.row} text-foreground no-underline`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-9 w-1.5 flex-none rounded ${classToneBg[classTone(r.classCode)]}`}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{r.className}</span>
+                  <span className="block text-[13px] text-muted-foreground">
+                    {r.classCode} · {t.seats(counts.get(r.classId) ?? 0, r.capacity)}
                   </span>
+                </span>
+                <Icon name="chevronRight" size={18} className="text-muted-foreground" />
+              </Link>
+              {r.note ? (
+                <p className="rounded-control bg-background px-3.5 py-2.5 text-sm">
+                  {t.note(r.note)}
                 </p>
-                {r.phone ? (
-                  <p className="text-sm text-muted-foreground">{formatPhone(r.phone)}</p>
-                ) : null}
-                {r.note ? <p className="text-sm">{t.note(r.note)}</p> : null}
-                <RequestActions requestId={r.id} name={r.fullName} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+              ) : null}
+              <RequestActions requestId={r.id} name={r.fullName} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

@@ -1,0 +1,72 @@
+/**
+ * Mochi, the app's own mascot (design.md 3.2): a rice cake with a leaf, white
+ * sticker outline. Decorative only (aria-hidden). At most one per screen.
+ * Size comes from `className` (e.g. "w-24"); the height follows the 120×104 box.
+ * CSP: attributes and classes only, no inline style.
+ */
+export function Mochi({
+  mood = 'happy',
+  className = 'w-[120px]',
+  bob = false,
+}: {
+  mood?: 'happy' | 'sleep';
+  className?: string;
+  /** Gentle float (off with prefers-reduced-motion). */
+  bob?: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 120 104"
+      aria-hidden="true"
+      focusable="false"
+      className={`block h-auto drop-shadow-mochi ${bob ? 'anim-bob' : ''} ${className}`}
+    >
+      <g fill="#ffffff" stroke="#ffffff" strokeWidth="10" strokeLinejoin="round">
+        <ellipse cx="60" cy="66" rx="50" ry="34" />
+        <path d="M58 30c-6-14 6-24 20-22-2 12-8 20-20 22z" />
+      </g>
+      <path
+        d="M58 30c-6-14 6-24 20-22-2 12-8 20-20 22z"
+        fill="#7DBF6A"
+        stroke="#2F3A36"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="60" cy="66" rx="50" ry="34" fill="#FFFBF2" stroke="#2F3A36" strokeWidth="2.5" />
+      {mood === 'sleep' ? (
+        <>
+          <path
+            d="M38 63q6 5 12 0M70 63q6 5 12 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <ellipse cx="60" cy="75" rx="3" ry="2.4" fill="#2F3A36" />
+          <g className="anim-drift" fill="#4E5A63" fontSize="13" fontWeight="700">
+            <text x="96" y="30">
+              z
+            </text>
+            <text x="106" y="18" fontSize="10">
+              z
+            </text>
+          </g>
+        </>
+      ) : (
+        <>
+          <ellipse cx="44" cy="62" rx="3.2" ry="4.2" fill="#2F3A36" />
+          <ellipse cx="76" cy="62" rx="3.2" ry="4.2" fill="#2F3A36" />
+          <path
+            d="M54 70q3 4 6 0q3 4 6 0"
+            fill="none"
+            stroke="#2F3A36"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      <ellipse cx="34" cy="72" rx="7" ry="4" fill="#F3A6B5" />
+      <ellipse cx="86" cy="72" rx="7" ry="4" fill="#F3A6B5" />
+    </svg>
+  );
+}

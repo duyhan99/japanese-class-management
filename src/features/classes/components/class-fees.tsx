@@ -33,7 +33,7 @@ function DeleteFee({ feeId }: { feeId: string }) {
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="feeId" value={feeId} />
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} h-9 text-danger`}>
+      <button type="submit" disabled={pending} className={`${ui.btnDanger}`}>
         {t.delete}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
@@ -95,7 +95,7 @@ export function ClassFees({
         >
           <h3 className="font-bold">{t.add}</h3>
           <input type="hidden" name="classId" value={classId} />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
             <Field name="amount" label={t.amount} hint={t.amountHint} error={err.amount}>
               {(a) => (
                 <input

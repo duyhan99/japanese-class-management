@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { PageHeader } from '@/components/shared/page-header';
 import { ui } from '@/components/ui/styles';
 import { LocationForm } from '@/features/locations/components/location-form';
 import { requireRole } from '@/lib/auth/session';
@@ -8,14 +7,15 @@ import { vi } from '@/lib/i18n/vi';
 export default async function NewLocationPage() {
   await requireRole('teacher');
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <Link href="/t/locations" className="text-sm">
-        {vi.locations.back}
-      </Link>
-      <h1 className="text-3xl font-bold">{vi.locations.newTitle}</h1>
-      <section className={`${ui.card} p-5 md:p-6`}>
+    <>
+      <PageHeader
+        ja={vi.ja.locations}
+        title={vi.locations.newTitle}
+        back={{ href: '/t/locations', label: vi.locations.back }}
+      />
+      <section className={`${ui.card} ${ui.cardBody} max-w-3xl`}>
         <LocationForm />
       </section>
-    </div>
+    </>
   );
 }

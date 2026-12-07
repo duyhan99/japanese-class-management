@@ -1,12 +1,21 @@
-import { nameInitial } from '@/features/students/logic';
+import { avatarTone, nameInitial, type AvatarTone } from '@/features/students/logic';
 
 const sizes = {
-  sm: 'size-9 text-sm',
+  sm: 'size-10 text-sm',
   md: 'size-11 text-base',
   lg: 'size-20 text-2xl',
+  xl: 'size-24 text-3xl',
 } as const;
 
-/** Avatar image (OD-31) or the name's initial on the primary colour. */
+// design.md 2.1: four pairs, picked from the name so each person keeps a colour.
+const tones: Record<AvatarTone, string> = {
+  sky: 'bg-avatar-sky-bg text-avatar-sky',
+  cream: 'bg-warning-bg text-warning',
+  pink: 'bg-avatar-pink-bg text-avatar-pink',
+  mint: 'bg-success-bg text-success',
+};
+
+/** Avatar image (OD-31) or the name's initial, with the white sticker outline. */
 export function Avatar({
   name,
   src,
@@ -16,7 +25,7 @@ export function Avatar({
   src: string | null;
   size?: keyof typeof sizes;
 }) {
-  const box = `${sizes[size]} flex flex-none items-center justify-center overflow-hidden rounded-full`;
+  const box = `${sizes[size]} flex flex-none items-center justify-center overflow-hidden rounded-full shadow-sticker`;
   if (src) {
     return (
       // The image route needs the user's cookies, which next/image's optimizer does not send.
@@ -25,7 +34,7 @@ export function Avatar({
     );
   }
   return (
-    <span aria-hidden="true" className={`${box} bg-primary font-semibold text-primary-foreground`}>
+    <span aria-hidden="true" className={`${box} font-bold ${tones[avatarTone(name)]}`}>
       {nameInitial(name)}
     </span>
   );

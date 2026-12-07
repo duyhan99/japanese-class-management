@@ -1,20 +1,27 @@
 import Link from 'next/link';
 
 import { StudentHeader } from '@/components/shared/student-header';
+import { Icon } from '@/components/shared/icon';
+import { Mochi } from '@/components/shared/mochi';
+import { BannerScene } from '@/components/shared/scene';
+import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
 import { getMyClasses } from '@/features/enrollments/student-queries';
-import { SessionLine } from '@/features/schedule/components/session-line';
-import { sessionState } from '@/features/schedule/logic';
 import { getMySessions } from '@/features/schedule/student-queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import {
   addLocalDays,
+  formatDateTime,
+  formatLocalDate,
   formatLongDate,
+  isoWeekday,
   formatTime,
+  dayPeriod,
   nowMs,
   todayLocalDate,
+  toLocalDate,
   todayLongDate,
 } from '@/lib/time';
 
@@ -37,72 +44,115 @@ export default async function StudentHomePage() {
     <>
       <StudentHeader
         eyebrow={todayLongDate()}
+        ja={vi.ja.greeting[dayPeriod(now)]}
         title={vi.student.home.greeting(firstName)}
         name={user.displayName}
         avatarSrc={avatarSrc(user.id, user.avatarPath)}
       />
-      <section className="flex flex-col gap-2 rounded-[1.25rem] bg-brand p-5">
-        <p className="text-[13px] font-semibold tracking-wide text-brand-ink uppercase">
-          {vi.student.home.nextSessionTitle}
-        </p>
-        {next ? (
-          <>
-            <p className="text-xl font-bold text-foreground">
-              {formatLongDate(next.startAt)} · {formatTime(next.startAt)}–{formatTime(next.endAt)}
-            </p>
-            <p className="text-foreground">
-              {next.classCode} · {next.className}
-              {next.topic ? ` · ${next.topic}` : ''}
-            </p>
-            <p className="text-brand-ink">
-              {next.locationAddress
-                ? `${next.locationName} – ${next.locationAddress}`
-                : next.locationName}
-              {next.locationMapUrl ? (
-                <>
-                  {' · '}
-                  <a href={next.locationMapUrl} target="_blank" rel="noopener noreferrer">
-                    {vi.student.schedule.map}
-                  </a>
-                </>
-              ) : null}
-            </p>
-          </>
-        ) : (
-          <p className="text-foreground">{vi.student.home.nextSessionEmpty}</p>
-        )}
-        <Link href="/s/schedule" className={`${ui.btnSecondary} self-start no-underline`}>
-          {vi.student.home.seeSchedule}
-        </Link>
+      <section
+        aria-labelledby="next"
+        className="relative overflow-hidden rounded-hero bg-brand-soft shadow-lift"
+      >
+        <div className="absolute inset-x-0 bottom-0 h-24 sm:inset-y-0 sm:h-auto">
+          <BannerScene />
+        </div>
+        <Mochi
+          mood={next ? 'happy' : 'sleep'}
+          bob
+          className="absolute right-4 bottom-2 w-16 sm:right-6 sm:w-24"
+        />
+        <div className="relative flex flex-col gap-2 p-5 pb-28 sm:p-6 sm:pr-36">
+          <p
+            id="next"
+            className="self-start rounded-full bg-card px-3 py-1 text-[13px] font-bold text-brand-ink shadow-sticker"
+          >
+            {vi.student.home.nextSessionTitle}
+          </p>
+          {next ? (
+            <>
+              <p className="text-2xl font-bold text-foreground">
+                {formatTime(next.startAt)}–{formatTime(next.endAt)}
+              </p>
+              <p className="font-semibold text-foreground">{formatLongDate(next.startAt)}</p>
+              <p className="text-foreground">
+                {next.classCode} · {next.className}
+                {next.topic ? ` · ${next.topic}` : ''}
+              </p>
+              <p className="flex items-start gap-1.5 text-sm text-foreground">
+                <Icon name="pin" size={16} className="mt-0.5 flex-none" />
+                <span>
+                  {next.locationAddress
+                    ? `${next.locationName} – ${next.locationAddress}`
+                    : next.locationName}
+                  {next.locationMapUrl ? (
+                    <>
+                      {' · '}
+                      <a href={next.locationMapUrl} target="_blank" rel="noopener noreferrer">
+                        {vi.student.schedule.map}
+                      </a>
+                    </>
+                  ) : null}
+                </span>
+              </p>
+            </>
+          ) : (
+            <p className="text-foreground">{vi.student.home.nextSessionEmpty}</p>
+          )}
+          <Link href="/s/schedule" className={`${ui.btnSecondary} mt-1 self-start`}>
+            <Icon name="calendar" size={18} />
+            {vi.student.home.seeSchedule}
+          </Link>
+        </div>
       </section>
       {later.length ? (
-        <section aria-labelledby="later" className={`${ui.card} flex flex-col gap-1 p-5`}>
-          <h2 id="later" className="text-lg font-bold">
+        <section aria-labelledby="later" className={`${ui.card} ${ui.cardBody}`}>
+          <h2 id="later" className={ui.cardTitle}>
             {vi.student.home.later}
           </h2>
-          <ul className="divide-y divide-border">
-            {later.map((s) => (
-              <li key={s.id}>
-                <SessionLine
-                  startAt={s.startAt}
-                  endAt={s.endAt}
-                  originalStartAt={s.originalStartAt}
-                  state={sessionState(s, now)}
-                  cancelReason={s.cancelReason}
-                  topic={s.topic}
-                  locationName={s.locationName}
-                  locationMapUrl={s.locationMapUrl}
-                  classLabel={multipleClasses ? `${s.classCode} · ${s.className}` : undefined}
-                  showDate
-                />
-              </li>
-            ))}
+          <ul className="flex flex-col gap-2">
+            {later.map((s) => {
+              const day = toLocalDate(s.startAt);
+              return (
+                <li key={s.id} className={ui.row}>
+                  <span
+                    aria-hidden="true"
+                    className="flex w-12 flex-none flex-col items-center rounded-control bg-brand-soft py-1.5 text-brand-ink"
+                  >
+                    <b className="text-lg leading-none">{formatLocalDate(day).slice(0, 2)}</b>
+                    <span className="text-[11px]">
+                      {vi.schedule.weekdaysShort[isoWeekday(day)]}
+                    </span>
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="sr-only">{formatLongDate(s.startAt)}</span>
+                    <b>
+                      {formatTime(s.startAt)}–{formatTime(s.endAt)}
+                    </b>
+                    <span className="text-[13px] text-muted-foreground">
+                      {[
+                        multipleClasses ? `${s.classCode} · ${s.className}` : null,
+                        s.locationName,
+                        s.topic,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                    {s.originalStartAt ? (
+                      <span className="text-[13px] text-muted-foreground">
+                        {vi.schedule.rescheduledFrom(formatDateTime(s.originalStartAt))}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
-      <section className={`${ui.card} flex flex-col gap-3 p-5`}>
-        <p>{vi.student.home.myClasses(active)}</p>
-        <Link href="/s/classes" className={`${ui.btnSoft} self-start no-underline`}>
+      <section className={`${ui.card} flex items-center gap-4 p-5`}>
+        <StickerIcon name="book" tone="cream" tilt={1} />
+        <p className="min-w-0 flex-1">{vi.student.home.myClasses(active)}</p>
+        <Link href="/s/classes" className={ui.btnSoft}>
           {vi.student.home.seeClasses}
         </Link>
       </section>

@@ -105,7 +105,7 @@ test('teacher creates monthly tuition and records a payment', async ({ page }, t
   const row = page
     .getByRole('listitem')
     .filter({ hasText: 'Nguyễn Thị Mai' })
-    .filter({ hasText: 'Hạn' });
+    .filter({ hasText: /Hạn \d/ });
   await expect(row.getByText('Chưa đóng').or(row.getByText('Quá hạn'))).toBeVisible();
   await row.getByText('Ghi nhận đã đóng').click();
   await row.getByLabel('Mã giao dịch / ghi chú chuyển khoản').fill('CK 0001');

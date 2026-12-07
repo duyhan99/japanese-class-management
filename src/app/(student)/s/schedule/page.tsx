@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/shared/empty-state';
+import { Icon } from '@/components/shared/icon';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
 import { SessionLine } from '@/features/schedule/components/session-line';
@@ -9,6 +11,7 @@ import { vi } from '@/lib/i18n/vi';
 import {
   addLocalDays,
   formatLocalDate,
+  isoWeekday,
   nowMs,
   toLocalDate,
   todayLocalDate,
@@ -52,6 +55,7 @@ export default async function StudentSchedulePage() {
     <>
       <StudentHeader
         eyebrow={todayLongDate()}
+        ja={vi.ja.schedule}
         title={t.title}
         name={user.displayName}
         avatarSrc={avatarSrc(user.id, user.avatarPath)}
@@ -63,27 +67,46 @@ export default async function StudentSchedulePage() {
           {t.upcoming}
         </h2>
         {upcoming.length === 0 ? (
-          <p className="text-muted-foreground">{t.upcomingEmpty}</p>
+          <section className={ui.card}>
+            <EmptyState compact text={t.upcomingEmpty} />
+          </section>
         ) : (
           groupBy(upcoming, (s) => toLocalDate(s.startAt)).map(([day, list]) => (
-            <div key={day} className={`${ui.card} flex flex-col px-5 py-2`}>
-              <h3 className={`pt-2 font-bold ${day === today ? 'text-primary' : ''}`}>
-                {weekdayVi(day)}, {formatLocalDate(day)}
-              </h3>
-              <ul className="divide-y divide-border">
-                {list.map((s) => (
-                  <li key={s.id}>{line(s, false)}</li>
-                ))}
-              </ul>
+            <div key={day} className={`${ui.card} flex gap-4 p-4 sm:p-5`}>
+              <span
+                aria-hidden="true"
+                className={`flex w-14 flex-none flex-col items-center self-start rounded-control py-2 ${
+                  day === today
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-brand-soft text-brand-ink'
+                }`}
+              >
+                <b className="text-xl leading-none">{formatLocalDate(day).slice(0, 2)}</b>
+                <span className="text-xs">{vi.schedule.weekdaysShort[isoWeekday(day)]}</span>
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <h3 className={`font-bold ${day === today ? 'text-primary' : ''}`}>
+                  {weekdayVi(day)}, {formatLocalDate(day)}
+                  {day === today ? ` · ${vi.schedule.teacher.today}` : ''}
+                </h3>
+                <ul className="divide-y divide-border">
+                  {list.map((s) => (
+                    <li key={s.id}>{line(s, false)}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))
         )}
       </section>
 
       {past.length ? (
-        <details className={`${ui.card} px-5 py-3`}>
-          <summary className="cursor-pointer font-bold">{t.past}</summary>
-          <ul className="divide-y divide-border">
+        <details className={`${ui.card} group`}>
+          <summary className={ui.summary}>
+            {t.past}
+            <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+          </summary>
+          <ul className="divide-y divide-border px-5 pb-3 md:px-6">
             {past.map((s) => (
               <li key={s.id}>{line(s, true)}</li>
             ))}

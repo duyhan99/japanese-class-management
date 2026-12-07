@@ -10,7 +10,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(43);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the owner). Fixed UUIDs:
@@ -97,6 +97,12 @@ select lives_ok(
   $$update public.profiles set must_change_password = true, display_name = 'Học viên A2'
     where id = 'f2222222-2222-4222-8222-222222222222'$$,
   'teacher: resets a student''s password flag and name'
+);
+select results_eq(
+  $$update public.profiles set display_name = 'Cô Hana'
+    where id = 'f1111111-1111-4111-8111-111111111111' returning display_name$$,
+  $$values ('Cô Hana'::text)$$,
+  'teacher: renames own display name'
 );
 select throws_ok(
   $$update public.profiles set role = 'teacher' where id = 'f2222222-2222-4222-8222-222222222222'$$,

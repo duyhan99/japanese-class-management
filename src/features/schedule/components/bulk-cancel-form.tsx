@@ -68,7 +68,7 @@ export function BulkCancelForm({
           />
         )}
       </Field>
-      <button type="submit" disabled={pending} className={`${ui.btnSecondary} self-start`}>
+      <button type="submit" disabled={pending} className={`${ui.btnDanger} self-start`}>
         {pending ? t.submitting : t.submit}
       </button>
       <FormMessage state={state} />

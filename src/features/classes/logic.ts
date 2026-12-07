@@ -155,3 +155,13 @@ export function feeTimeline<T extends Pick<ClassFee, 'effectiveFrom'>>(
 export function canDeleteFee(effectiveFrom: LocalDate, today: LocalDate): boolean {
   return effectiveFrom > today;
 }
+
+export const CLASS_TONES = ['aqua', 'gold', 'sky', 'pink'] as const;
+export type ClassTone = (typeof CLASS_TONES)[number];
+
+/** Colour of a class on calendars and cards (design.md 2.1), fixed by its code. */
+export function classTone(code: string): ClassTone {
+  let h = 0;
+  for (const ch of code.trim().toUpperCase()) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return CLASS_TONES[h % CLASS_TONES.length] ?? 'aqua';
+}

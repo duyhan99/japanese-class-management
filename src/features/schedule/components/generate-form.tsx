@@ -63,7 +63,7 @@ export function GenerateForm({
       <FormMessage state={state} />
       {preview && preview.rows.length ? (
         <>
-          <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-xl border border-border px-3">
+          <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-control border border-border px-3">
             {preview.rows.map((r) => (
               <li
                 key={`${r.date}-${r.time}`}

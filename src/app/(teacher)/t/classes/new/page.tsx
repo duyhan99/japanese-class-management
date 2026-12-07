@@ -1,5 +1,5 @@
-import Link from 'next/link';
-
+import { Mochi } from '@/components/shared/mochi';
+import { PageHeader } from '@/components/shared/page-header';
 import { ui } from '@/components/ui/styles';
 import { ClassForm } from '@/features/classes/components/class-form';
 import { locationOptions } from '@/features/classes/queries';
@@ -9,14 +9,22 @@ import { vi } from '@/lib/i18n/vi';
 export default async function NewClassPage() {
   const [, locations] = await Promise.all([requireRole('teacher'), locationOptions()]);
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <Link href="/t/classes" className="text-sm">
-        {vi.classes.back}
-      </Link>
-      <h1 className="text-3xl font-bold">{vi.classes.newTitle}</h1>
-      <section className={`${ui.card} p-5 md:p-6`}>
-        <ClassForm locations={locations} />
-      </section>
-    </div>
+    <>
+      <PageHeader
+        ja={vi.ja.classes}
+        title={vi.classes.newTitle}
+        intro={vi.classes.newIntro}
+        back={{ href: '/t/classes', label: vi.classes.back }}
+      />
+      <div className="flex flex-wrap items-start gap-4">
+        <section className={`${ui.card} ${ui.cardBody} flex-[3_1_460px]`}>
+          <ClassForm locations={locations} />
+        </section>
+        <aside className={`${ui.cardTip} flex flex-[2_1_280px] items-start gap-4 p-5 md:p-6`}>
+          <Mochi className="w-16 flex-none" />
+          <p className="text-sm">{vi.classes.newTip}</p>
+        </aside>
+      </div>
+    </>
   );
 }

@@ -9,6 +9,8 @@ import { createClient } from '@/lib/supabase/server';
 import { runSafely } from '@/lib/server/safe-action';
 
 import { BAN_FOREVER, generateTempPassword } from './logic';
+import { myNameSchema } from '@/features/students/schemas';
+
 import { profileIdSchema, setActiveSchema } from './schemas';
 
 /**
@@ -123,4 +125,38 @@ export async function setStudentActive(
   formData: FormData,
 ): Promise<AccountActionState> {
   return runSafely('setStudentActive', unexpected, () => setStudentActiveImpl(formData));
+}
+
+// ---------------------------------------------------------------------------
+// Teacher's own display name (session client: RLS lets the teacher update
+// profiles, the column grant limits it to display_name & co.; no admin key).
+// ---------------------------------------------------------------------------
+
+export type NameActionState = { ok: boolean; message: string | null; error?: string };
+
+async function updateMyDisplayNameImpl(
+  _prev: NameActionState,
+  formData: FormData,
+): Promise<NameActionState> {
+  const user = await getActiveTeacher();
+  if (!user) return notAllowed;
+  const parsed = myNameSchema.safeParse(formData.get('displayName') ?? '');
+  if (!parsed.success) return { ok: false, message: null, error: vi.teacher.account.nameError };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('profiles')
+    .update({ display_name: parsed.data })
+    .eq('id', user.id);
+  if (error) return unexpected;
+  revalidatePath('/t', 'layout');
+  return { ok: true, message: vi.teacher.account.saved };
+}
+
+export async function updateMyDisplayName(
+  prev: NameActionState,
+  formData: FormData,
+): Promise<NameActionState> {
+  return runSafely('updateMyDisplayName', unexpected, () =>
+    updateMyDisplayNameImpl(prev, formData),
+  );
 }

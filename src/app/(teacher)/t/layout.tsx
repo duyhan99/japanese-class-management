@@ -1,55 +1,69 @@
 import Link from 'next/link';
 
+import { Avatar } from '@/components/shared/avatar';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { Icon } from '@/components/shared/icon';
 import { TeacherNav } from '@/components/shared/teacher-nav';
+import { avatarSrc } from '@/features/students/logic';
 import { signOut } from '@/features/auth/actions';
 import { CHANGE_PASSWORD_PATH } from '@/features/auth/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+
+const accountButton =
+  'flex min-h-11 flex-1 items-center justify-center rounded-[10px] bg-card px-2 text-[13px] font-semibold no-underline hover:bg-brand-soft';
 
 // AC2.2: a student (or anyone not an active teacher) is redirected away from /t/*.
 // The database denies the same operations independently (RLS).
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole('teacher');
 
-  return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <nav
-        aria-label={vi.teacher.nav.label}
-        className="flex flex-col gap-3 border-b border-border bg-card px-4 py-4 md:w-60 md:flex-none md:border-r md:border-b-0 md:py-6"
+  const account = (
+    <div className="flex flex-col gap-2 rounded-2xl bg-background p-3">
+      <Link
+        href="/t/account"
+        aria-label={`${user.displayName} · ${vi.teacher.account.open}`}
+        className="flex min-h-11 items-center gap-2.5 rounded-[10px] p-1 text-foreground no-underline hover:bg-card"
       >
-        <div className="flex items-center gap-2.5 px-2 md:pb-4">
-          <div
-            aria-hidden="true"
-            className="font-jp flex size-9 items-center justify-center rounded-lg bg-brand font-medium text-brand-ink"
-          >
-            日
-          </div>
-          <p className="text-[15px] leading-tight font-bold">{vi.teacher.brand}</p>
-        </div>
-        <TeacherNav />
-        <div className="mt-auto hidden flex-col gap-1 px-2 pt-6 text-sm md:flex">
-          <p className="truncate font-semibold">{user.displayName}</p>
-          <Link href={CHANGE_PASSWORD_PATH} className="text-primary underline">
-            {vi.teacher.nav.changePassword}
-          </Link>
-          <form action={signOut}>
-            <button type="submit" className="text-primary underline">
-              {vi.auth.signOut}
-            </button>
-          </form>
-        </div>
-      </nav>
-      <main className="min-w-0 flex-1 px-5 py-7 md:px-10 md:py-8">{children}</main>
-      <div className="flex gap-5 px-5 pb-6 text-sm md:hidden">
-        <Link href={CHANGE_PASSWORD_PATH} className="text-primary underline">
+        <Avatar name={user.displayName} src={avatarSrc(user.id, user.avatarPath)} size="sm" />
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="truncate text-sm font-bold">{user.displayName}</span>
+          <span className="text-xs text-muted-foreground">{vi.teacher.role}</span>
+        </span>
+        <Icon name="chevronRight" size={16} className="text-muted-foreground" />
+      </Link>
+      <div className="flex gap-1.5">
+        <Link href={CHANGE_PASSWORD_PATH} className={`${accountButton} text-foreground`}>
           {vi.teacher.nav.changePassword}
         </Link>
-        <form action={signOut}>
-          <button type="submit" className="text-primary underline">
+        <form action={signOut} className="flex flex-1">
+          <button type="submit" className={`${accountButton} text-danger`}>
             {vi.auth.signOut}
           </button>
         </form>
       </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-dvh flex-col md:flex-row">
+      <div className="border-b border-border bg-card md:w-62 md:flex-none md:border-r md:border-b-0">
+        <nav
+          aria-label={vi.teacher.nav.label}
+          className="flex flex-col gap-4 px-3.5 py-4 md:sticky md:top-0 md:max-h-dvh md:min-h-dvh md:gap-6 md:overflow-y-auto md:py-5.5"
+        >
+          <div className="flex items-center gap-2.5 px-1.5">
+            <BrandLogo />
+            <p className="text-base leading-tight font-bold">{vi.teacher.brand}</p>
+          </div>
+          <TeacherNav />
+          <div className="mt-auto hidden md:block">{account}</div>
+        </nav>
+      </div>
+      <main className="min-w-0 flex-1 px-5 pt-7 pb-10 md:px-10 md:pt-8 md:pb-14">
+        <div className="mx-auto flex max-w-[1080px] flex-col gap-6">{children}</div>
+      </main>
+      <div className="px-5 pb-6 md:hidden">{account}</div>
     </div>
   );
 }
