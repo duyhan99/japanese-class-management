@@ -62,6 +62,7 @@ export default async function StudentHomePage() {
         <Mochi
           mood={next ? 'happy' : 'sleep'}
           bob
+          wave
           className="absolute right-4 bottom-2 w-16 sm:right-6 sm:w-24"
         />
         <div className="relative flex flex-col gap-2 p-5 pb-28 sm:p-6 sm:pr-36">

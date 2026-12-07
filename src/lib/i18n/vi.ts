@@ -288,7 +288,7 @@ export const vi = {
     back: 'Danh sách tài liệu',
     newTitle: 'Thêm tài liệu',
     detailTitle: 'Tài liệu',
-    published: 'Đã công bố',
+    published: 'Đã tải lên',
     draft: 'Nháp',
     noClass: 'Chưa chia sẻ cho lớp nào',
     open: 'Mở',
@@ -321,9 +321,9 @@ export const vi = {
     publishForm: {
       publish: 'Công bố',
       unpublish: 'Ẩn khỏi học viên',
-      published: 'Đã công bố: học viên của các lớp được chia sẻ thấy tài liệu này.',
+      published: 'Đã tải lên: học viên của các lớp được chia sẻ thấy tài liệu này.',
       draft: 'Nháp: học viên chưa thấy tài liệu này.',
-      donePublished: 'Đã công bố tài liệu.',
+      donePublished: 'Đã tải lên cho học viên.',
       doneDraft: 'Đã ẩn tài liệu khỏi học viên.',
     },
     remove: {
@@ -984,7 +984,8 @@ export const vi = {
       account: 'Tôi',
     },
     home: {
-      greeting: (name: string) => `Chào ${name}`,
+      // The Japanese greeting (こんばんは…) sits just above: no "Chào" twice.
+      greeting: (name: string) => `${name} さん`,
       nextSessionTitle: 'Buổi học tiếp theo',
       nextSessionEmpty: 'Lịch học sẽ hiển thị ở đây khi cô giáo xếp lớp cho bạn.',
       seeSchedule: 'Xem lịch học',

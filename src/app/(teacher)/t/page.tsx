@@ -102,7 +102,7 @@ export default async function TeacherDashboardPage() {
       <section className="relative min-h-55 overflow-hidden rounded-[26px] bg-brand">
         <BannerScene season={seasonOf(today)} />
         <div className="absolute right-32 bottom-4 hidden lg:block">
-          <Mochi className="w-25" />
+          <Mochi wave className="w-25" />
         </div>
         <div className="relative m-4 flex max-w-[470px] flex-col gap-2 rounded-card bg-card px-6 py-5.5 shadow-float md:m-6">
           <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
