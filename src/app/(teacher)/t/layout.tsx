@@ -52,11 +52,14 @@ export default async function TeacherLayout({ children }: { children: React.Reac
           aria-label={vi.teacher.nav.label}
           className="flex flex-col gap-4 px-3.5 py-4 md:sticky md:top-0 md:max-h-dvh md:min-h-dvh md:gap-6 md:overflow-y-auto md:py-5.5"
         >
-          <div className="flex items-center gap-2.5 px-1.5">
-            <BrandLogo />
-            <p className="text-base leading-tight font-bold">{vi.teacher.brand}</p>
-          </div>
-          <TeacherNav />
+          <TeacherNav
+            brand={
+              <div className="flex min-w-0 items-center gap-2.5 px-1.5">
+                <BrandLogo />
+                <p className="text-base leading-tight font-bold">{vi.teacher.brand}</p>
+              </div>
+            }
+          />
           <div className="mt-auto hidden md:block">{account}</div>
         </nav>
       </div>

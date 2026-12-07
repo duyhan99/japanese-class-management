@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useId, useState } from 'react';
 
 import { vi } from '@/lib/i18n/vi';
 
@@ -53,41 +54,83 @@ const items: { href: string; label: string; ja: string; icon: IconName; exact: b
   },
 ];
 
-/** Sidebar menu (design.md 3.1 nav-item); a scrolling row on small screens. */
-export function TeacherNav() {
+/**
+ * Sidebar menu (design.md 3.1 nav-item). On phones the list collapses behind a
+ * menu button next to the brand that shows the current page; it closes again
+ * when the page changes (the open state is remembered per pathname).
+ */
+export function TeacherNav({ brand }: { brand: React.ReactNode }) {
   const pathname = usePathname();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const listId = useId();
+  const isActive = (item: (typeof items)[number]) =>
+    item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const current = items.find(isActive);
   return (
-    <ul className="-mx-1 flex flex-row gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:p-0">
-      {items.map((item) => {
-        const active = item.exact
-          ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <li key={item.href} className="flex-none">
-            <Link
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={`flex h-11 items-center gap-3 rounded-row px-3 text-[15px] whitespace-nowrap no-underline ${
-                active
-                  ? 'bg-brand-soft font-bold text-primary'
-                  : 'font-medium text-foreground hover:bg-background'
-              }`}
-            >
-              <Icon name={item.icon} />
-              <span className="md:flex-1">{item.label}</span>
-              <span
-                lang="ja"
-                aria-hidden="true"
-                className={`font-jp hidden text-xs font-medium md:inline ${
-                  active ? 'text-primary' : 'text-muted-foreground'
+    <div
+      className="flex flex-col gap-3 md:gap-6"
+      onKeyDown={(ev) => {
+        if (ev.key === 'Escape') setOpenAt(null);
+      }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        {brand}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-label={open ? vi.teacher.nav.close : vi.teacher.nav.open}
+          onClick={() => setOpenAt(open ? null : pathname)}
+          className={`flex h-11 min-w-0 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold md:hidden ${
+            open ? 'bg-brand-soft text-primary' : 'bg-card text-foreground'
+          }`}
+        >
+          {current ? (
+            <>
+              <Icon name={current.icon} size={18} />
+              <span className="truncate">{current.label}</span>
+            </>
+          ) : null}
+          <Icon name={open ? 'close' : 'menu'} size={18} />
+        </button>
+      </div>
+      <ul
+        id={listId}
+        className={`${open ? 'grid' : 'hidden'} grid-cols-2 gap-1 md:flex md:flex-col`}
+      >
+        {items.map((item) => {
+          const active = isActive(item);
+          return (
+            <li key={item.href} className="min-w-0">
+              <Link
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setOpenAt(null)}
+                className={`flex h-11 items-center gap-3 rounded-row px-3 text-[15px] no-underline ${
+                  active
+                    ? 'bg-brand-soft font-bold text-primary'
+                    : 'font-medium text-foreground hover:bg-background'
                 }`}
               >
-                {item.ja}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                <Icon name={item.icon} />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                <span
+                  lang="ja"
+                  aria-hidden="true"
+                  className={`font-jp hidden text-xs font-medium md:inline ${
+                    active ? 'text-primary' : 'text-muted-foreground'
+                  }`}
+                >
+                  {item.ja}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

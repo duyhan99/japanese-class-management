@@ -90,6 +90,8 @@ export const vi = {
   teacher: {
     nav: {
       label: 'Menu giáo viên',
+      open: 'Mở menu',
+      close: 'Đóng menu',
       dashboard: 'Tổng quan',
       students: 'Học viên',
       classes: 'Lớp học',

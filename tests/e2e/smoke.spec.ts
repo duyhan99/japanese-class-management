@@ -36,6 +36,9 @@ test('teacher signs in and lands on the teacher dashboard', async ({ page }) => 
   await signIn(page, TEACHER);
   await expect(page).toHaveURL(/\/t$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan' })).toBeVisible();
+  // Phones: the teacher menu is collapsed behind a button (desktop: always shown).
+  const menu = page.getByRole('button', { name: 'Mở menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'Học viên', exact: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Học viên' })).toBeVisible();
   await expect(page.getByText('Nguyễn Thị Mai')).toBeVisible();
