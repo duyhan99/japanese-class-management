@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   assignmentState,
+  attachmentObjectPath,
   checkSubmissionFile,
   formatScore,
+  isAttachmentPathOf,
   isSubmissionPathOf,
   nextStatuses,
+  parseLinks,
   parseScore,
   submissionObjectPath,
   SUBMISSION_MAX_BYTES,
@@ -81,5 +84,31 @@ describe('scores', () => {
   it('formats with a comma', () => {
     expect(formatScore(8.5)).toBe('8,5');
     expect(formatScore(10)).toBe('10');
+  });
+});
+
+describe('exercise attachments', () => {
+  const id = '11111111-2222-4333-8444-555555555555';
+
+  it('builds a safe object path under the attachment id', () => {
+    const path = attachmentObjectPath(id, 'Đề bài 5 (Minna).pdf');
+    expect(path).toBe(`${id}/De-bai-5-Minna.pdf`);
+    expect(isAttachmentPathOf(id, path)).toBe(true);
+  });
+
+  it('refuses paths of another attachment or with traversal', () => {
+    expect(isAttachmentPathOf(id, `99999999-2222-4333-8444-555555555555/x.pdf`)).toBe(false);
+    expect(isAttachmentPathOf(id, `${id}/../x.pdf`)).toBe(false);
+    expect(isAttachmentPathOf(id, `${id}/a/b.pdf`)).toBe(false);
+  });
+
+  it('parses links one per line', () => {
+    expect(parseLinks('')).toEqual({ ok: true, urls: [] });
+    expect(parseLinks(' https://a.example/x \n\nhttps://b.example\nhttps://a.example/x')).toEqual({
+      ok: true,
+      urls: ['https://a.example/x', 'https://b.example'],
+    });
+    expect(parseLinks('http://a.example')).toEqual({ ok: false });
+    expect(parseLinks('https://a.example\njavascript:alert(1)')).toEqual({ ok: false });
   });
 });

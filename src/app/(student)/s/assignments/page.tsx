@@ -10,7 +10,7 @@ import { getMyAssignments, type MyAssignment } from '@/features/assignments/quer
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { formatDateTime, nowMs, todayLongDate } from '@/lib/time';
+import { formatDate, nowMs, todayLongDate } from '@/lib/time';
 
 const t = vi.student.assignments;
 
@@ -74,7 +74,7 @@ function Item({ a, now, showClass }: { a: MyAssignment; now: number; showClass: 
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="font-bold break-words">{a.title}</span>
           <span className="text-sm text-muted-foreground">
-            {[showClass ? a.classCode : null, a.dueAt ? t.due(formatDateTime(a.dueAt)) : t.noDue]
+            {[showClass ? a.classCode : null, a.dueAt ? t.due(formatDate(a.dueAt)) : t.noDue]
               .filter(Boolean)
               .join(' · ')}
           </span>

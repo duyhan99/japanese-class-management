@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useRef, useState, useTransition } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
@@ -10,6 +10,8 @@ import { vi } from '@/lib/i18n/vi';
 
 import { createAssignment, updateAssignment } from '../actions';
 import { formatScore } from '../logic';
+import { AttachmentFields } from './attachment-fields';
+import { countLines, uploadAttachments } from './upload-attachments';
 
 const f = vi.assignments.form;
 
@@ -21,7 +23,6 @@ export type AssignmentFormValues = {
   title: string;
   instructions: string | null;
   dueDate: string;
-  dueTime: string;
   maxScore: number | null;
 };
 
@@ -40,7 +41,30 @@ export function AssignmentForm({
     editing ? updateAssignment : createAssignment,
     initialFormState,
   );
-  const err = state.fieldErrors ?? {};
+  const [, startTransition] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const busy = pending || progress !== null;
+  const err: Record<string, string | undefined> = {
+    ...(state.fieldErrors ?? {}),
+    ...(uploadError ? { files: uploadError } : {}),
+  };
+
+  // Creating: exercise files go to Storage first, then the form is sent.
+  async function submit(fd: FormData) {
+    setUploadError(null);
+    const files = Array.from(fileRef.current?.files ?? []);
+    const outcome = await uploadAttachments(
+      files,
+      countLines(String(fd.get('links') ?? '')),
+      (i, n) => setProgress(vi.assignments.attachments.uploading(i, n)),
+    );
+    setProgress(null);
+    if (!outcome.ok) return setUploadError(outcome.message);
+    fd.set('attachments', outcome.json);
+    startTransition(() => action(fd));
+  }
   const val = (k: string, fallback?: string | null) => state.values?.[k] ?? fallback ?? '';
   const [scoring, setScoring] = useState<'scored' | 'feedback'>(
     (state.values?.scoring as 'scored' | 'feedback' | undefined) ??
@@ -48,7 +72,7 @@ export function AssignmentForm({
   );
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-5">
+    <form action={editing ? action : submit} noValidate className="flex flex-col gap-5">
       {assignment ? (
         <>
           <input type="hidden" name="assignmentId" value={assignment.id} />
@@ -106,28 +130,20 @@ export function AssignmentForm({
         )}
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="dueDate" label={f.dueDate} hint={f.dueHint} error={err.dueDate}>
-          {(a) => (
-            <input
-              {...a}
-              type="date"
-              defaultValue={val('dueDate', assignment?.dueDate)}
-              className={ui.input}
-            />
-          )}
-        </Field>
-        <Field name="dueTime" label={f.dueTime} error={err.dueTime}>
-          {(a) => (
-            <input
-              {...a}
-              type="time"
-              defaultValue={val('dueTime', assignment?.dueTime)}
-              className={ui.input}
-            />
-          )}
-        </Field>
-      </div>
+      {editing ? null : (
+        <AttachmentFields fileRef={fileRef} errors={err} defaultLinks={val('links')} />
+      )}
+
+      <Field name="dueDate" label={f.dueDate} hint={f.dueHint} error={err.dueDate}>
+        {(a) => (
+          <input
+            {...a}
+            type="date"
+            defaultValue={val('dueDate', assignment?.dueDate)}
+            className={`${ui.input} max-w-60`}
+          />
+        )}
+      </Field>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1.5 text-sm font-semibold">{f.scoring}</legend>
@@ -174,8 +190,8 @@ export function AssignmentForm({
         </label>
       )}
 
-      <button type="submit" disabled={pending} className={`${ui.btnPrimary} self-start`}>
-        {editing ? (pending ? f.saving : f.save) : pending ? f.creating : f.create}
+      <button type="submit" disabled={busy} className={`${ui.btnPrimary} self-start`}>
+        {editing ? (pending ? f.saving : f.save) : (progress ?? (pending ? f.creating : f.create))}
       </button>
       <FormMessage state={state} />
     </form>

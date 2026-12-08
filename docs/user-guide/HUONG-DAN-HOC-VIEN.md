@@ -50,13 +50,14 @@ Lớp học online có nút **Vào lớp online** ở Trang chủ. Nút hiện t
 ## 5. Bài tập
 
 1. Vào tab **Bài tập**. Bài **Cần làm** ở trên cùng; Trang chủ cũng nhắc khi bạn có bài cần nộp.
-2. Bấm vào bài để xem **yêu cầu** và **hạn nộp**.
+2. Bấm vào bài để xem **yêu cầu** và **hạn nộp**. Nếu có **Đề bài**, bấm **file** để tải về hoặc bấm **link** để mở, rồi làm bài.
 3. Chọn **file bài làm**: ảnh chụp vở (JPG, PNG, HEIC), PDF, Word hoặc ghi âm (MP3, M4A). Tối đa **5 file**, mỗi file nhỏ hơn **10 MB**. Có thể viết **lời nhắn cho cô**, hoặc viết bài ngắn ngay trong lời nhắn.
 4. Bấm **Nộp bài** và chờ dòng "Đã nộp bài".
 
 Thêm vài điều cần biết:
 - **Nộp lại:** khi bài còn mở, bạn nộp lại được. Bài mới thay bài cũ; bỏ dấu **Giữ file này** ở file cũ nào không muốn giữ.
-- **Quá hạn** vẫn nộp được, nhưng bài bị đánh dấu **Nộp muộn**.
+- Hạn nộp tính **đến hết ngày** ghi trên bài. **Quá hạn** vẫn nộp được, nhưng bài bị đánh dấu **Nộp muộn**.
+- Bài tập làm trong sách giáo khoa thì cô dặn trên lớp, không có trên trang web.
 - Khi cô **đóng bài**, bạn không nộp được nữa nhưng vẫn xem được bài đã nộp.
 - Chỉ bạn và cô giáo xem được bài của bạn.
 

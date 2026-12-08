@@ -2,7 +2,7 @@ name: Backup (production)
 
 # OD-18 / OPS-02 / OPS-03. Every day: an encrypted dump of the production
 # database (roles, schema, data, migration history). On the 1st of the month
-# (or when run by hand with "files"): also every Storage file (avatars, materials, submissions).
+# (or when run by hand with "files"): also every Storage file (avatars, materials, assignments, submissions).
 # Kept as a workflow artifact for 90 days (the GitHub maximum). Read-only
 # towards production. Check it with the "Restore drill" workflow.
 #
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       files:
-        description: 'Also copy Storage files (avatars, materials, submissions)'
+        description: 'Also copy Storage files (avatars, materials, assignments, submissions)'
         type: boolean
         default: false
 
@@ -89,8 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$WANT_FILES" = "true" ] || [ "$(date -u +%d)" = "01" ]; then
-            # One folder per bucket: avatars, materials (Phase 8b), submissions (Phase 8c).
-            for bucket in avatars materials submissions; do
+            # One folder per bucket: avatars, materials (Phase 8b), assignments + submissions (Phase 8c).
+            for bucket in avatars materials assignments submissions; do
               mkdir -p "$DIR/storage/$bucket"
               npx supabase storage cp -r "ss:///$bucket" "$DIR/storage/$bucket" --linked --experimental > /dev/null
             done

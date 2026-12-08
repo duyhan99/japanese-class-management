@@ -3,7 +3,8 @@
  * The Storage bucket `submissions` enforces the same type and size limits.
  */
 
-import { extensionOf } from '@/features/materials/logic';
+import { isHttpsUrl } from '@/features/locations/logic';
+import { extensionOf, safeObjectName } from '@/features/materials/logic';
 
 export const ASSIGNMENT_STATUSES = ['draft', 'published', 'closed'] as const;
 export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number];
@@ -94,4 +95,37 @@ export function parseScore(input: string): number | null {
 /** "10", "8,5" (Vietnamese decimal comma). */
 export function formatScore(n: number): string {
   return String(Math.round(n * 100) / 100).replace('.', ',');
+}
+
+// ---------------------------------------------------------------------------
+// Exercise attachments (files in bucket `assignments`, or https links)
+// ---------------------------------------------------------------------------
+
+/** At most this many files and links per assignment (also enforced in the DB). */
+export const ATTACHMENT_MAX_COUNT = 10;
+
+/** Object path `<attachment id>/<safe name>` (matches the DB check). */
+export function attachmentObjectPath(attachmentId: string, name: string): string {
+  return `${attachmentId}/${safeObjectName(name)}`;
+}
+
+/** True when `path` is the object path of this attachment. */
+export function isAttachmentPathOf(attachmentId: string, path: string): boolean {
+  return (
+    path.startsWith(`${attachmentId}/`) && new RegExp(`^${UUID}/[A-Za-z0-9._-]{1,100}$`).test(path)
+  );
+}
+
+export type LinksParse = { ok: true; urls: string[] } | { ok: false };
+
+/** Links typed one per line: blank lines ignored, duplicates dropped, each https. */
+export function parseLinks(text: string): LinksParse {
+  const urls: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const url = line.trim();
+    if (url === '') continue;
+    if (!isHttpsUrl(url)) return { ok: false };
+    if (!urls.includes(url)) urls.push(url);
+  }
+  return { ok: true, urls };
 }
