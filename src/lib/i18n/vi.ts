@@ -125,11 +125,8 @@ export const vi = {
       today: 'Hôm nay',
       todayEmpty: 'Hôm nay không có buổi học nào.',
       openSchedule: 'Xem lịch dạy',
-      hello: {
-        morning: (name: string) => `Chào buổi sáng, ${name}`,
-        afternoon: (name: string) => `Chào buổi chiều, ${name}`,
-        evening: (name: string) => `Chào buổi tối, ${name}`,
-      },
+      // The Japanese greeting (おはよう…) sits just above: no "Chào" twice.
+      hello: (name: string) => `${name} 先生`,
       summary: (sessions: number, pending: number, owed: number) =>
         (sessions ? `Hôm nay cô có ${sessions} buổi dạy. ` : 'Hôm nay cô không có buổi dạy nào. ') +
         (pending || owed
