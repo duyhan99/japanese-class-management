@@ -39,6 +39,13 @@ const items: { href: string; label: string; ja: string; icon: IconName; exact: b
     exact: false,
   },
   {
+    href: '/t/assignments',
+    label: vi.teacher.nav.assignments,
+    ja: vi.ja.assignments,
+    icon: 'pencil',
+    exact: false,
+  },
+  {
     href: '/t/tuition',
     label: vi.teacher.nav.tuition,
     ja: vi.ja.tuition,

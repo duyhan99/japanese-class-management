@@ -329,6 +329,13 @@ async function eraseStudentDataImpl(formData: FormData): Promise<StudentActionSt
   if (!parsed.success) return { ok: false, message: er.confirm };
 
   const supabase = await createClient();
+  // Homework files (Phase 8c): the erasure removes their rows, so read the
+  // paths first and delete the objects once it has succeeded.
+  const { data: files } = await supabase
+    .from('submission_files')
+    .select('storage_path, submission:submissions!inner(student_id)')
+    .eq('submission.student_id', parsed.data.studentId);
+  const submissionPaths = ((files ?? []) as { storage_path: string }[]).map((f) => f.storage_path);
   const { data, error } = await supabase
     .rpc('erase_student_data', { p_student_id: parsed.data.studentId })
     .maybeSingle();
@@ -344,6 +351,9 @@ async function eraseStudentDataImpl(formData: FormData): Promise<StudentActionSt
 
   if (row.data.avatar_path) {
     await supabase.storage.from('avatars').remove([row.data.avatar_path]);
+  }
+  if (submissionPaths.length) {
+    await supabase.storage.from('submissions').remove(submissionPaths);
   }
   if (row.data.profile_id) {
     const admin = createAdminClient();
