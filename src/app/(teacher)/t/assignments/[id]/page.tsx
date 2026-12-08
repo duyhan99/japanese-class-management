@@ -12,6 +12,7 @@ import {
 import { AssignmentBadge } from '@/features/assignments/components/assignment-badge';
 import { AssignmentForm } from '@/features/assignments/components/assignment-form';
 import { AttachmentManager } from '@/features/assignments/components/attachment-manager';
+import { GradeForm, ReleaseForm } from '@/features/assignments/components/grading-forms';
 import { assignmentState, formatScore } from '@/features/assignments/logic';
 import { getAssignment, type RosterRow } from '@/features/assignments/queries';
 import { formatBytes } from '@/features/materials/logic';
@@ -30,6 +31,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   const state = assignmentState(item, nowMs());
   const submitted = item.roster.filter((r) => r.submission && r.enrolled).length;
   const enrolled = item.roster.filter((r) => r.enrolled).length;
+  const graded = item.roster.filter((r) => r.submission?.gradedAt).length;
   return (
     <>
       <PageHeader
@@ -56,7 +58,12 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
           <h2 className={ui.cardTitle}>{sb.heading}</h2>
           {item.status !== 'draft' ? (
             <span className="text-sm text-muted-foreground">
-              {a.submittedCount(submitted, enrolled)}
+              {[
+                a.submittedCount(submitted, enrolled),
+                graded ? a.grading.gradedCount(graded) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           ) : null}
         </div>
@@ -66,7 +73,12 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {item.roster.map((r) => (
-              <RosterItem key={r.studentId} row={r} />
+              <RosterItem
+                key={r.studentId}
+                row={r}
+                assignmentId={item.id}
+                maxScore={item.maxScore}
+              />
             ))}
           </ul>
         )}
@@ -86,6 +98,17 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
           />
         </section>
         <div className="flex flex-col gap-6">
+          {item.status !== 'draft' ? (
+            <section className={`${ui.card} ${ui.cardBody}`}>
+              <h2 className={ui.cardTitle}>{a.release.heading}</h2>
+              <ReleaseForm
+                assignmentId={item.id}
+                releasedAtText={
+                  item.resultsReleasedAt ? formatDateTime(item.resultsReleasedAt) : null
+                }
+              />
+            </section>
+          ) : null}
           <section className={`${ui.card} ${ui.cardBody}`}>
             <AssignmentStatusForm assignmentId={item.id} status={item.status} />
           </section>
@@ -101,7 +124,15 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   );
 }
 
-function RosterItem({ row }: { row: RosterRow }) {
+function RosterItem({
+  row,
+  assignmentId,
+  maxScore,
+}: {
+  row: RosterRow;
+  assignmentId: string;
+  maxScore: number | null;
+}) {
   const s = row.submission;
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
@@ -156,6 +187,14 @@ function RosterItem({ row }: { row: RosterRow }) {
               ))}
             </ul>
           ) : null}
+          <GradeForm
+            assignmentId={assignmentId}
+            submissionId={s.id}
+            maxScore={maxScore}
+            score={s.score}
+            feedback={s.feedback}
+            graded={s.gradedAt !== null}
+          />
         </>
       ) : null}
     </li>

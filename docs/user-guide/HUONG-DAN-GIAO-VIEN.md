@@ -256,7 +256,7 @@ Thêm hoặc gỡ file, link đề bài sau đó: mở bài tập, phần **Đ�
 
 - Học viên của lớp thấy bài ở tab **Bài tập**, tải đề bài về (nếu có), làm xong rồi nộp tối đa **5 file** (ảnh chụp bài làm, PDF, Word, ghi âm MP3/M4A), mỗi file tối đa **10 MB**, kèm lời nhắn nếu muốn.
 - Nộp sau hạn vẫn được, nhưng bài bị đánh dấu **Nộp muộn**.
-- Học viên **nộp lại** được khi bài còn mở: bài mới thay bài cũ, học viên chọn giữ hay bỏ từng file cũ.
+- Học viên **nộp lại** được khi bài còn mở và cô chưa chấm: bài mới thay bài cũ, học viên chọn giữ hay bỏ từng file cũ.
 - Học viên không thấy bài của bạn khác.
 
 ### Xem bài nộp
@@ -269,7 +269,22 @@ Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp 
 - **Sửa** tên, yêu cầu, ngày hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
 - **Xoá** chỉ được với bài tập còn **Nháp**. Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
 - Lớp đã kết thúc thì không giao bài mới được.
-- Chấm điểm và nhận xét sẽ có ở bản sau (xem mục 16).
+- **Cách chấm** (có điểm hay chỉ nhận xét) đổi được, nhưng bài đã có điểm thì không chuyển sang "chỉ nhận xét", và không hạ điểm tối đa xuống dưới điểm đã cho.
+
+### Chấm điểm và nhận xét
+
+1. Mở bài tập. Dưới mỗi bài nộp có ô **Điểm** và ô **Nhận xét**.
+2. **Bài có điểm:** nhập điểm từ 0 đến điểm tối đa, có thể có số lẻ như **8,5**. Nhận xét không bắt buộc. **Bài chỉ nhận xét:** viết nhận xét, không có điểm.
+3. Bấm **Lưu điểm** (hoặc **Lưu nhận xét**). Bài hiện "Điểm: 8,5/10" kèm nút **Sửa** và **Cho nộp lại**.
+4. Chấm dần từng người. Học viên **chưa thấy gì** cho đến khi cô bấm **Chấm xong**.
+5. Chấm xong cả lớp thì bấm **Chấm xong** (khung bên phải, bấm một lần cho cả bài). Từ lúc này học viên thấy điểm và nhận xét của mình. Bài chấm thêm hoặc sửa điểm sau đó, học viên thấy **ngay**.
+
+Thêm vài điều cần biết:
+- Bài **đã chấm** thì học viên không nộp lại được. Muốn cho học viên làm lại, bấm **Cho nộp lại**: điểm bị xoá, nhận xét vẫn giữ để học viên sửa theo. Học viên nộp lại xong thì cô chấm lại.
+- Điểm sửa được bất cứ lúc nào, kể cả sau khi đã bấm **Chấm xong**.
+- Nộp muộn không tự trừ điểm; cô tự cân nhắc khi chấm.
+- Học viên chưa nộp thì không chấm.
+- Học viên chỉ thấy điểm của mình, không có điểm trung bình.
 
 ## 12. Tải file CSV
 
@@ -326,13 +341,6 @@ Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Ch
 - Cô thêm mã QR tài khoản ngân hàng để thu học phí bằng chuyển khoản.
 - **Đang chờ quyết định:** mã QR hiện ở đâu và cho ai xem. Hiện học viên không xem được gì về học phí, nên cần chốt cách hiển thị trước.
 - Cho đến lúc đó, cô vẫn thu như bình thường, rồi ghi nhận ở mục **Học phí** (hình thức "Chuyển khoản", ghi mã giao dịch).
-
-### Điểm
-
-- Mỗi bài có điểm tối đa (mặc định 10), hoặc chỉ nhận xét, không chấm điểm.
-- Cô chấm điểm từng bài, trong khoảng từ 0 đến điểm tối đa của bài.
-- Cô viết nhận xét cho từng bài nộp.
-- Học viên chỉ thấy điểm và nhận xét khi cô bấm **công bố**. Bài đã chấm thì học viên không nộp lại được nữa.
 
 ### Thông báo
 

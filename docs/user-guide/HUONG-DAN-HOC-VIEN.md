@@ -24,7 +24,7 @@ Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại kh�
 | **Lịch** | Các buổi học sắp tới, nhóm theo ngày. Mở mục **Đã học (30 ngày qua)** để xem các buổi đã qua. |
 | **Lớp học** | Lớp bạn đang học, các lớp đang mở đăng ký, và các lớp đã học xong. |
 | **Tài liệu** | Bài giảng, bài đọc, file nghe và link cô chia sẻ cho lớp bạn đang học. |
-| **Bài tập** | Bài tập cô giao cho lớp bạn: hạn nộp, nộp bài, nộp lại. |
+| **Bài tập** | Bài tập cô giao cho lớp bạn: hạn nộp, nộp bài, nộp lại, xem điểm và nhận xét. |
 | **Tôi** | Tên, ảnh đại diện, đổi mật khẩu, đăng xuất. |
 
 Giờ trên trang luôn là giờ Việt Nam.
@@ -55,11 +55,16 @@ Lớp học online có nút **Vào lớp online** ở Trang chủ. Nút hiện t
 4. Bấm **Nộp bài** và chờ dòng "Đã nộp bài".
 
 Thêm vài điều cần biết:
-- **Nộp lại:** khi bài còn mở, bạn nộp lại được. Bài mới thay bài cũ; bỏ dấu **Giữ file này** ở file cũ nào không muốn giữ.
+- **Nộp lại:** khi bài còn mở và cô chưa chấm, bạn nộp lại được. Bài mới thay bài cũ; bỏ dấu **Giữ file này** ở file cũ nào không muốn giữ.
 - Hạn nộp tính **đến hết ngày** ghi trên bài. **Quá hạn** vẫn nộp được, nhưng bài bị đánh dấu **Nộp muộn**.
 - Bài tập làm trong sách giáo khoa thì cô dặn trên lớp, không có trên trang web.
 - Khi cô **đóng bài**, bạn không nộp được nữa nhưng vẫn xem được bài đã nộp.
 - Chỉ bạn và cô giáo xem được bài của bạn.
+
+**Điểm và nhận xét:**
+- Khi cô chấm xong cả bài, phần **Kết quả** hiện điểm (ví dụ **8,5/10**) và **Nhận xét của cô**. Danh sách bài tập cũng hiện điểm bên cạnh bài.
+- Trong lúc cô đang chấm, bài hiện "Cô đang chấm bài này" và bạn không nộp lại được. Nếu cô cho **nộp lại**, nút nộp bài hiện lại để bạn sửa theo nhận xét.
+- Chỉ bạn thấy điểm của mình.
 
 ## 6. Xin vào lớp mới
 

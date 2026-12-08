@@ -19,6 +19,7 @@ import {
   isAttachmentPathOf,
   isSubmissionPathOf,
   parseLinks,
+  parseScore,
   submissionObjectPath,
 } from './logic';
 import {
@@ -191,6 +192,8 @@ async function updateAssignmentImpl(formData: FormData): Promise<FormState> {
     })
     .eq('id', id.data)
     .select('id');
+  if (error?.code === 'JC034')
+    return { ok: false, message: null, fieldErrors: { maxScore: e.maxScoreBelow }, values };
   if (error) return { ...generic, values };
   if (!data?.length) return { ok: false, message: e.notFound };
   revalidateAll(id.data);
@@ -240,6 +243,71 @@ async function deleteAssignmentImpl(formData: FormData): Promise<FormState> {
   if (paths.length) await supabase.storage.from(ATTACH_BUCKET).remove(paths);
   revalidateAll();
   redirect(LIST);
+}
+
+// ---------------------------------------------------------------------------
+// Grading (Phase 8d, OD-11, AC8.4). The RPCs check the teacher role and the
+// rules (score 0..max, feedback required when feedback-only).
+// ---------------------------------------------------------------------------
+
+async function gradeSubmissionImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const submissionId = z.uuid().safeParse(formData.get('submissionId'));
+  const assignmentId = assignmentIdSchema.safeParse(formData.get('assignmentId'));
+  if (!submissionId.success || !assignmentId.success) return notAllowed;
+  const scored = formData.get('scored') === 'true';
+  const scoreText = formText(formData, 'score').trim();
+  const feedback = formText(formData, 'feedback').trim();
+  const values = { score: scoreText, feedback };
+  const errors: Record<string, string> = {};
+  const score = scored ? parseScore(scoreText) : null;
+  if (scored && score === null) errors.score = e.score;
+  if (!scored && feedback === '') errors.feedback = e.feedbackRequired;
+  if (feedback.length > 5000) errors.feedback = e.feedback;
+  if (Object.keys(errors).length) return { ok: false, message: null, fieldErrors: errors, values };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('grade_submission', {
+    p_submission: submissionId.data,
+    p_score: score,
+    p_feedback: feedback,
+  });
+  if (error?.code === '22023')
+    return {
+      ok: false,
+      message: null,
+      fieldErrors: scored ? { score: e.score } : { feedback: e.feedbackRequired },
+      values,
+    };
+  if (error?.code === 'P0002') return { ok: false, message: e.notFound, values };
+  if (error) return { ...generic, values };
+  revalidateAll(assignmentId.data);
+  return { ok: true, message: vi.assignments.grading.saved };
+}
+
+async function reopenSubmissionImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const submissionId = z.uuid().safeParse(formData.get('submissionId'));
+  const assignmentId = assignmentIdSchema.safeParse(formData.get('assignmentId'));
+  if (!submissionId.success || !assignmentId.success) return notAllowed;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('reopen_submission', { p_submission: submissionId.data });
+  if (error?.code === 'P0002') return { ok: false, message: e.notFound };
+  if (error) return generic;
+  revalidateAll(assignmentId.data);
+  return { ok: true, message: vi.assignments.grading.reopened };
+}
+
+async function releaseResultsImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = assignmentIdSchema.safeParse(formData.get('assignmentId'));
+  if (!id.success) return notAllowed;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('release_results', { p_assignment: id.data });
+  if (error?.code === 'P0002') return { ok: false, message: e.notFound };
+  if (error) return generic;
+  revalidateAll(id.data);
+  return { ok: true, message: vi.assignments.release.done };
 }
 
 // ---------------------------------------------------------------------------
@@ -397,6 +465,7 @@ async function submitAssignmentImpl(formData: FormData): Promise<FormState> {
     p_files: files,
   });
   if (error?.code === 'JC031') return { ok: false, message: se.closed, values };
+  if (error?.code === 'JC033') return { ok: false, message: se.graded, values };
   if (error?.code === 'P0002') return { ok: false, message: se.notFound, values };
   if (error?.code === '22023') return { ok: false, message: se.upload, values };
   if (error) return { ...generic, values };
@@ -431,6 +500,18 @@ export async function setAssignmentStatus(
 
 export async function deleteAssignment(_prev: FormState, formData: FormData): Promise<FormState> {
   return runSafely('deleteAssignment', generic, () => deleteAssignmentImpl(formData));
+}
+
+export async function gradeSubmission(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('gradeSubmission', generic, () => gradeSubmissionImpl(formData));
+}
+
+export async function reopenSubmission(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('reopenSubmission', generic, () => reopenSubmissionImpl(formData));
+}
+
+export async function releaseResults(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('releaseResults', generic, () => releaseResultsImpl(formData));
 }
 
 export async function prepareAttachmentUpload(input: {

@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
-import { assignmentState } from '@/features/assignments/logic';
+import { assignmentState, formatScore } from '@/features/assignments/logic';
 import { getMyAssignments, type MyAssignment } from '@/features/assignments/queries';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
@@ -78,7 +78,16 @@ function Item({ a, now, showClass }: { a: MyAssignment; now: number; showClass: 
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <span>
+          <span className="flex flex-wrap gap-2">
+            {a.score !== null && a.maxScore !== null ? (
+              <Badge
+                tone="brand"
+                mark="★"
+                label={t.scoreBadge(formatScore(a.score), formatScore(a.maxScore))}
+              />
+            ) : a.hasFeedback ? (
+              <Badge tone="brand" mark="✎" label={t.feedbackBadge} />
+            ) : null}
             {a.submittedAt ? (
               a.isLate ? (
                 <Badge tone="warning" mark="!" label={t.late} />
