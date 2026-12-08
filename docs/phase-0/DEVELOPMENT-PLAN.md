@@ -28,6 +28,8 @@ Refines the sequence in `02-MVP-SCOPE.md` §7. Main change: the **authorization/
 | 7 | Monthly tuition & payments | P0 | 4 (3 for fees) | **OD-01, OD-02, OD-06, OD-12, OD-23**, OD-05, OD-24, OD-30 |
 | 8 | Materials, assignments, grades | P1 | 4 | OD-11, OD-28 |
 | 9 | Dashboards, hardening, deployment, UAT | P0/P1 | 6, 7 (8 if in release) | OD-18, OD-19, OD-29, OD-32, **OD-35** (production region) |
+| 10 | Bank QR code for tuition ([plan](../phase-10/PLAN-BANK-QR.md)) | P1 | 7 | **OD-41** |
+| 11 | Notifications: 11a in-app, 11b Web Push ([plan](../phase-11/PLAN-NOTIFICATIONS.md)) | P1 | 4, 5, 8 | **OD-42, OD-43** (OD-13) |
 
 ```text
 1 ──► 2 ──► 3 ──┬──► 4 ──┬──► 6 ──┐
@@ -122,6 +124,7 @@ Dropped by the owner on 06-Dec-2026 (OD-37). No attendance tables, check-in or r
 - AC8.3 Submission rules follow OD-11 (late flag, resubmission).
 - AC8.4 Grade between 0 and max score; invisible to the student until released.
 **Tests:** disallowed file types (HTML, SVG, EXE); oversize files; path traversal names; unpublished material access.
+**Delivery:** 8a online lesson link + 8b materials (AC8.1) in one PR; 8c assignments and submissions (AC8.2, AC8.3: bucket `submissions`, files uploaded from the browser with signed upload URLs, `submit_assignment()` checks the files in Storage, late flag, resubmission while published, teacher close/reopen; erasure removes the files); 8d next: feedback and grades with release (AC8.4), and a graded submission can no longer be resubmitted.
 
 ### Phase 9 — Dashboards, hardening, deployment, UAT
 **Deliverables:** teacher & student dashboards; CSV export (if approved, S-6); security review (checklist + Supabase Security Advisor clean); performance check on mobile; go-live on Netlify Free + Supabase Free; email per OD-14 (decided: temporary passwords handed over in person, no SMTP in MVP); daily backup + monthly file sync jobs (OPS-02/03) + restore drill (OPS-05); runbook (deploy, restore, teacher account recovery); **keep-alive secrets added and workflow run once (OPS-01, deferred from Phase 1)**; production region decided (OD-35); latency from Viet Nam measured (deferred from Phase 1); privacy notice; UAT with the teacher on real scenarios; data migration of current students (if any — see RISK-B07).

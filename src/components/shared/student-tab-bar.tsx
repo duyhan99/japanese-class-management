@@ -27,6 +27,7 @@ const icons = {
       <path d="M14 3v4h4M9 12h6M9 16h6" />
     </>
   ),
+  assignments: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   account: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -35,7 +36,8 @@ const icons = {
   ),
 };
 
-// No Điểm danh tab (OD-37) and no Học phí tab (OD-36).
+// No Điểm danh tab (OD-37) and no Học phí tab (OD-36). On phones the "Tôi" tab is
+// hidden (six tabs do not fit); the avatar in StudentHeader links to the account page.
 const tabs = [
   { href: '/s', label: vi.student.nav.home, ja: vi.ja.dashboard, icon: icons.home, exact: true },
   {
@@ -57,6 +59,13 @@ const tabs = [
     label: vi.student.nav.materials,
     ja: vi.ja.materials,
     icon: icons.materials,
+    exact: false,
+  },
+  {
+    href: '/s/assignments',
+    label: vi.student.nav.assignments,
+    ja: vi.ja.assignments,
+    icon: icons.assignments,
     exact: false,
   },
   {
@@ -87,7 +96,10 @@ export function StudentTabBar() {
         {tabs.map((t) => {
           const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
           return (
-            <li key={t.href} className="flex-1 md:flex-none">
+            <li
+              key={t.href}
+              className={`flex-1 md:flex-none ${t.href === '/s/account' ? 'max-md:hidden' : ''}`}
+            >
               <Link
                 href={t.href}
                 aria-current={active ? 'page' : undefined}

@@ -115,7 +115,7 @@ jobs:
           npx supabase link --project-ref "$TARGET_REF" -p "$(node -e 'console.log(decodeURIComponent(new URL(process.argv[1]).password))' "$TARGET_DB_URL")"
           if [ -d "$FILES_DIR/avatars" ] || [ -d "$FILES_DIR/materials" ]; then
             # Backups since Phase 8b: one folder per bucket.
-            for bucket in avatars materials; do
+            for bucket in avatars materials submissions; do
               if [ -d "$FILES_DIR/$bucket" ] && [ "$(find "$FILES_DIR/$bucket" -type f | wc -l)" -gt 0 ]; then
                 npx supabase storage cp -r "$FILES_DIR/$bucket/." "ss:///$bucket" --linked --experimental > /dev/null
               fi

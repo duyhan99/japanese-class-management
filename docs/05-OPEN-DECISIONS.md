@@ -195,7 +195,19 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Are email, SMS, or messaging-app notifications needed?
 - Which events should trigger notifications?
 
-**Status:** OPEN.
+**Status:** OPEN — 08 December 2026: planned as Phase 11 (`docs/phase-11/PLAN-NOTIFICATIONS.md`), split into **OD-42** (channels) and **OD-43** (events). Phase 8 has no notifications (OD-40).
+
+### OD-41 — Bank QR Code: Who Sees It
+
+**Status:** OPEN — 08 December 2026. Plan: `docs/phase-10/PLAN-BANK-QR.md`. Options: A teacher only (shows or sends the QR); B students see the bank QR without amount; C students see their own unpaid months with a QR each (reopens OD-36). Recommendation: A, then C if needed.
+
+### OD-42 — Notification Channels
+
+**Status:** OPEN — 08 December 2026. Options: in-app, Web Push, e-mail, Zalo, SMS (`docs/phase-11/PLAN-NOTIFICATIONS.md`). Recommendation: in-app (11a) + Web Push (11b).
+
+### OD-43 — Notification Events
+
+**Status:** OPEN — 08 December 2026. Candidate events and recipients in the Phase 11 plan. Tuition reminders depend on OD-36/OD-41.
 
 ### OD-14 — Account Provisioning
 

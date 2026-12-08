@@ -18,11 +18,12 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 8. [Lịch dạy](#8-lịch-dạy)
 9. [Học phí](#9-học-phí)
 10. [Tài liệu](#10-tài-liệu)
-11. [Tải file CSV](#11-tải-file-csv)
-12. [Học viên nghỉ, xoá dữ liệu cá nhân](#12-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
-13. [Tài khoản của cô](#13-tài-khoản-của-cô)
-14. [Câu hỏi thường gặp](#14-câu-hỏi-thường-gặp)
-15. [Sắp có: các tính năng đang lên kế hoạch](#15-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
+11. [Bài tập](#11-bài-tập)
+12. [Tải file CSV](#12-tải-file-csv)
+13. [Học viên nghỉ, xoá dữ liệu cá nhân](#13-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
+14. [Tài khoản của cô](#14-tài-khoản-của-cô)
+15. [Câu hỏi thường gặp](#15-câu-hỏi-thường-gặp)
+16. [Sắp có: các tính năng đang lên kế hoạch](#16-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
 
 ---
 
@@ -92,7 +93,7 @@ Trong hồ sơ học viên:
 - **Chờ đổi mật khẩu:** đã có mật khẩu tạm, học viên chưa đăng nhập lần đầu.
 - **Đang hoạt động:** đã đăng nhập.
 - **Đã khóa** / **Đã ngưng học:** không còn đăng nhập được, hoặc không còn học.
-- **Đã xoá dữ liệu:** dữ liệu cá nhân đã được xoá (mục 12).
+- **Đã xoá dữ liệu:** dữ liệu cá nhân đã được xoá (mục 13).
 
 Ô **Tìm học viên** tìm theo tên, email hoặc số điện thoại, gõ không dấu cũng tìm được.
 
@@ -232,13 +233,46 @@ Bấm vào tài liệu để:
 
 Muốn thay file khác: thêm tài liệu mới rồi xoá tài liệu cũ.
 
-## 11. Tải file CSV
+## 11. Bài tập
+
+Menu **Bài tập**: cô giao bài cho một lớp, học viên nộp bài trên trang web, cô xem bài nộp của từng người.
+
+### Giao bài tập
+
+1. **Bài tập** → **Giao bài tập**.
+2. Chọn **lớp**. Bài tập riêng cho một học viên: chọn lớp 1 kèm 1 của học viên đó.
+3. Nhập **tên bài tập** và **yêu cầu** (học viên thấy được; có thể dán link tài liệu).
+4. **Hạn nộp:** chọn ngày, giờ nếu cần (mặc định 23:59). Để trống nếu không có hạn.
+5. **Chấm bài:** **Chấm điểm** (điểm tối đa, mặc định 10) hoặc **Chỉ nhận xét**.
+6. Tích **Giao ngay** nếu muốn học viên thấy luôn. Không tích thì bài tập là **Nháp**, chỉ cô thấy; khi sẵn sàng, mở bài và bấm **Giao bài**.
+7. Bấm **Lưu bài tập**.
+
+### Học viên nộp bài
+
+- Học viên của lớp thấy bài ở tab **Bài tập** và nộp tối đa **5 file** (ảnh chụp bài làm, PDF, Word, ghi âm MP3/M4A), mỗi file tối đa **10 MB**, kèm lời nhắn nếu muốn.
+- Nộp sau hạn vẫn được, nhưng bài bị đánh dấu **Nộp muộn**.
+- Học viên **nộp lại** được khi bài còn mở: bài mới thay bài cũ, học viên chọn giữ hay bỏ từng file cũ.
+- Học viên không thấy bài của bạn khác.
+
+### Xem bài nộp
+
+Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp với **Đã nộp**, **Nộp muộn** hoặc **Chưa nộp**, giờ nộp, số lần nộp, lời nhắn và các file. Bấm tên file để tải về. Học viên đã rời lớp nhưng đã nộp bài vẫn hiện, kèm chữ "đã rời lớp".
+
+### Đóng, mở lại, sửa, xoá
+
+- **Đóng bài:** học viên không nộp được nữa nhưng vẫn xem được bài đã nộp. Bấm **Mở lại** nếu muốn nhận tiếp.
+- **Sửa** tên, yêu cầu, hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
+- **Xoá** chỉ được với bài tập còn **Nháp**. Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
+- Lớp đã kết thúc thì không giao bài mới được.
+- Chấm điểm và nhận xét sẽ có ở bản sau (xem mục 16).
+
+## 12. Tải file CSV
 
 Nút **Tải file CSV** ở trang **Học viên**, **Lớp học** và **Học phí** (theo tháng đang xem). Mở được bằng Excel hoặc Google Sheets, tiếng Việt hiển thị đúng.
 
 File chứa dữ liệu cá nhân: chỉ lưu ở máy của cô, không gửi lên nhóm chat.
 
-## 12. Học viên nghỉ, xoá dữ liệu cá nhân
+## 13. Học viên nghỉ, xoá dữ liệu cá nhân
 
 **Học viên nghỉ hẳn:**
 
@@ -251,14 +285,14 @@ File chứa dữ liệu cá nhân: chỉ lưu ở máy của cô, không gửi l
 2. Học viên phải đã bị khóa hoặc ngưng.
 3. Mở hồ sơ → **Xoá dữ liệu cá nhân** → đánh dấu xác nhận → xoá.
 
-Tên, email, số điện thoại, ngày sinh, ghi chú và ảnh bị xoá **vĩnh viễn**. Tên đổi thành "Học viên đã xoá …". Lịch sử học và học phí vẫn giữ để sổ sách khớp.
+Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh và bài tập đã nộp (file và lời nhắn) bị xoá **vĩnh viễn**. Tên đổi thành "Học viên đã xoá …". Lịch sử học và học phí vẫn giữ để sổ sách khớp.
 
-## 13. Tài khoản của cô
+## 14. Tài khoản của cô
 
 - Bấm vào tên mình ở góc dưới thanh menu → **Tài khoản**. Ở đây đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
 - **Đổi mật khẩu** và **Đăng xuất** nằm ngay dưới tên.
 
-## 14. Câu hỏi thường gặp
+## 15. Câu hỏi thường gặp
 
 **Học viên nói không thấy lớp để xin vào.**
 Lớp phải ở trạng thái **Đang mở đăng ký**. Lớp Nháp hoặc Đã đóng thì học viên không thấy.
@@ -278,7 +312,7 @@ Tải lại trang. Nếu vẫn bị, chụp màn hình (kèm mã lỗi nếu có
 **Có mất dữ liệu không?**
 Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi phục mỗi tháng.
 
-## 15. Sắp có: các tính năng đang lên kế hoạch
+## 16. Sắp có: các tính năng đang lên kế hoạch
 
 Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Chúng sẽ được làm ở các giai đoạn sau, sau khi chủ dự án đồng ý và chốt các điểm còn mở. Cô có góp ý gì thì cứ gửi chủ dự án.
 
@@ -288,17 +322,15 @@ Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Ch
 - **Đang chờ quyết định:** mã QR hiện ở đâu và cho ai xem. Hiện học viên không xem được gì về học phí, nên cần chốt cách hiển thị trước.
 - Cho đến lúc đó, cô vẫn thu như bình thường, rồi ghi nhận ở mục **Học phí** (hình thức "Chuyển khoản", ghi mã giao dịch).
 
-### Bài tập
-
-- Cô tạo bài tập cho lớp, hạn nộp có hoặc không. Cô bấm giao bài khi sẵn sàng và đóng bài khi không nhận nữa.
-- Học viên nộp bài trên trang web, kèm tối đa 5 file (ảnh chụp bài làm, Word, PDF, ghi âm), mỗi file tối đa 10 MB. Học viên không xem được bài của bạn khác.
-- Nộp sau hạn vẫn được, nhưng bài được đánh dấu **nộp muộn**. Bài đã đóng thì không nộp được nữa.
-- Học viên nộp lại được cho đến khi cô chấm hoặc đóng bài.
-- Cô xem bài nộp và viết nhận xét cho từng học viên.
-
 ### Điểm
 
 - Mỗi bài có điểm tối đa (mặc định 10), hoặc chỉ nhận xét, không chấm điểm.
 - Cô chấm điểm từng bài, trong khoảng từ 0 đến điểm tối đa của bài.
-- Học viên chỉ thấy điểm và nhận xét khi cô bấm **công bố**.
+- Cô viết nhận xét cho từng bài nộp.
+- Học viên chỉ thấy điểm và nhận xét khi cô bấm **công bố**. Bài đã chấm thì học viên không nộp lại được nữa.
+
+### Thông báo
+
+- Trang web báo cho học viên khi có bài tập mới, sắp đến hạn nộp, lịch học thay đổi; báo cho cô khi có bài nộp hoặc yêu cầu vào lớp.
+- **Đang chờ quyết định:** báo qua kênh nào (trong trang web, thông báo trên điện thoại, email…) và báo những việc gì.
 

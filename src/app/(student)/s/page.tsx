@@ -7,6 +7,7 @@ import { callName } from '@/lib/names';
 import { BannerScene } from '@/components/shared/scene';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
+import { getMyAssignments } from '@/features/assignments/queries';
 import { getMyClasses } from '@/features/enrollments/student-queries';
 import { canJoinOnline } from '@/features/schedule/logic';
 import { getMySessions } from '@/features/schedule/student-queries';
@@ -31,11 +32,13 @@ import {
 export default async function StudentHomePage() {
   const today = todayLocalDate();
   const now = nowMs();
-  const [user, classes, sessions] = await Promise.all([
+  const [user, classes, sessions, assignments] = await Promise.all([
     requireRole('student'),
     getMyClasses(),
     getMySessions(today, addLocalDays(today, 60)),
+    getMyAssignments(),
   ]);
+  const todo = assignments.filter((a) => a.status === 'published' && !a.submittedAt).length;
   const active = classes.filter((c) => c.status === 'active').length;
   const upcoming = sessions.filter((s) => s.status === 'scheduled' && Date.parse(s.endAt) > now);
   const next = upcoming[0];
@@ -170,15 +173,30 @@ export default async function StudentHomePage() {
             </ul>
           </section>
         ) : null}
-        <section
-          className={`${ui.card} flex items-center gap-4 p-5 ${later.length ? 'lg:flex-col lg:items-start' : ''}`}
-        >
-          <StickerIcon name="book" tone="cream" tilt={1} />
-          <p className="min-w-0 flex-1">{vi.student.home.myClasses(active)}</p>
-          <Link href="/s/classes" className={ui.btnSoft}>
-            {vi.student.home.seeClasses}
-          </Link>
-        </section>
+        <div className="flex flex-col gap-4 md:gap-6">
+          {todo > 0 ? (
+            <section
+              className={`${ui.card} flex items-center gap-4 p-5 ${later.length ? 'lg:flex-col lg:items-start' : ''}`}
+            >
+              <StickerIcon name="pencil" tone="pink" tilt={2} />
+              <p className="min-w-0 flex-1 font-semibold">
+                {vi.student.assignments.homeTodo(todo)}
+              </p>
+              <Link href="/s/assignments" className={ui.btnSoft}>
+                {vi.student.assignments.homeSee}
+              </Link>
+            </section>
+          ) : null}
+          <section
+            className={`${ui.card} flex items-center gap-4 p-5 ${later.length ? 'lg:flex-col lg:items-start' : ''}`}
+          >
+            <StickerIcon name="book" tone="cream" tilt={1} />
+            <p className="min-w-0 flex-1">{vi.student.home.myClasses(active)}</p>
+            <Link href="/s/classes" className={ui.btnSoft}>
+              {vi.student.home.seeClasses}
+            </Link>
+          </section>
+        </div>
       </div>
     </>
   );
