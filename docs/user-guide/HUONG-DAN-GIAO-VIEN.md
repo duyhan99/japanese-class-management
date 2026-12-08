@@ -241,15 +241,20 @@ Menu **Bài tập**: cô giao bài cho một lớp, học viên nộp bài trên
 
 1. **Bài tập** → **Giao bài tập**.
 2. Chọn **lớp**. Bài tập riêng cho một học viên: chọn lớp 1 kèm 1 của học viên đó.
-3. Nhập **tên bài tập** và **yêu cầu** (học viên thấy được; có thể dán link tài liệu).
-4. **Hạn nộp:** chọn ngày, giờ nếu cần (mặc định 23:59). Để trống nếu không có hạn.
-5. **Chấm bài:** **Chấm điểm** (điểm tối đa, mặc định 10) hoặc **Chỉ nhận xét**.
-6. Tích **Giao ngay** nếu muốn học viên thấy luôn. Không tích thì bài tập là **Nháp**, chỉ cô thấy; khi sẵn sàng, mở bài và bấm **Giao bài**.
-7. Bấm **Lưu bài tập**.
+3. Nhập **tên bài tập** và **yêu cầu** (học viên thấy được).
+4. **Đề bài kèm theo** (không bắt buộc): chọn **file đề bài** (PDF, Word, PowerPoint, Excel, ảnh, ghi âm; mỗi file tối đa 20 MB) và/hoặc nhập **link** (Google Drive, YouTube…, mỗi dòng một link). Tối đa 10 file và link cho một bài.
+5. **Ngày hạn nộp:** chọn ngày; học viên nộp đến hết ngày đó. Để trống nếu không có hạn.
+6. **Chấm bài:** **Chấm điểm** (điểm tối đa, mặc định 10) hoặc **Chỉ nhận xét**.
+7. Tích **Giao ngay** nếu muốn học viên thấy luôn. Không tích thì bài tập là **Nháp**, chỉ cô thấy; khi sẵn sàng, mở bài và bấm **Giao bài**.
+8. Bấm **Lưu bài tập**.
+
+Thêm hoặc gỡ file, link đề bài sau đó: mở bài tập, phần **Đề bài kèm theo**.
+
+**Bài tập trong sách giáo khoa** (học viên làm vào sách, buổi sau sửa trên lớp): cô dặn trên lớp như bình thường, không cần tạo trên trang web.
 
 ### Học viên nộp bài
 
-- Học viên của lớp thấy bài ở tab **Bài tập** và nộp tối đa **5 file** (ảnh chụp bài làm, PDF, Word, ghi âm MP3/M4A), mỗi file tối đa **10 MB**, kèm lời nhắn nếu muốn.
+- Học viên của lớp thấy bài ở tab **Bài tập**, tải đề bài về (nếu có), làm xong rồi nộp tối đa **5 file** (ảnh chụp bài làm, PDF, Word, ghi âm MP3/M4A), mỗi file tối đa **10 MB**, kèm lời nhắn nếu muốn.
 - Nộp sau hạn vẫn được, nhưng bài bị đánh dấu **Nộp muộn**.
 - Học viên **nộp lại** được khi bài còn mở: bài mới thay bài cũ, học viên chọn giữ hay bỏ từng file cũ.
 - Học viên không thấy bài của bạn khác.
@@ -261,7 +266,7 @@ Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp 
 ### Đóng, mở lại, sửa, xoá
 
 - **Đóng bài:** học viên không nộp được nữa nhưng vẫn xem được bài đã nộp. Bấm **Mở lại** nếu muốn nhận tiếp.
-- **Sửa** tên, yêu cầu, hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
+- **Sửa** tên, yêu cầu, ngày hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
 - **Xoá** chỉ được với bài tập còn **Nháp**. Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
 - Lớp đã kết thúc thì không giao bài mới được.
 - Chấm điểm và nhận xét sẽ có ở bản sau (xem mục 16).

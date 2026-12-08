@@ -76,6 +76,31 @@ export async function listAssignments(): Promise<AssignmentListItem[]> {
 
 const fileRow = z.object({ id: z.uuid(), file_name: z.string(), size_bytes: z.number().int() });
 
+const attachmentRow = z.object({
+  id: z.uuid(),
+  kind: z.enum(['file', 'link']),
+  file_name: z.string().nullable(),
+  size_bytes: z.number().int().nullable(),
+  url: z.string().nullable(),
+});
+
+/** Exercise file (download through /api/assignments/attachments/[id]) or link. */
+export type Attachment = {
+  id: string;
+  kind: 'file' | 'link';
+  fileName: string | null;
+  sizeBytes: number | null;
+  url: string | null;
+};
+
+const toAttachment = (a: z.infer<typeof attachmentRow>): Attachment => ({
+  id: a.id,
+  kind: a.kind,
+  fileName: a.file_name,
+  sizeBytes: a.size_bytes,
+  url: a.url,
+});
+
 const submissionRow = z.object({
   id: z.uuid(),
   student_id: z.uuid(),
@@ -88,6 +113,7 @@ const submissionRow = z.object({
 });
 
 const detailRow = row.extend({
+  attachments: z.array(attachmentRow.extend({ created_at: z.string() })),
   roster: z
     .object({
       enrollments: z.array(
@@ -116,7 +142,7 @@ export type RosterRow = {
   } | null;
 };
 
-export type AssignmentDetail = AssignmentItem & { roster: RosterRow[] };
+export type AssignmentDetail = AssignmentItem & { roster: RosterRow[]; attachments: Attachment[] };
 
 /**
  * Teacher: one assignment with every active student of its class and their
@@ -129,7 +155,7 @@ export async function getAssignment(id: string): Promise<AssignmentDetail | null
     supabase
       .from('assignments')
       .select(
-        `${COLUMNS}, roster:classes(enrollments(student_id, status, student:students(full_name)))`,
+        `${COLUMNS}, attachments:assignment_attachments(id, kind, file_name, size_bytes, url, created_at), roster:classes(enrollments(student_id, status, student:students(full_name)))`,
       )
       .eq('id', id)
       .eq('roster.enrollments.status', 'active')
@@ -180,7 +206,10 @@ export async function getAssignment(id: string): Promise<AssignmentDetail | null
     if (e.status === 'active') add(e.student_id, e.student?.full_name ?? '', true);
   for (const s of byStudent.values()) add(s.student_id, s.student?.full_name ?? '', false);
   roster.sort((x, y) => x.name.localeCompare(y.name, 'vi'));
-  return { ...toItem(r.data), roster };
+  const attachments = [...r.data.attachments]
+    .sort((x, y) => x.created_at.localeCompare(y.created_at))
+    .map(toAttachment);
+  return { ...toItem(r.data), roster, attachments };
 }
 
 /** Teacher: classes that can get an assignment (not ended). */
@@ -249,6 +278,7 @@ const myDetail = z.object({
   due_at: z.string().nullable(),
   status: z.enum(ASSIGNMENT_STATUSES),
   published_at: z.string().nullable(),
+  attachments: z.array(attachmentRow),
   submission: z
     .object({
       note: z.string().nullable(),
@@ -270,6 +300,7 @@ export type MyAssignmentDetail = {
   instructions: string | null;
   dueAt: string | null;
   status: AssignmentStatus;
+  attachments: Attachment[];
   submission: {
     note: string | null;
     submittedAt: string;
@@ -295,6 +326,7 @@ export async function getMyAssignment(id: string): Promise<MyAssignmentDetail | 
     instructions: d.instructions,
     dueAt: d.due_at,
     status: d.status,
+    attachments: d.attachments.map(toAttachment),
     submission: d.submission
       ? {
           note: d.submission.note,

@@ -10,7 +10,7 @@ import { assignmentState } from '@/features/assignments/logic';
 import { listAssignments } from '@/features/assignments/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { formatDateTime, nowMs } from '@/lib/time';
+import { formatDate, nowMs } from '@/lib/time';
 
 const a = vi.assignments;
 
@@ -49,7 +49,7 @@ export default async function AssignmentsPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="font-bold break-words">{it.title}</span>
                     <span className="text-sm text-muted-foreground">
-                      {it.class.code} · {it.dueAt ? a.due(formatDateTime(it.dueAt)) : a.noDue}
+                      {it.class.code} · {it.dueAt ? a.due(formatDate(it.dueAt)) : a.noDue}
                     </span>
                     {state !== 'draft' ? (
                       <span className="text-sm text-muted-foreground">

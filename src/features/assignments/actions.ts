@@ -10,14 +10,26 @@ import { vi } from '@/lib/i18n/vi';
 import { runSafely } from '@/lib/server/safe-action';
 import { createClient } from '@/lib/supabase/server';
 
-import { checkSubmissionFile, isSubmissionPathOf, submissionObjectPath } from './logic';
+import { checkMaterialFile } from '@/features/materials/logic';
+
+import {
+  ATTACHMENT_MAX_COUNT,
+  attachmentObjectPath,
+  checkSubmissionFile,
+  isAttachmentPathOf,
+  isSubmissionPathOf,
+  parseLinks,
+  submissionObjectPath,
+} from './logic';
 import {
   ASSIGNMENT_FIELDS,
   assignmentIdSchema,
   assignmentInfoSchema,
+  prepareAttachmentSchema,
   prepareSubmissionSchema,
   statusChangeSchema,
   submittedFilesSchema,
+  uploadedAttachmentsSchema,
 } from './schemas';
 
 /**
@@ -29,6 +41,7 @@ import {
 
 const LIST = '/t/assignments';
 const BUCKET = 'submissions';
+const ATTACH_BUCKET = 'assignments';
 const generic: FormState = { ok: false, message: vi.common.genericError };
 const notAllowed: FormState = { ok: false, message: vi.accounts.actions.notAllowed };
 const e = vi.assignments.errors;
@@ -39,10 +52,81 @@ function readInfo(formData: FormData) {
     title: formText(formData, 'title'),
     instructions: formText(formData, 'instructions'),
     dueDate: formText(formData, 'dueDate'),
-    dueTime: formText(formData, 'dueTime'),
     scoring: formText(formData, 'scoring') === 'feedback' ? 'feedback' : 'scored',
     maxScore: formText(formData, 'maxScore'),
   });
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+type UploadedAttachment = z.infer<typeof uploadedAttachmentsSchema>[number];
+
+/**
+ * Reads the exercise files (uploaded by the browser, JSON in `attachments`)
+ * and links (one per line in `links`) of a form. Checks every file really is
+ * in Storage, so no row points to a missing object.
+ */
+async function readAttachments(
+  supabase: Supabase,
+  formData: FormData,
+): Promise<
+  | { ok: true; files: UploadedAttachment[]; urls: string[] }
+  | { ok: false; field: 'links' | 'files'; message: string }
+> {
+  const links = parseLinks(formText(formData, 'links'));
+  if (!links.ok) return { ok: false, field: 'links', message: e.links };
+  let files: UploadedAttachment[];
+  try {
+    const parsed = uploadedAttachmentsSchema.safeParse(
+      JSON.parse(formText(formData, 'attachments') || '[]'),
+    );
+    if (!parsed.success) return { ok: false, field: 'files', message: e.tooMany };
+    files = parsed.data;
+  } catch {
+    return { ok: false, field: 'files', message: e.upload };
+  }
+  if (files.length + links.urls.length > ATTACHMENT_MAX_COUNT)
+    return { ok: false, field: 'files', message: e.tooMany };
+  for (const f of files) {
+    const check = checkMaterialFile({ name: f.fileName, size: f.size });
+    if (!check.ok || !isAttachmentPathOf(f.id, f.path))
+      return { ok: false, field: 'files', message: e.upload };
+  }
+  const present = await Promise.all(
+    files.map((f) => supabase.storage.from(ATTACH_BUCKET).exists(f.path)),
+  );
+  if (present.some((r) => !r.data)) return { ok: false, field: 'files', message: e.upload };
+  return { ok: true, files, urls: links.urls };
+}
+
+/** Inserts the attachment rows; returns the Postgres error code, if any. */
+async function insertAttachments(
+  supabase: Supabase,
+  assignmentId: string,
+  files: UploadedAttachment[],
+  urls: string[],
+): Promise<string | null> {
+  const rows: Record<string, unknown>[] = [
+    ...files.map((f) => {
+      const check = checkMaterialFile({ name: f.fileName, size: f.size });
+      return {
+        id: f.id,
+        assignment_id: assignmentId,
+        kind: 'file',
+        storage_path: f.path,
+        file_name: f.fileName,
+        mime_type: check.ok ? check.contentType : 'application/octet-stream',
+        size_bytes: f.size,
+      };
+    }),
+    ...urls.map((url) => ({ assignment_id: assignmentId, kind: 'link', url })),
+  ];
+  if (rows.length === 0) return null;
+  // One row at a time keeps the order the teacher chose (created_at).
+  for (const row of rows) {
+    const { error } = await supabase.from('assignment_attachments').insert(row);
+    if (error) return error.code ?? 'error';
+  }
+  return null;
 }
 
 function revalidateAll(id?: string) {
@@ -63,6 +147,9 @@ async function createAssignmentImpl(formData: FormData): Promise<FormState> {
     return { ok: false, message: null, fieldErrors: errors, values };
   }
   const supabase = await createClient();
+  const attach = await readAttachments(supabase, formData);
+  if (!attach.ok)
+    return { ok: false, message: null, fieldErrors: { [attach.field]: attach.message }, values };
   const { data, error } = await supabase
     .from('assignments')
     .insert({
@@ -78,6 +165,9 @@ async function createAssignmentImpl(formData: FormData): Promise<FormState> {
   if (error?.code === 'JC030') return { ok: false, message: e.classEnded, values };
   if (error || !data) return { ...generic, values };
   const id = (data as { id: string }).id;
+  const attachError = await insertAttachments(supabase, id, attach.files, attach.urls);
+  // The assignment exists either way; the detail page shows what was saved.
+  if (attachError) console.warn(`[action:createAssignment] attachments not saved — ${attachError}`);
   revalidateAll();
   redirect(`${LIST}/${id}`);
 }
@@ -133,6 +223,11 @@ async function deleteAssignmentImpl(formData: FormData): Promise<FormState> {
   const id = assignmentIdSchema.safeParse(formData.get('assignmentId'));
   if (!id.success) return notAllowed;
   const supabase = await createClient();
+  const { data: files } = await supabase
+    .from('assignment_attachments')
+    .select('storage_path')
+    .eq('assignment_id', id.data)
+    .not('storage_path', 'is', null);
   // RLS deletes drafts only; anything else matches no row.
   const { data, error } = await supabase
     .from('assignments')
@@ -141,8 +236,89 @@ async function deleteAssignmentImpl(formData: FormData): Promise<FormState> {
     .select('id');
   if (error) return generic;
   if (!data?.length) return { ok: false, message: e.notDraft };
+  const paths = ((files ?? []) as { storage_path: string }[]).map((f) => f.storage_path);
+  if (paths.length) await supabase.storage.from(ATTACH_BUCKET).remove(paths);
   revalidateAll();
   redirect(LIST);
+}
+
+// ---------------------------------------------------------------------------
+// Exercise attachments (teacher)
+// ---------------------------------------------------------------------------
+
+export type AttachmentTicket = { id: string; path: string; token: string; contentType: string };
+export type PrepareAttachmentResult =
+  { ok: true; tickets: AttachmentTicket[] } | { ok: false; message: string };
+
+const attachFileErrors = { type: e.fileType, size: e.fileSize, name: e.fileName } as const;
+
+/** Step 1 of an exercise upload: check the files, issue signed upload URLs. */
+async function prepareAttachmentUploadImpl(input: unknown): Promise<PrepareAttachmentResult> {
+  if (!(await getActiveTeacher())) return { ok: false, message: notAllowed.message ?? '' };
+  const parsed = prepareAttachmentSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: e.tooMany };
+  for (const f of parsed.data.files) {
+    const c = checkMaterialFile(f);
+    if (!c.ok) return { ok: false, message: attachFileErrors[c.error] };
+  }
+  const supabase = await createClient();
+  const signed = await Promise.all(
+    parsed.data.files.map(async (f) => {
+      const c = checkMaterialFile(f);
+      if (!c.ok) return null;
+      const id = crypto.randomUUID();
+      const path = attachmentObjectPath(id, f.name);
+      const { data, error } = await supabase.storage
+        .from(ATTACH_BUCKET)
+        .createSignedUploadUrl(path);
+      return error || !data ? null : { id, path, token: data.token, contentType: c.contentType };
+    }),
+  );
+  if (signed.some((t) => !t)) return { ok: false, message: e.upload };
+  return { ok: true, tickets: signed as AttachmentTicket[] };
+}
+
+/** Step 2 on the detail page: add uploaded files and/or links. */
+async function addAttachmentsImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = assignmentIdSchema.safeParse(formData.get('assignmentId'));
+  if (!id.success) return notAllowed;
+  const values = { links: formText(formData, 'links') };
+  const supabase = await createClient();
+  const attach = await readAttachments(supabase, formData);
+  if (!attach.ok)
+    return { ok: false, message: null, fieldErrors: { [attach.field]: attach.message }, values };
+  if (attach.files.length + attach.urls.length === 0)
+    return { ok: false, message: vi.assignments.attachments.nothing, values };
+  const code = await insertAttachments(supabase, id.data, attach.files, attach.urls);
+  if (code === '22023') return { ok: false, message: e.tooMany, values };
+  if (code === '23503') return { ok: false, message: e.notFound };
+  if (code) return { ...generic, values };
+  revalidateAll(id.data);
+  return { ok: true, message: vi.assignments.attachments.added };
+}
+
+async function removeAttachmentImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const id = z.uuid().safeParse(formData.get('attachmentId'));
+  if (!id.success) return notAllowed;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('assignment_attachments')
+    .delete()
+    .eq('id', id.data)
+    .select('assignment_id, storage_path');
+  if (error) return generic;
+  const row = (data as { assignment_id: string; storage_path: string | null }[] | null)?.[0];
+  if (!row) return { ok: false, message: e.notFound };
+  if (row.storage_path) {
+    const { error: rmError } = await supabase.storage
+      .from(ATTACH_BUCKET)
+      .remove([row.storage_path]);
+    if (rmError) console.warn(`[action:removeAttachment] file not removed — ${rmError.message}`);
+  }
+  revalidateAll(row.assignment_id);
+  return { ok: true, message: vi.assignments.attachments.removed };
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +431,22 @@ export async function setAssignmentStatus(
 
 export async function deleteAssignment(_prev: FormState, formData: FormData): Promise<FormState> {
   return runSafely('deleteAssignment', generic, () => deleteAssignmentImpl(formData));
+}
+
+export async function prepareAttachmentUpload(input: {
+  files: { name: string; size: number }[];
+}): Promise<PrepareAttachmentResult> {
+  return runSafely('prepareAttachmentUpload', { ok: false, message: e.upload }, () =>
+    prepareAttachmentUploadImpl(input),
+  );
+}
+
+export async function addAttachments(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('addAttachments', generic, () => addAttachmentsImpl(formData));
+}
+
+export async function removeAttachment(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('removeAttachment', generic, () => removeAttachmentImpl(formData));
 }
 
 export async function prepareSubmissionUpload(input: {

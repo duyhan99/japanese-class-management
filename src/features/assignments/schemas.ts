@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
 import { vi } from '@/lib/i18n/vi';
-import { isLocalTimeString, zonedToInstant } from '@/lib/time';
+import { zonedToInstant } from '@/lib/time';
 
-import { DEFAULT_MAX_SCORE, parseScore, SUBMISSION_MAX_FILES } from './logic';
+import { MATERIAL_MAX_BYTES } from '@/features/materials/logic';
+
+import { ATTACHMENT_MAX_COUNT, DEFAULT_MAX_SCORE, parseScore, SUBMISSION_MAX_FILES } from './logic';
 
 const e = vi.assignments.errors;
 
@@ -22,23 +24,21 @@ const instructions = z
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Title, instructions, optional due date (+ time, default 23:59, Viet Nam
- * time) and scoring: a maximum score (default 10) or feedback only (OD-11).
+ * Title, instructions, optional due date (the whole day counts: due at 23:59
+ * Viet Nam time; owner, 08-Dec-2026: no due time) and scoring: a maximum
+ * score (default 10) or feedback only (OD-11).
  */
 export const assignmentInfoSchema = z
   .object({
     title,
     instructions,
     dueDate: z.string().trim(),
-    dueTime: z.string().trim(),
     scoring: z.enum(['scored', 'feedback']),
     maxScore: z.string().trim(),
   })
   .superRefine((v, ctx) => {
     if (v.dueDate !== '' && (!DATE.test(v.dueDate) || Number.isNaN(Date.parse(v.dueDate))))
       ctx.addIssue({ code: 'custom', path: ['dueDate'], message: e.dueDate });
-    if (v.dueTime !== '' && !isLocalTimeString(v.dueTime))
-      ctx.addIssue({ code: 'custom', path: ['dueTime'], message: e.dueTime });
     if (v.scoring === 'scored' && v.maxScore !== '') {
       const n = parseScore(v.maxScore);
       if (n === null || n < 0.5 || n > 1000)
@@ -48,10 +48,7 @@ export const assignmentInfoSchema = z
   .transform((v) => ({
     title: v.title,
     instructions: v.instructions,
-    dueAt:
-      v.dueDate === ''
-        ? null
-        : zonedToInstant(v.dueDate, v.dueTime === '' ? '23:59' : v.dueTime).toISOString(),
+    dueAt: v.dueDate === '' ? null : zonedToInstant(v.dueDate, '23:59').toISOString(),
     maxScore:
       v.scoring === 'feedback'
         ? null
@@ -84,7 +81,27 @@ export const ASSIGNMENT_FIELDS = [
   'title',
   'instructions',
   'dueDate',
-  'dueTime',
   'scoring',
   'maxScore',
+  'links',
 ] as const;
+
+/** Files the teacher picked for the exercise, before upload. */
+export const prepareAttachmentSchema = z.object({
+  files: z
+    .array(z.object({ name: z.string(), size: z.number() }))
+    .min(1)
+    .max(ATTACHMENT_MAX_COUNT),
+});
+
+/** Files sent back after the direct upload (prepareAttachmentUpload). */
+export const uploadedAttachmentsSchema = z
+  .array(
+    z.object({
+      id: z.uuid(),
+      path: z.string().min(1).max(300),
+      fileName: z.string().trim().min(1).max(200),
+      size: z.number().int().min(1).max(MATERIAL_MAX_BYTES),
+    }),
+  )
+  .max(ATTACHMENT_MAX_COUNT);

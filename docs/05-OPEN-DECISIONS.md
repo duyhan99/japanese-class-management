@@ -161,6 +161,11 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - **Never accepted:** HTML, SVG and executables (AC8 tests).
 - **Grades:** each assignment has its own maximum score (default 10). An assignment may also be feedback-only, with no score. Grades and feedback are hidden from the student until the Teacher releases them (AC8.4).
 
+**Amended — 08 December 2026 (owner, after Phase 8c):**
+- **Due date only, no due time.** The Teacher picks a day; submissions are on time until the end of that day (23:59 Viet Nam time).
+- **Exercise attachments.** An assignment can carry the exercise itself: files (same types and 20 MB limit as Teacher materials) and/or `https://` links, at most 10 per assignment. Students of the class download them, do the exercise and submit as before. They are visible only while the assignment is published or closed.
+- **Textbook homework stays off the web.** Exercises done in the textbook and corrected in the next lesson are given in class; the app does not track them.
+
 ### OD-39 — Online Lesson Link
 
 **Status:** DECIDED — 07 December 2026 (owner, from the teacher's UAT feedback).

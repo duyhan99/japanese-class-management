@@ -6,6 +6,7 @@ import { Badge } from '@/components/shared/badge';
 import { Icon } from '@/components/shared/icon';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
+import { AttachmentLink } from '@/features/assignments/components/attachment-link';
 import { SubmissionForm } from '@/features/assignments/components/submission-form';
 import { assignmentState } from '@/features/assignments/logic';
 import { getMyAssignment } from '@/features/assignments/queries';
@@ -13,7 +14,7 @@ import { formatBytes } from '@/features/materials/logic';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { formatDateTime, nowMs } from '@/lib/time';
+import { formatDate, formatDateTime, nowMs } from '@/lib/time';
 
 const t = vi.student.assignments;
 
@@ -43,9 +44,22 @@ export default async function StudentAssignmentPage({
         {t.back}
       </Link>
       <section className={`${ui.card} ${ui.cardBody} flex flex-col gap-3`}>
-        <p className="font-semibold">{a.dueAt ? t.due(formatDateTime(a.dueAt)) : t.noDue}</p>
+        <p className="font-semibold">{a.dueAt ? t.due(formatDate(a.dueAt)) : t.noDue}</p>
         {a.instructions ? (
           <p className="text-[15px] break-words whitespace-pre-line">{a.instructions}</p>
+        ) : null}
+        {a.attachments.length ? (
+          <div className="flex flex-col gap-2">
+            <h2 className="font-bold">{t.exercise}</h2>
+            {a.status === 'published' ? <p className={ui.hint}>{t.exerciseHint}</p> : null}
+            <ul className="flex flex-col gap-2">
+              {a.attachments.map((x) => (
+                <li key={x.id} className={ui.row}>
+                  <AttachmentLink item={x} />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
         {state === 'overdue' && !sub ? <p className="text-sm text-warning">{t.overdue}</p> : null}
         {state === 'closed' ? (

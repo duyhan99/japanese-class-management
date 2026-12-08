@@ -11,12 +11,13 @@ import {
 } from '@/features/assignments/components/assignment-admin-forms';
 import { AssignmentBadge } from '@/features/assignments/components/assignment-badge';
 import { AssignmentForm } from '@/features/assignments/components/assignment-form';
+import { AttachmentManager } from '@/features/assignments/components/attachment-manager';
 import { assignmentState, formatScore } from '@/features/assignments/logic';
 import { getAssignment, type RosterRow } from '@/features/assignments/queries';
 import { formatBytes } from '@/features/materials/logic';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
-import { formatDateTime, formatTime, nowMs, toLocalDate } from '@/lib/time';
+import { formatDate, formatDateTime, nowMs, toLocalDate } from '@/lib/time';
 
 const a = vi.assignments;
 const sb = a.submissions;
@@ -36,12 +37,20 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         title={item.title}
         intro={[
           `${item.class.code} · ${item.class.name}`,
-          item.dueAt ? a.due(formatDateTime(item.dueAt)) : a.noDue,
+          item.dueAt ? a.due(formatDate(item.dueAt)) : a.noDue,
           item.maxScore === null ? a.feedbackOnly : a.maxScore(formatScore(item.maxScore)),
         ].join(' · ')}
         back={{ href: '/t/assignments', label: a.back }}
         actions={<AssignmentBadge state={state} />}
       />
+      {item.instructions ? (
+        <section className={`${ui.card} ${ui.cardBody}`}>
+          <p className="text-[15px] break-words whitespace-pre-line">{item.instructions}</p>
+        </section>
+      ) : null}
+      <section className={`${ui.card} ${ui.cardBody}`}>
+        <AttachmentManager assignmentId={item.id} attachments={item.attachments} />
+      </section>
       <section className={`${ui.card} ${ui.cardBody} flex flex-col gap-4`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className={ui.cardTitle}>{sb.heading}</h2>
@@ -72,7 +81,6 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
               title: item.title,
               instructions: item.instructions,
               dueDate: item.dueAt ? toLocalDate(item.dueAt) : '',
-              dueTime: item.dueAt ? formatTime(item.dueAt) : '',
               maxScore: item.maxScore,
             }}
           />
