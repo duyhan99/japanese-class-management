@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
 import { Mochi } from '@/components/shared/mochi';
+import { callName } from '@/lib/names';
 import { PageHeader } from '@/components/shared/page-header';
 import { ProgressBar } from '@/components/shared/progress-bar';
 import { BannerScene } from '@/components/shared/scene';
@@ -108,7 +109,7 @@ export default async function TeacherDashboardPage() {
           <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
             {vi.ja.greeting[period]}
           </span>
-          <h2 className="text-2xl font-bold">{d.hello[period](user.displayName)}</h2>
+          <h2 className="text-2xl font-bold">{d.hello(callName(user.displayName))}</h2>
           <p className="text-[15px] text-muted-foreground">{d.summary(teaching, pending, owed)}</p>
         </div>
       </section>

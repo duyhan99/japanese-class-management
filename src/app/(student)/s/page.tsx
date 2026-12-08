@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { StudentHeader } from '@/components/shared/student-header';
 import { Icon } from '@/components/shared/icon';
 import { Mochi } from '@/components/shared/mochi';
+import { callName } from '@/lib/names';
 import { BannerScene } from '@/components/shared/scene';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
@@ -41,14 +42,13 @@ export default async function StudentHomePage() {
   const later = upcoming.slice(1, 4);
   const multipleClasses = new Set(upcoming.map((s) => s.classId)).size > 1;
   const joinNow = next?.meetingUrl && canJoinOnline(next, now) ? next.meetingUrl : null;
-  const firstName = user.displayName.trim().split(/\s+/).pop() ?? user.displayName;
 
   return (
     <>
       <StudentHeader
         eyebrow={todayLongDate()}
         ja={vi.ja.greeting[dayPeriod(now)]}
-        title={vi.student.home.greeting(firstName)}
+        title={vi.student.home.greeting(callName(user.displayName))}
         name={user.displayName}
         avatarSrc={avatarSrc(user.id, user.avatarPath)}
       />
