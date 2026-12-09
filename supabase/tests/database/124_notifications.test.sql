@@ -35,9 +35,9 @@ update public.enrollments set status = 'withdrawn', end_date = '2026-06-01'
  where student_id = 'dda00000-0000-4000-8000-00000000000f';
 insert into public.lesson_sessions (id, class_id, start_at, end_at, location_id) values
   ('ddd00000-0000-4000-8000-000000000001', 'ddc00000-0000-4000-8000-000000000001',
-   now() + interval '3 days', now() + interval '3 days 90 minutes', 'ddb00000-0000-4000-8000-000000000001'),
+   ((date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') + interval '3 days 10 hours 0 minutes') at time zone 'Asia/Ho_Chi_Minh'), ((date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') + interval '3 days 11 hours 30 minutes') at time zone 'Asia/Ho_Chi_Minh'), 'ddb00000-0000-4000-8000-000000000001'),
   ('ddd00000-0000-4000-8000-000000000002', 'ddc00000-0000-4000-8000-000000000001',
-   now() - interval '3 days', now() - interval '3 days' + interval '90 minutes', 'ddb00000-0000-4000-8000-000000000001');
+   ((date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') + interval '-3 days 10 hours 0 minutes') at time zone 'Asia/Ho_Chi_Minh'), ((date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') + interval '-3 days 11 hours 30 minutes') at time zone 'Asia/Ho_Chi_Minh'), 'ddb00000-0000-4000-8000-000000000001');
 
 create temp table n_count as select 0 as n;
 grant all on n_count to authenticated, anon;
