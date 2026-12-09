@@ -23,7 +23,7 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 13. [Học viên nghỉ, xoá dữ liệu cá nhân](#13-học-viên-nghỉ-xoá-dữ-liệu-cá-nhân)
 14. [Tài khoản của cô](#14-tài-khoản-của-cô)
 15. [Câu hỏi thường gặp](#15-câu-hỏi-thường-gặp)
-16. [Sắp có: các tính năng đang lên kế hoạch](#16-sắp-có-các-tính-năng-đang-lên-kế-hoạch)
+16. [Thông báo](#16-thông-báo)
 
 ---
 
@@ -325,7 +325,7 @@ File chứa dữ liệu cá nhân: chỉ lưu ở máy của cô, không gửi l
 2. Học viên phải đã bị khóa hoặc ngưng.
 3. Mở hồ sơ → **Xoá dữ liệu cá nhân** → đánh dấu xác nhận → xoá.
 
-Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh và bài tập đã nộp (file và lời nhắn) bị xoá **vĩnh viễn**. Tên đổi thành "Học viên đã xoá …". Lịch sử học và học phí vẫn giữ để sổ sách khớp.
+Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh, bài tập đã nộp (file và lời nhắn) và các thông báo nhắc đến học viên bị xoá **vĩnh viễn**. Tên đổi thành "Học viên đã xoá …". Lịch sử học và học phí vẫn giữ để sổ sách khớp.
 
 ## 14. Tài khoản của cô
 
@@ -352,13 +352,12 @@ Tải lại trang. Nếu vẫn bị, chụp màn hình (kèm mã lỗi nếu có
 **Có mất dữ liệu không?**
 Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi phục mỗi tháng.
 
-## 16. Sắp có: các tính năng đang lên kế hoạch
+## 16. Thông báo
 
-Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Chúng sẽ được làm ở các giai đoạn sau, sau khi chủ dự án đồng ý và chốt các điểm còn mở. Cô có góp ý gì thì cứ gửi chủ dự án.
+Biểu tượng **chuông** ở đầu thanh menu (trên điện thoại: cạnh nút menu) hiện số thông báo chưa đọc.
 
-### Thông báo
-
-- Báo **trong trang web** (biểu tượng chuông, có số thông báo chưa đọc).
-- Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp, và khi **buổi học bị huỷ hoặc đổi giờ**.
-- Cô được báo khi có **bài nộp mới** và **yêu cầu vào lớp mới**.
-
+- Cô được báo khi có **bài nộp mới** (kể cả học viên nộp lại) và khi có **yêu cầu vào lớp mới**.
+- Bấm chuông để xem danh sách. Thông báo mới có chấm xanh; mở danh sách là tất cả được đánh dấu đã đọc. Bấm vào một thông báo để đi tới bài tập hoặc trang Yêu cầu vào lớp.
+- Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp (từ hôm trước ngày hạn), và khi cô **huỷ buổi học** hoặc **đổi giờ** một buổi sắp tới. Học viên đã nghỉ lớp không nhận thông báo của lớp đó.
+- Thông báo chỉ hiện **trong trang web**: không gửi email hay tin nhắn điện thoại. Học viên thấy khi mở trang web.
+- Thông báo cũ hơn 90 ngày tự xoá.

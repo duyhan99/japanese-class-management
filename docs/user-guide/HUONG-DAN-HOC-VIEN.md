@@ -66,7 +66,14 @@ Thêm vài điều cần biết:
 - Trong lúc cô đang chấm, bài hiện "Cô đang chấm bài này" và bạn không nộp lại được. Nếu cô cho **nộp lại**, nút nộp bài hiện lại để bạn sửa theo nhận xét.
 - Chỉ bạn thấy điểm của mình.
 
-## 6. Xin vào lớp mới
+## 6. Thông báo
+
+- Biểu tượng **chuông** cạnh ảnh đại diện hiện số thông báo chưa đọc.
+- Bạn được báo khi cô giao **bài tập mới**, khi bài **sắp đến hạn nộp** mà bạn chưa nộp, và khi **buổi học bị huỷ hoặc đổi giờ**.
+- Bấm chuông để xem; bấm vào một thông báo để mở bài tập hoặc lịch học. Mở danh sách là các thông báo được đánh dấu đã đọc.
+- Thông báo chỉ hiện khi bạn mở trang web (không gửi tin nhắn điện thoại), nên hãy mở trang web thường xuyên.
+
+## 7. Xin vào lớp mới
 
 1. Vào tab **Lớp học**, kéo xuống phần **Lớp đang mở đăng ký**.
 2. Ở lớp bạn muốn học, bấm **Xin vào lớp**. Có thể để lại lời nhắn cho cô (ví dụ "em học được buổi tối").
@@ -78,17 +85,17 @@ Thêm vài điều cần biết:
 - Nếu yêu cầu bị từ chối, bạn sẽ thấy lý do và có thể gửi lại.
 - Lớp ghi **Hết chỗ** vẫn gửi yêu cầu được; cô giáo sẽ xem xét.
 
-## 7. Tài khoản (tab Tôi, hoặc bấm ảnh đại diện)
+## 8. Tài khoản (tab Tôi, hoặc bấm ảnh đại diện)
 
 - **Ảnh đại diện:** bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB). Chỉ bạn và cô giáo xem được ảnh.
 - **Sửa tên:** đổi tên hiển thị. Cô giáo thấy tên mới ở mọi nơi.
 - **Đổi mật khẩu** và **Đăng xuất**: luôn đăng xuất khi dùng máy tính hoặc điện thoại của người khác.
 - **Quyền riêng tư:** link ở cuối trang. Trang này giải thích dữ liệu nào được lưu, ai xem được, và cách yêu cầu xoá.
 
-## 8. Bạn không thấy những gì?
+## 9. Bạn không thấy những gì?
 
 Trang web của học viên không có học phí. Học phí trao đổi trực tiếp với cô giáo. Bạn cũng không thấy học viên khác trong lớp, và không thấy ghi chú riêng của cô.
 
-## 9. Gặp lỗi?
+## 10. Gặp lỗi?
 
 Tải lại trang. Nếu vẫn bị, chụp màn hình rồi nhắn cô giáo.

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
 
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { vi } from '@/lib/i18n/vi';
 
 import { Icon, type IconName } from './icon';
@@ -92,24 +93,27 @@ export function TeacherNav({ brand }: { brand: React.ReactNode }) {
     >
       <div className="flex items-center justify-between gap-3">
         {brand}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-label={open ? vi.teacher.nav.close : vi.teacher.nav.open}
-          onClick={() => setOpenAt(open ? null : pathname)}
-          className={`flex h-11 min-w-0 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold md:hidden ${
-            open ? 'bg-brand-soft text-primary' : 'bg-card text-foreground'
-          }`}
-        >
-          {current ? (
-            <>
-              <Icon name={current.icon} size={18} />
-              <span className="truncate">{current.label}</span>
-            </>
-          ) : null}
-          <Icon name={open ? 'close' : 'menu'} size={18} />
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationBell href="/t/notifications" />
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-label={open ? vi.teacher.nav.close : vi.teacher.nav.open}
+            onClick={() => setOpenAt(open ? null : pathname)}
+            className={`flex h-11 min-w-0 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold md:hidden ${
+              open ? 'bg-brand-soft text-primary' : 'bg-card text-foreground'
+            }`}
+          >
+            {current ? (
+              <>
+                <Icon name={current.icon} size={18} />
+                <span className="truncate">{current.label}</span>
+              </>
+            ) : null}
+            <Icon name={open ? 'close' : 'menu'} size={18} />
+          </button>
+        </div>
       </div>
       <ul
         id={listId}
