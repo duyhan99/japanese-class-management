@@ -357,7 +357,9 @@ Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi ph�
 Biểu tượng **chuông** ở đầu thanh menu (trên điện thoại: cạnh nút menu) hiện số thông báo chưa đọc.
 
 - Cô được báo khi có **bài nộp mới** (kể cả học viên nộp lại) và khi có **yêu cầu vào lớp mới**.
-- Bấm chuông để xem danh sách. Thông báo mới có chấm xanh; mở danh sách là tất cả được đánh dấu đã đọc. Bấm vào một thông báo để đi tới bài tập hoặc trang Yêu cầu vào lớp.
+- Bấm chuông: một khung nhỏ mở ra ngay dưới chuông với các thông báo mới nhất (giống Facebook). Thông báo mới có chấm xanh; mở khung là tất cả được đánh dấu đã đọc.
+- Bấm vào một thông báo để đi tới bài tập hoặc trang Yêu cầu vào lớp. Bấm **Xem tất cả** để mở trang Thông báo đầy đủ.
+- Bấm ra ngoài khung hoặc phím Esc để đóng.
 - Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp (từ hôm trước ngày hạn), và khi cô **huỷ buổi học** hoặc **đổi giờ** một buổi sắp tới. Học viên đã nghỉ lớp không nhận thông báo của lớp đó.
 - Thông báo chỉ hiện **trong trang web**: không gửi email hay tin nhắn điện thoại. Học viên thấy khi mở trang web.
 - Thông báo cũ hơn 90 ngày tự xoá.
