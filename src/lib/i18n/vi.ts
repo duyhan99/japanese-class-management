@@ -536,7 +536,13 @@ export const vi = {
   notifications: {
     title: 'Thông báo',
     open: (n: number) => (n > 0 ? `Thông báo, ${n} chưa đọc` : 'Thông báo'),
-    intro: 'Mở trang này là các thông báo được đánh dấu đã đọc. Thông báo cũ hơn 90 ngày tự xoá.',
+    intro:
+      'Mở chuông hoặc trang này là các thông báo được đánh dấu đã đọc. Thông báo cũ hơn 90 ngày tự xoá.',
+    seeAll: 'Xem tất cả',
+    more: (k: number) => `Xem thêm ${k} thông báo`,
+    loading: 'Đang tải…',
+    loadFailed: 'Chưa tải được thông báo.',
+    retry: 'Thử lại',
     empty: 'Chưa có thông báo nào.',
     new: 'Mới',
     back: 'Tổng quan',
