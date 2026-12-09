@@ -166,6 +166,15 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - **Exercise attachments.** An assignment can carry the exercise itself: files (same types and 20 MB limit as Teacher materials) and/or `https://` links, at most 10 per assignment. Students of the class download them, do the exercise and submit as before. They are visible only while the assignment is published or closed.
 - **Textbook homework stays off the web.** Exercises done in the textbook and corrected in the next lesson are given in class; the app does not track them.
 
+**Grading details — 08 December 2026 (owner, Phase 8d gate):**
+- The Teacher grades each **submission**: a score from 0 to the assignment's maximum (decimals such as 8,5 allowed, at most two places), with optional feedback. A feedback-only assignment needs feedback and takes no score. Students who did not submit are not graded.
+- **Release:** the Teacher grades one student at a time, then presses **"Chấm xong"** once for the whole assignment. Students see nothing before that. Submissions graded or re-graded after release are visible at once. Grades can be changed after release.
+- A graded submission **cannot be resubmitted**. **"Cho nộp lại"** clears the score (feedback is kept) and the student may submit again.
+- No automatic late penalty: the "late" flag stays informative.
+- The maximum score cannot drop below a score already given, and an assignment with scores cannot become feedback-only.
+- Students see their score and feedback on the assignment and a badge in the list; no average. The Teacher sees grades on the assignment page; no gradebook or grade CSV for now.
+- Erasure (OD-19) also removes the feedback written about the student; the score stays.
+
 ### OD-39 — Online Lesson Link
 
 **Status:** DECIDED — 07 December 2026 (owner, from the teacher's UAT feedback).

@@ -8,7 +8,7 @@ import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
 import { AttachmentLink } from '@/features/assignments/components/attachment-link';
 import { SubmissionForm } from '@/features/assignments/components/submission-form';
-import { assignmentState } from '@/features/assignments/logic';
+import { assignmentState, formatScore } from '@/features/assignments/logic';
 import { getMyAssignment } from '@/features/assignments/queries';
 import { formatBytes } from '@/features/materials/logic';
 import { avatarSrc } from '@/features/students/logic';
@@ -66,6 +66,27 @@ export default async function StudentAssignmentPage({
           <p className="text-sm text-muted-foreground">{t.closedNote}</p>
         ) : null}
       </section>
+      {sub && (sub.score !== null || sub.feedback) ? (
+        <section
+          aria-labelledby="result"
+          className="flex flex-col gap-2 rounded-card bg-brand-soft p-5 shadow-sticker"
+        >
+          <h2 id="result" className="font-bold text-brand-ink">
+            {t.result}
+          </h2>
+          {sub.score !== null && a.maxScore !== null ? (
+            <p className="text-2xl font-bold text-brand-ink">
+              {t.score(formatScore(sub.score), formatScore(a.maxScore))}
+            </p>
+          ) : null}
+          {sub.feedback ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-semibold">{t.feedback}</p>
+              <p className="text-[15px] break-words whitespace-pre-line">{sub.feedback}</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       {sub ? (
         <section className={`${ui.card} ${ui.cardBody} flex flex-col gap-3`}>
           <div className="flex flex-wrap items-center gap-2">
@@ -103,7 +124,10 @@ export default async function StudentAssignmentPage({
           ) : null}
         </section>
       ) : null}
-      {a.status === 'published' ? (
+      {sub?.isGraded && a.status === 'published' ? (
+        <p className="text-sm text-muted-foreground">{t.grading}</p>
+      ) : null}
+      {a.status === 'published' && !sub?.isGraded ? (
         <section className={`${ui.card} ${ui.cardBody}`}>
           <SubmissionForm
             assignmentId={a.id}

@@ -53,7 +53,13 @@ export default async function AssignmentsPage() {
                     </span>
                     {state !== 'draft' ? (
                       <span className="text-sm text-muted-foreground">
-                        {a.submittedCount(it.submitted, it.enrolled)}
+                        {[
+                          a.submittedCount(it.submitted, it.enrolled),
+                          it.graded ? a.grading.gradedCount(it.graded) : null,
+                          it.resultsReleasedAt ? a.release.badge : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     ) : null}
                     <span>
