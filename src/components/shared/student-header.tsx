@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ui } from '@/components/ui/styles';
 
 import { Avatar } from './avatar';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 
 /** Shared header for every student tab (design.md 4.2 "/s"). */
 export function StudentHeader({
@@ -35,9 +36,12 @@ export function StudentHeader({
         </p>
         <h1 className="mt-0.5 text-[1.625rem] leading-tight font-bold">{title}</h1>
       </div>
-      <Link href="/s/account" aria-label={name} className="flex-none rounded-full no-underline">
-        <Avatar name={name} src={avatarSrc} />
-      </Link>
+      <div className="flex flex-none items-center gap-2">
+        <NotificationBell href="/s/notifications" />
+        <Link href="/s/account" aria-label={name} className="flex-none rounded-full no-underline">
+          <Avatar name={name} src={avatarSrc} />
+        </Link>
+      </div>
     </header>
   );
 }

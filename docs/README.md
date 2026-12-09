@@ -17,7 +17,7 @@ The planning documents live in the **claude.ai Project "Japanese Class Managemen
 | [`phase-9/UAT-SCRIPT.md`](phase-9/UAT-SCRIPT.md) | UAT scenarios with the teacher on real phones. |
 | [`phase-9/SECURITY-REVIEW.md`](phase-9/SECURITY-REVIEW.md) | Phase 9 security review (checks, findings, accepted risks). |
 | [`phase-10/PLAN-BANK-QR.md`](phase-10/PLAN-BANK-QR.md) | Bank QR code for tuition (OD-41: teacher only). |
-| [`phase-11/PLAN-NOTIFICATIONS.md`](phase-11/PLAN-NOTIFICATIONS.md) | Plan: notifications in-app, five events (OD-42, OD-43). |
+| [`phase-11/PLAN-NOTIFICATIONS.md`](phase-11/PLAN-NOTIFICATIONS.md) | Notifications in-app, five events (OD-42, OD-43). |
 
 Only in the Project (not mirrored yet): `01-BRD.md`, `02-MVP-SCOPE.md`, `03-BUSINESS-RULES.md`, `04-ARCHITECTURE.md`, `phase-0/REQUIREMENTS-REVIEW.md`, `phase-0/ARCHITECTURE.md`, `phase-0/RISK-REGISTER.md`. Copy them here (same paths) if you work with Claude Code outside the Project.
 

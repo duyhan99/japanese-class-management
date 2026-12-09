@@ -29,7 +29,7 @@ Refines the sequence in `02-MVP-SCOPE.md` §7. Main change: the **authorization/
 | 8 | Materials, assignments, grades | P1 | 4 | OD-11, OD-28 |
 | 9 | Dashboards, hardening, deployment, UAT | P0/P1 | 6, 7 (8 if in release) | OD-18, OD-19, OD-29, OD-32, **OD-35** (production region) |
 | 10 | Bank QR code for tuition, teacher only ([plan](../phase-10/PLAN-BANK-QR.md)) | P1 | 7 | OD-41 decided (A) |
-| 11 | Notifications in-app, five events ([plan](../phase-11/PLAN-NOTIFICATIONS.md)) | P1 | 4, 5, 8 | OD-42, OD-43 decided (OD-13) |
+| 11 | Notifications in-app, five events ([plan](../phase-11/PLAN-NOTIFICATIONS.md)) — delivered | P1 | 4, 5, 8 | OD-42, OD-43 decided (OD-13) |
 
 ```text
 1 ──► 2 ──► 3 ──┬──► 4 ──┬──► 6 ──┐

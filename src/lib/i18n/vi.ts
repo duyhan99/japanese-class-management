@@ -259,7 +259,7 @@ export const vi = {
     erase: {
       heading: 'Xoá dữ liệu cá nhân',
       intro:
-        'Xoá tên, e-mail, số điện thoại, ngày sinh, ghi chú, ảnh, ghi chú khi xin vào lớp và bài tập đã nộp của học viên này. Lịch sử học và học phí vẫn được giữ nhưng không còn tên. Tài khoản đăng nhập (nếu có) bị khoá vĩnh viễn. Không thể hoàn tác.',
+        'Xoá tên, e-mail, số điện thoại, ngày sinh, ghi chú, ảnh, ghi chú khi xin vào lớp, bài tập đã nộp và thông báo liên quan đến học viên này. Lịch sử học và học phí vẫn được giữ nhưng không còn tên. Tài khoản đăng nhập (nếu có) bị khoá vĩnh viễn. Không thể hoàn tác.',
       needsStop: 'Chỉ xoá được khi học viên đã ngưng học.',
       confirm: 'Tôi hiểu dữ liệu sẽ bị xoá vĩnh viễn',
       submit: 'Xoá dữ liệu cá nhân',
@@ -532,6 +532,27 @@ export const vi = {
       deactivated: (name: string) => `Đã ngưng dùng ${name}.`,
       reactivated: (name: string) => `${name} đã được dùng lại.`,
     },
+  },
+  notifications: {
+    title: 'Thông báo',
+    open: (n: number) => (n > 0 ? `Thông báo, ${n} chưa đọc` : 'Thông báo'),
+    intro: 'Mở trang này là các thông báo được đánh dấu đã đọc. Thông báo cũ hơn 90 ngày tự xoá.',
+    empty: 'Chưa có thông báo nào.',
+    new: 'Mới',
+    back: 'Tổng quan',
+    assignmentNew: (title: string) => `Bài tập mới: ${title}`,
+    assignmentDue: (title: string) => `Sắp đến hạn nộp: ${title}`,
+    due: (date: string) => `Hạn nộp ${date}`,
+    noDue: 'Không có hạn nộp',
+    sessionCancelled: (cls: string) => `Buổi học lớp ${cls} bị huỷ`,
+    sessionMoved: (cls: string) => `Buổi học lớp ${cls} đổi giờ`,
+    sessionWhen: (when: string) => when,
+    sessionMove: (from: string, to: string) => `${from} → ${to}`,
+    submissionNew: (student: string, title: string) => `${student} đã nộp bài ${title}`,
+    submissionAgain: (student: string, title: string) => `${student} đã nộp lại bài ${title}`,
+    requestNew: (student: string, cls: string) => `${student} xin vào lớp ${cls}`,
+    requestHint: 'Mở Yêu cầu vào lớp để duyệt.',
+    unknown: 'Thông báo',
   },
   tuition: {
     title: 'Học phí',
@@ -1158,7 +1179,7 @@ export const vi = {
       {
         heading: 'Giữ trong bao lâu và cách xoá',
         body: [
-          'Thông tin được giữ cho đến khi cô giáo xoá. Khi bạn đã nghỉ học, bạn có thể nhờ cô giáo xoá dữ liệu cá nhân: tên, e-mail, số điện thoại, ngày sinh, ghi chú, ảnh và bài tập đã nộp sẽ bị xoá; lịch sử học phí vẫn được giữ nhưng không còn tên.',
+          'Thông tin được giữ cho đến khi cô giáo xoá. Khi bạn đã nghỉ học, bạn có thể nhờ cô giáo xoá dữ liệu cá nhân: tên, e-mail, số điện thoại, ngày sinh, ghi chú, ảnh, bài tập đã nộp và thông báo sẽ bị xoá; lịch sử học phí vẫn được giữ nhưng không còn tên.',
         ],
       },
       {
