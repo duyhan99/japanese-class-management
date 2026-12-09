@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useId, type ReactNode } from 'react';
 
 import { Field } from '@/components/shared/field';
@@ -226,6 +227,7 @@ export function TuitionActions({
   dueDate,
   paymentId,
   today,
+  hasBank = false,
 }: {
   tuitionId: string;
   billingMonth: string;
@@ -235,6 +237,8 @@ export function TuitionActions({
   dueDate: string | null;
   paymentId: string | null;
   today: string;
+  /** OD-41: a bank account is set, so unpaid records get a "Mã QR" link. */
+  hasBank?: boolean;
 }) {
   if (status === 'waived') {
     return (
@@ -269,6 +273,11 @@ export function TuitionActions({
   }
   return (
     <div className="flex flex-wrap items-start gap-2">
+      {hasBank && amountDigits !== '0' ? (
+        <Link href={`/t/tuition/qr?id=${tuitionId}`} className={ui.btnSoft}>
+          {t.qr.button}
+        </Link>
+      ) : null}
       {amountDigits !== '0' ? (
         <Panel key="t.pay.open" label={t.pay.open}>
           <PayForm tuitionId={tuitionId} amount={amount} today={today} />

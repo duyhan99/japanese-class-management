@@ -199,6 +199,26 @@ Vài điều cần biết:
 - **Tổng kết tháng** cho biết phải thu, đã thu và còn nợ.
 - Trang web **không** tự hoàn tiền khi học viên nghỉ. Nếu cần, cô dùng "Sửa số tiền" hoặc "Miễn học phí".
 
+### Mã QR chuyển khoản
+
+Học viên chuyển khoản nhanh và đúng nội dung, cô đối chiếu dễ hơn. Chỉ cô thấy mã QR; học viên không xem được gì về học phí trên trang web.
+
+**Cài một lần:**
+
+1. Vào **Học phí** → mở mục **Tài khoản nhận học phí**.
+2. Chọn **Ngân hàng**, nhập **Số tài khoản** và **Tên chủ tài khoản** (gõ có dấu cũng được, trang web tự bỏ dấu và viết hoa) → **Lưu tài khoản**.
+3. Bấm **Xem mã QR thử** và quét bằng ứng dụng ngân hàng của cô để chắc chắn tên và số tài khoản đúng. Mã thử không có số tiền, cô **không cần chuyển**.
+
+**Thu học phí:**
+
+1. Ở khoản học phí chưa đóng, bấm **Mã QR**.
+2. Trang mã QR hiện số tiền và nội dung chuyển khoản, ví dụ `HP 12 2026 NGUYEN THI MAI`.
+3. Cho học viên quét ngay trên điện thoại của cô, hoặc bấm **Lưu ảnh** / **Gửi ảnh** rồi gửi qua Zalo. Ảnh có kèm số tiền, nội dung và số tài khoản.
+4. Học viên quét bằng ứng dụng ngân hàng: số tiền và nội dung được điền sẵn.
+5. Khi tiền về, cô vẫn bấm **Ghi nhận đã đóng** như thường lệ (hình thức "Chuyển khoản"). Trang web **không** tự biết tiền đã về.
+
+Đổi sang tài khoản khác thì sửa rồi lưu lại. **Xoá tài khoản** thì nút "Mã QR" ẩn đi.
+
 ## 10. Tài liệu
 
 Menu **Tài liệu** chứa bài giảng, bài đọc, file nghe… mà cô chia sẻ cho học viên.
@@ -336,14 +356,9 @@ Dữ liệu được sao lưu tự động mỗi ngày và kiểm tra khôi ph�
 
 Các tính năng dưới đây **chưa có** trong phiên bản hiện tại. Chúng sẽ được làm ở các giai đoạn sau, sau khi chủ dự án đồng ý và chốt các điểm còn mở. Cô có góp ý gì thì cứ gửi chủ dự án.
 
-### Mã QR chuyển khoản học phí
-
-- Cô thêm mã QR tài khoản ngân hàng để thu học phí bằng chuyển khoản.
-- **Đang chờ quyết định:** mã QR hiện ở đâu và cho ai xem. Hiện học viên không xem được gì về học phí, nên cần chốt cách hiển thị trước.
-- Cho đến lúc đó, cô vẫn thu như bình thường, rồi ghi nhận ở mục **Học phí** (hình thức "Chuyển khoản", ghi mã giao dịch).
-
 ### Thông báo
 
-- Trang web báo cho học viên khi có bài tập mới, sắp đến hạn nộp, lịch học thay đổi; báo cho cô khi có bài nộp hoặc yêu cầu vào lớp.
-- **Đang chờ quyết định:** báo qua kênh nào (trong trang web, thông báo trên điện thoại, email…) và báo những việc gì.
+- Báo **trong trang web** (biểu tượng chuông, có số thông báo chưa đọc).
+- Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp, và khi **buổi học bị huỷ hoặc đổi giờ**.
+- Cô được báo khi có **bài nộp mới** và **yêu cầu vào lớp mới**.
 

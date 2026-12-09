@@ -1,6 +1,6 @@
 # Phase 11 — Notifications (plan)
 
-**Status:** PLANNED, waiting for OD-13 (now split into OD-42 channels and OD-43 events). OD-40 kept Phase 8 without notifications.
+**Status:** PLANNED — OD-42 decided (in-app only) and OD-43 decided (five events) on 09-Dec-2026. Next: 11a. OD-40 kept Phase 8 without notifications.
 **Priority:** P1. **Depends on:** Phases 4, 5, 8. **Size:** 11a small–medium, 11b medium.
 
 ## Channels
@@ -32,13 +32,13 @@
 - **11a In-app:** table `notifications` (recipient, kind, title, link, read_at), RLS "own rows only", rows written by triggers on the events above; bell in the student tab bar and the teacher nav; "mark all read"; old rows deleted after 90 days (scheduled job). One extra query per page is avoided by reading the unread count in the layout query that already runs (OD-35).
 - **11b Web Push:** opt-in button, push subscriptions table, VAPID secret in Cloudflare, sender, plus a Cloudflare Cron Trigger for reminders. Quiet hours (no push 22:00–07:00).
 
-## OD-42 — Channels (OPEN, owner)
+## OD-42 — Channels (DECIDED 09-Dec-2026)
 
-Recommendation: **11a in-app + 11b Web Push**. No e-mail, Zalo or SMS for now.
+**In-app only (11a).** 11b Web Push is not planned for now (free; can be added later if asked). No e-mail, Zalo or SMS.
 
-## OD-43 — Events (OPEN, owner)
+## OD-43 — Events (DECIDED 09-Dec-2026)
 
-Recommendation: session cancelled/moved, new assignment, due tomorrow, grade released, request approved/rejected (students); new request, daily submission summary (teacher). Materials: in-app only (no push).
+Students: **new assignment**, **assignment due soon** (not yet submitted), **session cancelled or moved**. Teacher: **new submission**, **new enrollment request**. Nothing else for now.
 
 ## Acceptance criteria (draft)
 

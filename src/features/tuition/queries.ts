@@ -156,16 +156,41 @@ export async function listUnsettled(currentMonth: string): Promise<TuitionItem[]
   return parse(data).filter((t) => t.payment === null);
 }
 
-/** Tuition due day (OD-23). */
-export async function getDueDay(): Promise<number> {
+export type BankAccount = { bin: string; account: string; holder: string };
+export type TuitionSettings = { dueDay: number; bank: BankAccount | null };
+
+const settingsRow = z.object({
+  tuition_due_day: z.number().int(),
+  bank_bin: z.string().nullable(),
+  bank_account: z.string().nullable(),
+  bank_holder: z.string().nullable(),
+});
+
+/** Tuition due day (OD-23) and the bank account for QR codes (OD-41), teacher only. */
+export async function getTuitionSettings(): Promise<TuitionSettings> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('app_settings')
-    .select('tuition_due_day')
+    .select('tuition_due_day, bank_bin, bank_account, bank_holder')
     .eq('id', 1)
     .maybeSingle();
-  const row = checkParse('getDueDay', z.object({ tuition_due_day: z.number().int() }), data);
-  return row.success ? row.data.tuition_due_day : 10;
+  const row = checkParse('getTuitionSettings', settingsRow, data);
+  if (!row.success) return { dueDay: 10, bank: null };
+  const { tuition_due_day, bank_bin, bank_account, bank_holder } = row.data;
+  return {
+    dueDay: tuition_due_day,
+    bank:
+      bank_bin && bank_account && bank_holder
+        ? { bin: bank_bin, account: bank_account, holder: bank_holder }
+        : null,
+  };
+}
+
+/** One tuition record (for its QR code), teacher only (RLS). */
+export async function getTuition(id: string): Promise<TuitionItem | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from('monthly_tuitions').select(COLUMNS).eq('id', id);
+  return parse(data)[0] ?? null;
 }
 
 export type EnrollmentOption = { id: string; label: string; active: boolean };

@@ -23,6 +23,7 @@ import {
   type PaymentMethod,
 } from './logic';
 import { uuidSchema } from './schemas';
+import { bankName, isValidAccount, isValidHolder, normalizeHolder } from './vietqr';
 
 /**
  * Monthly tuition and payments (Phase 7). Teacher only: every write is a
@@ -274,6 +275,44 @@ async function dueDayImpl(formData: FormData): Promise<FormState> {
   if (error) return { ...dbError(error.code, t.settings.invalid), values };
   refresh();
   return { ok: true, message: t.settings.saved };
+}
+
+async function bankImpl(formData: FormData): Promise<FormState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const b = t.bank;
+  const supabase = await createClient();
+  if (formText(formData, 'intent') === 'clear') {
+    const { error } = await supabase.rpc('set_bank_account', {
+      p_bin: null,
+      p_account: null,
+      p_holder: null,
+    });
+    if (error) return dbError(error.code);
+    refresh();
+    return { ok: true, message: b.cleared };
+  }
+  const values = submittedValues(formData, ['bin', 'account', 'holder']);
+  const bin = (values.bin ?? '').trim();
+  const account = (values.account ?? '').replace(/\s+/g, '');
+  const holder = normalizeHolder(values.holder ?? '');
+  const fieldErrors: Record<string, string> = {};
+  if (!bankName(bin)) fieldErrors.bin = b.errors.bank;
+  if (!isValidAccount(account)) fieldErrors.account = b.errors.account;
+  if (!isValidHolder(holder)) fieldErrors.holder = b.errors.holder;
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, message: null, fieldErrors, values };
+  const { error } = await supabase.rpc('set_bank_account', {
+    p_bin: bin,
+    p_account: account,
+    p_holder: holder,
+  });
+  if (error) return { ...dbError(error.code, b.errors.account), values };
+  refresh();
+  return { ok: true, message: b.saved };
+}
+
+/** OD-41: bank account for the tuition QR codes (save, or clear with intent=clear). */
+export async function setBankAccount(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runSafely('setBankAccount', generic, () => bankImpl(formData));
 }
 
 export async function generateTuition(

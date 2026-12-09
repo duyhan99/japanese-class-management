@@ -1,6 +1,6 @@
 # Phase 10 — Bank QR code for tuition (plan)
 
-**Status:** PLANNED, waiting for OD-41 (owner). Follow-up of OD-38.
+**Status:** DELIVERED (option A, OD-41 decided 09-Dec-2026). Follow-up of OD-38.
 **Priority:** P1. **Depends on:** Phase 7 (tuition). **Size:** small (one PR, no new table).
 
 ## Goal
@@ -10,12 +10,12 @@ The Teacher collects tuition by bank transfer. A QR code that a banking app can 
 ## How the QR is made
 
 - **VietQR** (NAPAS, EMVCo format), supported by Vietnamese banking apps. The app builds the QR text itself from: bank (BIN), account number, account holder, amount (VND), transfer note. Then it draws the QR as an SVG on the server.
-- No third-party API, no new origin (CSP unchanged), no cost. One small library (`qrcode`, MIT) or ~150 lines of own code. The EMVCo payload builder and its CRC are pure functions with unit tests.
+- No third-party API, no new origin (CSP unchanged), no cost. The QR modules come from the encoder core of `qrcode` (MIT) on the server; the page draws them as SVG and the browser makes the PNG for "Lưu ảnh". The EMVCo payload builder and its CRC are pure functions with unit tests.
 - **Not in scope:** automatic matching of bank transfers (needs a paid bank-webhook service such as SePay or Casso, plus sharing bank data with a third party). The Teacher still presses "Ghi nhận thanh toán".
 
 ## Data
 
-`app_settings` gets the bank details: bank BIN (chosen from a list of Vietnamese banks), account number, account holder, note template. Teacher only (as the due day). Settings page: `/t/tuition/settings` (or the account page).
+`app_settings` gets the bank details: bank BIN (chosen from a list of Vietnamese banks), account number, account holder (capitals, no accents), set through `set_bank_account()`. Teacher only (as the due day). The note is built by the app: `HP MM YYYY NAME`, at most 25 characters. Settings: section "Tài khoản nhận học phí" on `/t/tuition`; QR page: `/t/tuition/qr?id=<tuition id>` (without id: a test QR with no amount).
 
 ## Screens
 
@@ -23,9 +23,9 @@ The Teacher collects tuition by bank transfer. A QR code that a banking app can 
 |---|---|---|
 | Teacher | Settings | Bank, account number, holder name. A preview QR to test with her own banking app. |
 | Teacher | Tuition record | Button **Mã QR**: QR with that record's amount and note, full screen, to show on her phone in class or to save as an image and send by Zalo. |
-| Student | depends on OD-41 | See below. |
+| Student | — | Nothing (OD-41 = A). |
 
-## OD-41 — Who sees the QR (OPEN, owner)
+## OD-41 — Who sees the QR (DECIDED 09-Dec-2026: A)
 
 OD-36 says students see no tuition data. Options:
 
