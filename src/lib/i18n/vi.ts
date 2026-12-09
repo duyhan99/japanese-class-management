@@ -8,7 +8,7 @@
  */
 export const vi = {
   app: {
-    name: 'Haku',
+    name: 'HAKU',
     logoAlt: 'Logo Study with Haku: chú mèo Haku ôm cuốn sách',
     tagline: 'Lịch học, lớp học và học phí — gọn trong một nơi.',
     welcomeJa: 'ようこそ',
@@ -49,7 +49,7 @@ export const vi = {
   },
   errorPage: {
     title: 'Không tải được trang',
-    body: 'Máy chủ gặp lỗi khi tải trang này. Hãy thử lại; nếu vẫn lỗi, báo cho người quản trị kèm mã lỗi bên dưới.',
+    body: 'Máy chủ gặp lỗi khi tải trang này. Hãy thử lại; nếu vẫn lỗi, báo cho quản trị viên kèm mã lỗi bên dưới.',
     retry: 'Thử lại',
     home: 'Về trang chủ',
     code: (digest: string) => `Mã lỗi: ${digest}`,
@@ -107,7 +107,7 @@ export const vi = {
       assignments: 'Bài tập',
       changePassword: 'Đổi mật khẩu',
     },
-    brand: 'Haku',
+    brand: 'HAKU',
     role: 'Giáo viên',
     account: {
       title: 'Tài khoản',
@@ -281,7 +281,7 @@ export const vi = {
   materials: {
     title: 'Tài liệu',
     intro:
-      'File bài giảng hoặc link (Drive, YouTube…). Chia sẻ cho một hay nhiều lớp; học viên chỉ thấy khi cô bấm công bố.',
+      'File bài giảng hoặc link (Drive, YouTube…). Chia sẻ cho một hay nhiều lớp; học viên chỉ thấy khi cô bấm thêm ngay.',
     add: 'Thêm tài liệu',
     empty: 'Chưa có tài liệu nào.',
     back: 'Danh sách tài liệu',
@@ -309,13 +309,13 @@ export const vi = {
       classes: 'Chia sẻ cho lớp',
       classesHint: 'Chọn nhiều lớp cho tài liệu chung; chọn lớp 1 kèm 1 cho tài liệu riêng.',
       noClasses: 'Chưa có lớp nào để chia sẻ.',
-      publish: 'Công bố ngay (học viên thấy được)',
+      publish: 'Thêm tài liệu ngay',
       create: 'Thêm tài liệu',
-      uploading: 'Đang tải file lên…',
-      creating: 'Đang lưu…',
+      uploading: 'uploading…',
+      creating: 'creating…',
       save: 'Lưu',
-      saving: 'Đang lưu…',
-      saved: 'Đã lưu tài liệu.',
+      saving: 'saving…',
+      saved: 'Đã lưu.',
     },
     publishForm: {
       publish: 'Công bố',
@@ -615,16 +615,16 @@ export const vi = {
       holder: 'Tên chủ tài khoản',
       holderHint: 'Như in trên thẻ, ví dụ NGUYEN THI HUE. Dấu được bỏ tự động.',
       save: 'Lưu tài khoản',
-      saving: 'Đang lưu…',
+      saving: 'saving…',
       saved: 'Đã lưu tài khoản nhận học phí.',
       clear: 'Xoá tài khoản',
       clearConfirm: 'Xoá tài khoản nhận học phí? Mã QR sẽ không dùng được cho đến khi nhập lại.',
       cleared: 'Đã xoá tài khoản nhận học phí.',
-      test: 'Xem mã QR thử',
+      test: 'Xem thử QR',
       errors: {
-        bank: 'Hãy chọn ngân hàng.',
+        bank: 'Chọn ngân hàng.',
         account: 'Số tài khoản gồm 4–19 chữ số hoặc chữ cái, không dấu cách.',
-        holder: 'Hãy nhập tên chủ tài khoản (chữ cái, 2–50 ký tự).',
+        holder: 'Tên chủ tài khoản (chữ cái, 2–50 ký tự).',
       },
     },
     qr: {
