@@ -9,6 +9,7 @@ import { classTone } from '@/features/classes/logic';
 import { ExportLink } from '@/features/exports/components/export-link';
 import { listClasses } from '@/features/classes/queries';
 import { AddTuitionForm } from '@/features/tuition/components/add-tuition-form';
+import { BankAccountForm } from '@/features/tuition/components/bank-account-form';
 import { DueDayForm } from '@/features/tuition/components/due-day-form';
 import { GenerateTuitionForm } from '@/features/tuition/components/generate-tuition-form';
 import { TuitionActions } from '@/features/tuition/components/tuition-actions';
@@ -26,11 +27,12 @@ import {
 } from '@/features/tuition/logic';
 import {
   enrollmentOptions,
-  getDueDay,
+  getTuitionSettings,
   listMonth,
   listUnsettled,
   type TuitionItem,
 } from '@/features/tuition/queries';
+import { bankName } from '@/features/tuition/vietqr';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import { formatVnd } from '@/lib/money';
@@ -66,11 +68,11 @@ export default async function TuitionPage({
   const today = todayLocalDate();
 
   // One parallel round with the auth check (OD-35: every round trip counts; RLS guards the reads).
-  const [, records, unsettled, dueDay, classes, billable] = await Promise.all([
+  const [, records, unsettled, settings, classes, billable] = await Promise.all([
     requireRole('teacher'),
     listMonth(month),
     listUnsettled(current),
-    getDueDay(),
+    getTuitionSettings(),
     listClasses('current'),
     enrollmentOptions(month),
   ]);
@@ -238,6 +240,7 @@ export default async function TuitionPage({
                               dueDate={r.dueDate}
                               paymentId={r.payment?.id ?? null}
                               today={today}
+                              hasBank={settings.bank !== null}
                             />
                           )}
                         </li>
@@ -304,9 +307,29 @@ export default async function TuitionPage({
               <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
             </summary>
             <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
-              <p>{t.settings.current(dueDay)}</p>
+              <p>{t.settings.current(settings.dueDay)}</p>
               <p className="text-sm text-muted-foreground">{t.settings.hint}</p>
-              <DueDayForm day={dueDay} />
+              <DueDayForm day={settings.dueDay} />
+            </div>
+          </details>
+
+          <details className={`${ui.card} group`}>
+            <summary className={ui.summary}>
+              {t.bank.heading}
+              <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+            </summary>
+            <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+              <p className="text-sm text-muted-foreground">{t.bank.intro}</p>
+              <p>
+                {settings.bank
+                  ? t.bank.current(
+                      bankName(settings.bank.bin) ?? settings.bank.bin,
+                      settings.bank.account,
+                      settings.bank.holder,
+                    )
+                  : t.bank.none}
+              </p>
+              <BankAccountForm bank={settings.bank} />
             </div>
           </details>
         </div>

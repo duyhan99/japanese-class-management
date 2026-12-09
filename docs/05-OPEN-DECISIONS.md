@@ -209,19 +209,25 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - Are email, SMS, or messaging-app notifications needed?
 - Which events should trigger notifications?
 
-**Status:** OPEN — 08 December 2026: planned as Phase 11 (`docs/phase-11/PLAN-NOTIFICATIONS.md`), split into **OD-42** (channels) and **OD-43** (events). Phase 8 has no notifications (OD-40).
+**Status:** DECIDED — 09 December 2026 through **OD-42** (channels) and **OD-43** (events); Phase 11 (`docs/phase-11/PLAN-NOTIFICATIONS.md`). Phase 8 has no notifications (OD-40).
 
 ### OD-41 — Bank QR Code: Who Sees It
 
-**Status:** OPEN — 08 December 2026. Plan: `docs/phase-10/PLAN-BANK-QR.md`. Options: A teacher only (shows or sends the QR); B students see the bank QR without amount; C students see their own unpaid months with a QR each (reopens OD-36). Recommendation: A, then C if needed.
+**Status:** DECIDED — 09 December 2026 (owner): **A, teacher only.** Plan: `docs/phase-10/PLAN-BANK-QR.md`.
+
+**Decision:** The Teacher enters the bank account (bank, account number, holder) once. Each unpaid tuition record gets a **"Mã QR"** (VietQR) with its amount and transfer note (`HP MM YYYY NAME`, no accents, at most 25 characters). She shows it on her phone or saves the image and sends it to the student. Students see nothing (OD-36 unchanged). Payments are still recorded by hand ("Ghi nhận thanh toán"); no automatic bank matching. Option C (students see their own unpaid months) can follow later if the owner asks.
 
 ### OD-42 — Notification Channels
 
-**Status:** OPEN — 08 December 2026. Options: in-app, Web Push, e-mail, Zalo, SMS (`docs/phase-11/PLAN-NOTIFICATIONS.md`). Recommendation: in-app (11a) + Web Push (11b).
+**Status:** DECIDED — 09 December 2026 (owner): **in-app only** (a bell with unread count and a list inside the web app; free). No Web Push, e-mail, Zalo or SMS for now; Web Push (also free) can be added later as 11b if the owner asks.
 
 ### OD-43 — Notification Events
 
-**Status:** OPEN — 08 December 2026. Candidate events and recipients in the Phase 11 plan. Tuition reminders depend on OD-36/OD-41.
+**Status:** DECIDED — 09 December 2026 (owner): five events.
+
+- **Students:** new assignment published for their class; assignment due soon (not yet submitted); lesson session cancelled or moved (date or time).
+- **Teacher:** new submission; new enrollment request.
+- Nothing else (no materials, grades, tuition or request outcomes for now).
 
 ### OD-14 — Account Provisioning
 
@@ -371,6 +377,9 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-11 | Assignments: late allowed + flagged, closed = no more submissions; resubmit until graded/closed; due date optional; files: images/PDF/Word/audio ≤ 10 MB × 5 (materials + PPT/Excel ≤ 20 MB or a link); max score per assignment (default 10) or feedback-only; release before students see | Project owner | 2026-12-07 |
 | OD-39 | Online lesson link per class; "Vào lớp online" from 15 min before a session to its end; enrolled students only | Project owner | 2026-12-07 |
 | OD-40 | Materials per class (no per-student sharing in a group), publish to show; direct browser upload to private Storage via signed URL; no notifications | Project owner | 2026-12-07 |
+| OD-41 | Bank QR (VietQR) per unpaid tuition record, teacher only; she shows or sends it; payments still recorded by hand | Project owner | 2026-12-09 |
+| OD-42 | Notifications in-app only (bell + list); no push, e-mail, Zalo, SMS for now | Project owner | 2026-12-09 |
+| OD-43 | Notify students of new assignment, due soon, session cancelled/moved; the Teacher of new submission, new enrollment request | Project owner | 2026-12-09 |
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only (web moved to Cloudflare Workers on 2026-12-07, ADR-013) | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
@@ -395,7 +404,7 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-09 | Only the Teacher creates sessions (weekly or one-off); students read-only; no no-show tracking | Project owner | 2026-12-06 |
 | OD-20 | 1:1 = class with capacity 1, billed monthly | Project owner | 2026-12-06 |
 | OD-33 | Overlapping scheduled sessions are blocked (database constraint) | Project owner | 2026-12-06 |
-| OD-38 | Tuition paid in full: one payment per tuition record, no partial payments; bank QR code to be added after Phase 7 | Project owner | 2026-12-06 |
+| OD-38 | Tuition paid in full: one payment per tuition record, no partial payments; bank QR code added in Phase 10 (OD-41) | Project owner | 2026-12-06 |
 | OD-26 | Vietnamese UI; `dd/MM/yyyy`; 24h time; VND; other languages added later (also answers OD-12 currency) | Project owner | 2026-12-05 |
 | OD-18 | Daily encrypted DB dump as a GitHub Actions artifact (≤ 90 days), monthly file sync, one restore drill | Project owner | 2026-12-06 |
 | OD-19 | No automatic retention; the Teacher erases (anonymizes) a stopped student's personal data on demand; financial rows kept anonymized | Project owner | 2026-12-06 |
