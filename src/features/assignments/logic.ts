@@ -129,3 +129,82 @@ export function parseLinks(text: string): LinksParse {
   }
   return { ok: true, urls };
 }
+
+// ---------------------------------------------------------------------------
+// Source (textbook) and free-text tags (owner, 10-Dec-2026)
+// ---------------------------------------------------------------------------
+
+export const SOURCE_MAX = 100;
+export const TAGS_MAX = 8;
+export const TAG_MAX_LENGTH = 30;
+
+export type TagsParse = { ok: true; tags: string[] } | { ok: false; error: 'count' | 'length' };
+
+/**
+ * Tags typed in one box, separated by commas ("N5, Từ vựng, Viết"): trimmed,
+ * inner spaces collapsed, blanks ignored, duplicates (ignoring case) dropped.
+ * At most 8 tags of 30 characters each (the DB checks the same).
+ */
+export function parseTags(text: string): TagsParse {
+  const tags: string[] = [];
+  const seen = new Set<string>();
+  for (const part of text.split(/[,，、\r\n]/)) {
+    const tag = part.trim().replace(/\s+/g, ' ');
+    if (tag === '') continue;
+    if (tag.length > TAG_MAX_LENGTH) return { ok: false, error: 'length' };
+    const key = tag.toLocaleLowerCase('vi');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  if (tags.length > TAGS_MAX) return { ok: false, error: 'count' };
+  return { ok: true, tags };
+}
+
+/** Tags back in the box: "N5, Từ vựng, Viết". */
+export function formatTags(tags: readonly string[]): string {
+  return tags.join(', ');
+}
+
+export type AssignmentFilter = {
+  classId: string | null;
+  state: AssignmentState | null;
+  tag: string | null;
+};
+
+const STATES: readonly AssignmentState[] = ['draft', 'open', 'overdue', 'closed'];
+
+/** Reads the list filter from the query string; unknown values are ignored. */
+export function readAssignmentFilter(params: {
+  class?: string | string[];
+  state?: string | string[];
+  tag?: string | string[];
+}): AssignmentFilter {
+  const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.trim() : '');
+  const classId = one(params.class);
+  const state = one(params.state);
+  const tag = one(params.tag);
+  return {
+    classId: /^[0-9a-f-]{36}$/.test(classId) ? classId : null,
+    state: (STATES as readonly string[]).includes(state) ? (state as AssignmentState) : null,
+    tag: tag !== '' && tag.length <= TAG_MAX_LENGTH ? tag : null,
+  };
+}
+
+/** Keeps the assignments that match every part of the filter (tag ignores case). */
+export function filterAssignments<
+  T extends {
+    class: { id: string };
+    status: AssignmentStatus;
+    dueAt: string | null;
+    tags: string[];
+  },
+>(items: T[], filter: AssignmentFilter, nowMs: number): T[] {
+  const tag = filter.tag?.toLocaleLowerCase('vi') ?? null;
+  return items.filter(
+    (it) =>
+      (!filter.classId || it.class.id === filter.classId) &&
+      (!filter.state || assignmentState(it, nowMs) === filter.state) &&
+      (!tag || it.tags.some((t) => t.toLocaleLowerCase('vi') === tag)),
+  );
+}

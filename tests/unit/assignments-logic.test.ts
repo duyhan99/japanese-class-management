@@ -4,12 +4,16 @@ import {
   assignmentState,
   attachmentObjectPath,
   checkSubmissionFile,
+  filterAssignments,
   formatScore,
+  formatTags,
   isAttachmentPathOf,
   isSubmissionPathOf,
   nextStatuses,
   parseLinks,
   parseScore,
+  parseTags,
+  readAssignmentFilter,
   submissionObjectPath,
   SUBMISSION_MAX_BYTES,
 } from '@/features/assignments/logic';
@@ -110,5 +114,72 @@ describe('exercise attachments', () => {
     });
     expect(parseLinks('http://a.example')).toEqual({ ok: false });
     expect(parseLinks('https://a.example\njavascript:alert(1)')).toEqual({ ok: false });
+  });
+});
+
+describe('parseTags', () => {
+  it('splits on commas, trims, collapses spaces and drops duplicates ignoring case', () => {
+    expect(parseTags(' N5,  Từ   vựng , viết, n5 ,, Viết')).toEqual({
+      ok: true,
+      tags: ['N5', 'Từ vựng', 'viết'],
+    });
+  });
+  it('accepts Japanese commas and line breaks', () => {
+    expect(parseTags('漢字、読み\nN5')).toEqual({ ok: true, tags: ['漢字', '読み', 'N5'] });
+  });
+  it('allows an empty box', () => {
+    expect(parseTags('  ')).toEqual({ ok: true, tags: [] });
+  });
+  it('refuses more than 8 tags or a tag longer than 30 characters', () => {
+    expect(parseTags('1,2,3,4,5,6,7,8,9')).toEqual({ ok: false, error: 'count' });
+    expect(parseTags('a'.repeat(31))).toEqual({ ok: false, error: 'length' });
+    expect(parseTags('1,2,3,4,5,6,7,8,8')).toEqual({
+      ok: true,
+      tags: ['1', '2', '3', '4', '5', '6', '7', '8'],
+    });
+  });
+  it('round-trips through formatTags', () => {
+    expect(formatTags(['N5', 'Từ vựng'])).toBe('N5, Từ vựng');
+  });
+});
+
+describe('assignment list filter', () => {
+  const C1 = '11111111-1111-4111-8111-111111111111';
+  const C2 = '22222222-2222-4222-8222-222222222222';
+  const now = Date.parse('2026-12-10T05:00:00Z');
+  const items = [
+    { id: 'a', class: { id: C1 }, status: 'draft' as const, dueAt: null, tags: ['N5'] },
+    {
+      id: 'b',
+      class: { id: C1 },
+      status: 'published' as const,
+      dueAt: '2026-12-01T16:59:00Z',
+      tags: ['Từ vựng'],
+    },
+    { id: 'c', class: { id: C2 }, status: 'published' as const, dueAt: null, tags: ['n5', 'Viết'] },
+    { id: 'd', class: { id: C2 }, status: 'closed' as const, dueAt: null, tags: [] },
+  ];
+  const ids = (f: Parameters<typeof filterAssignments>[1]) =>
+    filterAssignments(items, f, now).map((i) => i.id);
+
+  it('reads only valid values from the query string', () => {
+    expect(readAssignmentFilter({ class: C1, state: 'overdue', tag: ' N5 ' })).toEqual({
+      classId: C1,
+      state: 'overdue',
+      tag: 'N5',
+    });
+    expect(readAssignmentFilter({ class: 'x', state: 'nope', tag: ['a', 'b'] })).toEqual({
+      classId: null,
+      state: null,
+      tag: null,
+    });
+  });
+  it('filters by class, state and tag (tag ignores case)', () => {
+    expect(ids({ classId: null, state: null, tag: null })).toEqual(['a', 'b', 'c', 'd']);
+    expect(ids({ classId: C2, state: null, tag: null })).toEqual(['c', 'd']);
+    expect(ids({ classId: null, state: 'overdue', tag: null })).toEqual(['b']);
+    expect(ids({ classId: null, state: 'open', tag: null })).toEqual(['c']);
+    expect(ids({ classId: null, state: null, tag: 'N5' })).toEqual(['a', 'c']);
+    expect(ids({ classId: C1, state: 'draft', tag: 'n5' })).toEqual(['a']);
   });
 });

@@ -39,9 +39,14 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         title={item.title}
         intro={[
           `${item.class.code} · ${item.class.name}`,
+          item.source,
+          item.tags.length ? item.tags.join(', ') : null,
+          item.publishedAt ? a.assignedOn(formatDate(item.publishedAt)) : a.notAssigned,
           item.dueAt ? a.due(formatDate(item.dueAt)) : a.noDue,
           item.maxScore === null ? a.feedbackOnly : a.maxScore(formatScore(item.maxScore)),
-        ].join(' · ')}
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         back={{ href: '/t/assignments', label: a.back }}
         actions={<AssignmentBadge state={state} />}
       />
@@ -94,6 +99,8 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
               instructions: item.instructions,
               dueDate: item.dueAt ? toLocalDate(item.dueAt) : '',
               maxScore: item.maxScore,
+              source: item.source,
+              tags: item.tags,
             }}
           />
         </section>

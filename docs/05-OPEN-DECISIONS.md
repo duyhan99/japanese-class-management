@@ -173,6 +173,12 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - No automatic late penalty: the "late" flag stays informative.
 - The maximum score cannot drop below a score already given, and an assignment with scores cannot become feedback-only.
 - Students see their score and feedback on the assignment and a badge in the list; no average. The Teacher sees grades on the assignment page; no gradebook or grade CSV for now.
+
+**Amended — 10 December 2026 (owner, assignment list):**
+- An assignment can carry a **source** (textbook, e.g. "Kanji Minna N5", optional, ≤ 100 characters) and **free-text tags** typed by the Teacher (e.g. "N5, Từ vựng, Viết"; at most 8 tags of ≤ 30 characters; duplicates ignoring case are dropped). Both are Teacher-side labels.
+- The Teacher's assignment cards show tags, source and the date given; the list filters by class, state (draft / open / overdue / closed) and tag.
+- A draft can be deleted straight from its card. A published or closed assignment is still never deleted (close it instead).
+- Next (separate PR): give **one assignment to several classes** at once, as one independent assignment per class (own due date, submissions and grades), for small groups and 1:1 classes (OD-20).
 - Erasure (OD-19) also removes the feedback written about the student; the score stays.
 
 ### OD-39 — Online Lesson Link
@@ -374,7 +380,7 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 
 | Decision ID | Final decision | Approved by | Date |
 |---|---|---|---|
-| OD-11 | Assignments: late allowed + flagged, closed = no more submissions; resubmit until graded/closed; due date optional; files: images/PDF/Word/audio ≤ 10 MB × 5 (materials + PPT/Excel ≤ 20 MB or a link); max score per assignment (default 10) or feedback-only; release before students see | Project owner | 2026-12-07 |
+| OD-11 | Assignments: late allowed + flagged, closed = no more submissions; resubmit until graded/closed; due date optional; files: images/PDF/Word/audio ≤ 10 MB × 5 (materials + PPT/Excel ≤ 20 MB or a link); max score per assignment (default 10) or feedback-only; release before students see; source + free tags, list filters, delete drafts from the card (10-Dec) | Project owner | 2026-12-07 |
 | OD-39 | Online lesson link per class; "Vào lớp online" from 15 min before a session to its end; enrolled students only | Project owner | 2026-12-07 |
 | OD-40 | Materials per class (no per-student sharing in a group), publish to show; direct browser upload to private Storage via signed URL; no notifications | Project owner | 2026-12-07 |
 | OD-41 | Bank QR (VietQR) per unpaid tuition record, teacher only; she shows or sends it; payments still recorded by hand | Project owner | 2026-12-09 |

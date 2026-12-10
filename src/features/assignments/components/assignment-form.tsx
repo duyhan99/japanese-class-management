@@ -9,7 +9,7 @@ import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
 
 import { createAssignment, updateAssignment } from '../actions';
-import { formatScore } from '../logic';
+import { formatScore, formatTags, SOURCE_MAX } from '../logic';
 import { AttachmentFields } from './attachment-fields';
 import { countLines, uploadAttachments } from './upload-attachments';
 
@@ -24,6 +24,8 @@ export type AssignmentFormValues = {
   instructions: string | null;
   dueDate: string;
   maxScore: number | null;
+  source: string | null;
+  tags: string[];
 };
 
 /** Create (pick the class) or edit an assignment (the class is fixed). */
@@ -112,6 +114,28 @@ export function AssignmentForm({
           />
         )}
       </Field>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field name="source" label={f.source} hint={f.sourceHint} error={err.source}>
+          {(a) => (
+            <input
+              {...a}
+              maxLength={SOURCE_MAX}
+              defaultValue={val('source', assignment?.source)}
+              className={ui.input}
+            />
+          )}
+        </Field>
+        <Field name="tags" label={f.tags} hint={f.tagsHint} error={err.tags}>
+          {(a) => (
+            <input
+              {...a}
+              defaultValue={val('tags', assignment ? formatTags(assignment.tags) : '')}
+              className={ui.input}
+            />
+          )}
+        </Field>
+      </div>
 
       <Field
         name="instructions"
