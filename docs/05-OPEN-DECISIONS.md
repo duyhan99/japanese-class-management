@@ -178,7 +178,7 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - An assignment can carry a **source** (textbook, e.g. "Kanji Minna N5", optional, ≤ 100 characters) and **free-text tags** typed by the Teacher (e.g. "N5, Từ vựng, Viết"; at most 8 tags of ≤ 30 characters; duplicates ignoring case are dropped). Both are Teacher-side labels.
 - The Teacher's assignment cards show tags, source and the date given; the list filters by class, state (draft / open / overdue / closed) and tag.
 - A draft can be deleted straight from its card. A published or closed assignment is still never deleted (close it instead).
-- Next (separate PR): give **one assignment to several classes** at once, as one independent assignment per class (own due date, submissions and grades), for small groups and 1:1 classes (OD-20).
+- **One assignment for several classes:** the Teacher ticks one or more classes (at most 20) when creating an assignment. Each class gets its own independent assignment (own submissions, grades, release and status), created together or not at all; exercise files are copied to each, so removing a file from one leaves the others. Students are notified only about their class's assignment. Used for small groups and 1:1 classes (OD-20).
 - Erasure (OD-19) also removes the feedback written about the student; the score stays.
 
 ### OD-39 — Online Lesson Link

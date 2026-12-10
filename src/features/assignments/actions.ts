@@ -18,6 +18,7 @@ import {
   checkSubmissionFile,
   isAttachmentPathOf,
   isSubmissionPathOf,
+  parseClassIds,
   parseLinks,
   parseScore,
   submissionObjectPath,
@@ -142,39 +143,73 @@ function revalidateAll(id?: string) {
 async function createAssignmentImpl(formData: FormData): Promise<FormState> {
   if (!(await getActiveTeacher())) return notAllowed;
   const values = submittedValues(formData, ASSIGNMENT_FIELDS);
-  const classId = z.uuid().safeParse(formText(formData, 'classId'));
+  const picked = formData.getAll('classIds');
+  values.classIds = picked.filter((v) => typeof v === 'string').join(',');
+  const classIds = parseClassIds(picked);
   const info = readInfo(formData);
-  if (!classId.success || !info.success) {
+  if (!classIds || !info.success) {
     const errors = info.success ? {} : fieldErrors(info.error);
-    if (!classId.success) errors.classId = e.class;
+    if (!classIds) errors.classIds = e.class;
     return { ok: false, message: null, fieldErrors: errors, values };
   }
   const supabase = await createClient();
   const attach = await readAttachments(supabase, formData);
   if (!attach.ok)
     return { ok: false, message: null, fieldErrors: { [attach.field]: attach.message }, values };
+  const status = formData.get('publish') === 'on' ? 'published' : 'draft';
+  // One INSERT statement for every class: all are created or none (e.g. one
+  // class has ended → JC030 and nothing is saved).
   const { data, error } = await supabase
     .from('assignments')
-    .insert({
-      class_id: classId.data,
-      title: info.data.title,
-      instructions: info.data.instructions,
-      due_at: info.data.dueAt,
-      max_score: info.data.maxScore,
-      source: info.data.source,
-      tags: info.data.tags,
-      status: formData.get('publish') === 'on' ? 'published' : 'draft',
-    })
-    .select('id')
-    .single();
+    .insert(
+      classIds.map((classId) => ({
+        class_id: classId,
+        title: info.data.title,
+        instructions: info.data.instructions,
+        due_at: info.data.dueAt,
+        max_score: info.data.maxScore,
+        source: info.data.source,
+        tags: info.data.tags,
+        status,
+      })),
+    )
+    .select('id, class_id');
   if (error?.code === 'JC030') return { ok: false, message: e.classEnded, values };
-  if (error || !data) return { ...generic, values };
-  const id = (data as { id: string }).id;
-  const attachError = await insertAttachments(supabase, id, attach.files, attach.urls);
-  // The assignment exists either way; the detail page shows what was saved.
+  const rows = (data ?? []) as { id: string; class_id: string }[];
+  if (error || rows.length !== classIds.length) return { ...generic, values };
+  const ids = classIds.map((c) => rows.find((r) => r.class_id === c)?.id ?? '');
+  // The first assignment keeps the uploaded files; the others get copies,
+  // since a file belongs to one assignment (deleting it must not touch others).
+  const [first, ...others] = ids;
+  if (!first || others.some((id) => !id)) return { ...generic, values };
+  let attachError = await insertAttachments(supabase, first, attach.files, attach.urls);
+  for (const id of others) {
+    if (attachError) break;
+    const copies = await copyAttachmentFiles(supabase, attach.files);
+    attachError = copies
+      ? await insertAttachments(supabase, id, copies, attach.urls)
+      : 'storage-copy';
+  }
+  // The assignments exist either way; their pages show what was saved.
   if (attachError) console.warn(`[action:createAssignment] attachments not saved — ${attachError}`);
   revalidateAll();
-  redirect(`${LIST}/${id}`);
+  redirect(ids.length === 1 ? `${LIST}/${first}` : LIST);
+}
+
+/** Copies uploaded exercise files to new attachment ids/paths; null if one fails. */
+async function copyAttachmentFiles(
+  supabase: Supabase,
+  files: UploadedAttachment[],
+): Promise<UploadedAttachment[] | null> {
+  const out: UploadedAttachment[] = [];
+  for (const f of files) {
+    const id = crypto.randomUUID();
+    const path = attachmentObjectPath(id, f.fileName);
+    const { error } = await supabase.storage.from(ATTACH_BUCKET).copy(f.path, path);
+    if (error) return null;
+    out.push({ ...f, id, path });
+  }
+  return out;
 }
 
 async function updateAssignmentImpl(formData: FormData): Promise<FormState> {

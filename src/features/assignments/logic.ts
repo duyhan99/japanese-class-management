@@ -208,3 +208,24 @@ export function filterAssignments<
       (!tag || it.tags.some((t) => t.toLocaleLowerCase('vi') === tag)),
   );
 }
+
+// ---------------------------------------------------------------------------
+// One assignment for several classes (owner, 10-Dec-2026): one independent
+// assignment per class (own due date, submissions and grades).
+// ---------------------------------------------------------------------------
+
+/** At most this many classes in one go. */
+export const CLASSES_MAX = 20;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Classes ticked on the form: uuids, duplicates dropped, 1..CLASSES_MAX. */
+export function parseClassIds(values: readonly unknown[]): string[] | null {
+  const ids: string[] = [];
+  for (const v of values) {
+    if (typeof v !== 'string' || !UUID_RE.test(v.trim())) return null;
+    const id = v.trim().toLowerCase();
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids.length >= 1 && ids.length <= CLASSES_MAX ? ids : null;
+}

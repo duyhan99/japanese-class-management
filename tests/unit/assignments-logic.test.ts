@@ -10,6 +10,7 @@ import {
   isAttachmentPathOf,
   isSubmissionPathOf,
   nextStatuses,
+  parseClassIds,
   parseLinks,
   parseScore,
   parseTags,
@@ -181,5 +182,26 @@ describe('assignment list filter', () => {
     expect(ids({ classId: null, state: 'open', tag: null })).toEqual(['c']);
     expect(ids({ classId: null, state: null, tag: 'N5' })).toEqual(['a', 'c']);
     expect(ids({ classId: C1, state: 'draft', tag: 'n5' })).toEqual(['a']);
+  });
+});
+
+describe('parseClassIds', () => {
+  const A1 = '11111111-1111-4111-8111-111111111111';
+  const A2 = '22222222-2222-4222-8222-222222222222';
+  it('keeps the ticked classes in order, without duplicates', () => {
+    expect(parseClassIds([A2, A1, A2.toUpperCase()])).toEqual([A2, A1]);
+  });
+  it('needs at least one class and at most 20', () => {
+    expect(parseClassIds([])).toBeNull();
+    const many = Array.from(
+      { length: 21 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    );
+    expect(parseClassIds(many)).toBeNull();
+    expect(parseClassIds(many.slice(0, 20))).toHaveLength(20);
+  });
+  it('refuses anything that is not a uuid', () => {
+    expect(parseClassIds([A1, 'x'])).toBeNull();
+    expect(parseClassIds([A1, new File([], 'f')])).toBeNull();
   });
 });
