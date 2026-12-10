@@ -68,6 +68,11 @@ export function AssignmentForm({
     startTransition(() => action(fd));
   }
   const val = (k: string, fallback?: string | null) => state.values?.[k] ?? fallback ?? '';
+  const picked = state.values?.classIds
+    ? state.values.classIds.split(',')
+    : defaultClassId
+      ? [defaultClassId]
+      : [];
   const [scoring, setScoring] = useState<'scored' | 'feedback'>(
     (state.values?.scoring as 'scored' | 'feedback' | undefined) ??
       (assignment && assignment.maxScore === null ? 'feedback' : 'scored'),
@@ -85,22 +90,40 @@ export function AssignmentForm({
           </div>
         </>
       ) : (
-        <Field name="classId" label={f.class} hint={f.classHint} error={err.classId}>
-          {(a) =>
-            classes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{f.noClasses}</p>
-            ) : (
-              <select {...a} defaultValue={val('classId', defaultClassId)} className={ui.input}>
-                <option value="">—</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} · {c.name}
-                  </option>
-                ))}
-              </select>
-            )
-          }
-        </Field>
+        <fieldset className="flex flex-col gap-2" aria-describedby="classIds-hint">
+          <legend className="mb-1.5 text-sm font-semibold">{f.class}</legend>
+          <p id="classIds-hint" className={ui.hint}>
+            {f.classHint}
+          </p>
+          {classes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{f.noClasses}</p>
+          ) : (
+            <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+              {classes.map((c) => (
+                <label
+                  key={c.id}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-input bg-card px-3.5 py-2 text-[15px] has-checked:border-primary has-checked:bg-brand-soft"
+                >
+                  <input
+                    type="checkbox"
+                    name="classIds"
+                    value={c.id}
+                    defaultChecked={picked.includes(c.id)}
+                    className="size-5 flex-none accent-[var(--color-primary)]"
+                  />
+                  <span className="min-w-0 break-words">
+                    <span className="font-semibold">{c.code}</span> · {c.name}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+          {err.classIds ? (
+            <p role="alert" className="text-sm text-danger">
+              {err.classIds}
+            </p>
+          ) : null}
+        </fieldset>
       )}
 
       <Field name="title" label={f.title} hint={f.titleHint} error={err.title}>

@@ -380,7 +380,8 @@ export const vi = {
     },
     form: {
       class: 'Lớp',
-      classHint: 'Bài tập riêng cho một học viên: chọn lớp 1 kèm 1 của học viên đó.',
+      classHint:
+        'Chọn một hoặc nhiều lớp (nhóm nhỏ, lớp 1 kèm 1). Mỗi lớp nhận một bài riêng: hạn nộp, bài nộp và điểm chấm riêng từng lớp.',
       noClasses: 'Chưa có lớp nào đang học.',
       classFixed: 'Không đổi lớp được sau khi tạo.',
       title: 'Tên bài tập',
@@ -493,7 +494,7 @@ export const vi = {
     errors: {
       title: 'Tên bài tập cần từ 1 đến 200 ký tự.',
       instructions: 'Yêu cầu tối đa 5000 ký tự.',
-      class: 'Hãy chọn lớp.',
+      class: 'Hãy chọn ít nhất một lớp (tối đa 20).',
       dueDate: 'Ngày không hợp lệ.',
       maxScore: 'Điểm tối đa từ 0,5 đến 1000.',
       classEnded: 'Lớp đã kết thúc, không giao bài được.',

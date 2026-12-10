@@ -101,7 +101,6 @@ export const submittedFilesSchema = z
   .max(SUBMISSION_MAX_FILES);
 
 export const ASSIGNMENT_FIELDS = [
-  'classId',
   'title',
   'instructions',
   'dueDate',

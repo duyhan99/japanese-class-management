@@ -260,14 +260,14 @@ Menu **Bài tập**: cô giao bài cho một lớp, học viên nộp bài trên
 ### Giao bài tập
 
 1. **Bài tập** → **Giao bài tập**.
-2. Chọn **lớp**. Bài tập riêng cho một học viên: chọn lớp 1 kèm 1 của học viên đó.
+2. Tích **một hoặc nhiều lớp** (tối đa 20). Bài tập riêng cho một học viên: tích lớp 1 kèm 1 của học viên đó. Tích nhiều lớp thì **mỗi lớp nhận một bài riêng**: bài nộp, điểm, "Chấm xong", đóng/mở và sửa hạn nộp làm riêng từng lớp; file đề bài được chép sang từng bài, gỡ ở bài này không ảnh hưởng bài kia. Học viên chỉ thấy bài của lớp mình.
 3. Nhập **tên bài tập** và **yêu cầu** (học viên thấy được).
    Không bắt buộc: **Sách/giáo trình** (ví dụ Kanji Minna N5) và **Tag** gõ tự do, cách nhau bằng dấu phẩy (ví dụ `N5, Từ vựng, Viết`; tối đa 8 tag). Hai ô này chỉ cô thấy, để nhìn nhanh và lọc danh sách.
 4. **Đề bài kèm theo** (không bắt buộc): chọn **file đề bài** (PDF, Word, PowerPoint, Excel, ảnh, ghi âm; mỗi file tối đa 20 MB) và/hoặc nhập **link** (Google Drive, YouTube…, mỗi dòng một link). Tối đa 10 file và link cho một bài.
 5. **Ngày hạn nộp:** chọn ngày; học viên nộp đến hết ngày đó. Để trống nếu không có hạn.
 6. **Chấm bài:** **Chấm điểm** (điểm tối đa, mặc định 10) hoặc **Chỉ nhận xét**.
 7. Tích **Giao ngay** nếu muốn học viên thấy luôn. Không tích thì bài tập là **Nháp**, chỉ cô thấy; khi sẵn sàng, mở bài và bấm **Giao bài**.
-8. Bấm **Lưu bài tập**.
+8. Bấm **Lưu bài tập**. Một lớp: mở luôn trang bài tập. Nhiều lớp: quay về danh sách, mỗi lớp một thẻ.
 
 Thêm hoặc gỡ file, link đề bài sau đó: mở bài tập, phần **Đề bài kèm theo**.
 
