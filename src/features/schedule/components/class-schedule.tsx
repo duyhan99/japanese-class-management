@@ -1,4 +1,5 @@
 import type { ClassStatus } from '@/features/classes/logic';
+import { DialogButton } from '@/components/ui/dialog';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 import { formatLocalDate, formatTime, toLocalDate } from '@/lib/time';
@@ -97,14 +98,9 @@ export function ClassSchedule({
           <p className="text-sm text-muted-foreground">{t.slots.none}</p>
         )}
         {readOnly ? null : (
-          <details>
-            <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>
-              {t.slots.add}
-            </summary>
-            <div className="mt-3">
-              <AddSlotForm classId={classId} today={today} locations={locations} />
-            </div>
-          </details>
+          <DialogButton className={ui.btnSecondary} title={t.slots.add} label={t.slots.add}>
+            <AddSlotForm classId={classId} today={today} locations={locations} />
+          </DialogButton>
         )}
       </div>
 
@@ -123,26 +119,30 @@ export function ClassSchedule({
       )}
 
       {readOnly ? null : (
-        <details className="flex flex-col gap-3">
-          <summary className={`${ui.btnSecondary} cursor-pointer list-none`}>
-            {t.session.add}
-          </summary>
-          <p className="mt-3 text-sm text-muted-foreground">{t.session.addIntro}</p>
-          <div className="mt-3">
-            <SessionForm
-              mode="add"
-              classId={classId}
-              defaults={{
-                date: today,
-                startTime: activeSlots[0]?.startTime ?? '18:00',
-                endTime: activeSlots[0]?.endTime ?? '19:30',
-                locationId: activeSlots[0]?.locationId ?? locations[0]?.id ?? '',
-                topic: '',
-              }}
-              locations={locations}
-            />
+        <DialogButton
+          className={ui.btnSecondary}
+          title={t.session.add}
+          label={t.session.add}
+          size="lg"
+        >
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">{t.session.addIntro}</p>
+            <div className="mt-3">
+              <SessionForm
+                mode="add"
+                classId={classId}
+                defaults={{
+                  date: today,
+                  startTime: activeSlots[0]?.startTime ?? '18:00',
+                  endTime: activeSlots[0]?.endTime ?? '19:30',
+                  locationId: activeSlots[0]?.locationId ?? locations[0]?.id ?? '',
+                  topic: '',
+                }}
+                locations={locations}
+              />
+            </div>
           </div>
-        </details>
+        </DialogButton>
       )}
 
       <div className="flex flex-col gap-1">

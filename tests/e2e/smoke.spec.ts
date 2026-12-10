@@ -59,6 +59,8 @@ test('student signs in, lands on the student home and cannot open /t', async ({ 
   await signIn(page, STUDENT);
   await expect(page).toHaveURL(/\/s$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Mai さん' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lớp học đang tham gia' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bài tập & Tài liệu' })).toBeVisible();
   await page.goto('/t');
   await expect(page).toHaveURL(/\/s$/);
   await page.goto('/t/students');
@@ -140,6 +142,26 @@ test('signing out from the avatar menu returns to sign-in', async ({ page }) => 
   await page.getByRole('button', { name: /Menu tài khoản/ }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+// "Add" forms open as a dialog over the list (intercepting route, @modal slot); the
+// URL still works as a full page.
+test('the add-student form opens as a dialog and closes with Esc', async ({ page }) => {
+  await signIn(page, TEACHER);
+  await expect(page).toHaveURL(/\/t$/);
+  await page.goto('/t/students');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('link', { name: 'Thêm học viên' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Thêm học viên' });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/t\/students\/new$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/t\/students$/);
+  // Opened directly (or reloaded) it is the full page, not a dialog.
+  await page.goto('/t/students/new');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Thêm học viên' })).toBeVisible();
 });
 
 test('inactive account cannot sign in', async ({ page }) => {

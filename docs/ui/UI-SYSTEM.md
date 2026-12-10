@@ -80,6 +80,13 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
 
+### Hộp thoại (modal)
+
+- Thành phần `Dialog` / `DialogButton` (`src/components/ui/dialog.tsx`) dùng thẻ `<dialog>` của trình duyệt (tự giữ focus, Esc, khoá nền).
+- Mở: nền mờ hiện dần và hộp phóng từ 95% lên 100% trong 200ms. Đóng: 150ms. Máy bật giảm chuyển động thì không có hiệu ứng.
+- Các trang "Thêm học viên / lớp / địa điểm / tài liệu / bài tập" mở dạng hộp thoại ngay trên danh sách (route chặn `@modal`); mở thẳng địa chỉ thì vẫn là trang đầy đủ.
+- Các form nhỏ trước đây xổ ra bằng `<details>` (học phí: thêm khoản, hạn đóng, tài khoản nhận học phí; huỷ hàng loạt buổi học; thêm lịch cố định; thêm buổi học) nay cũng mở bằng hộp thoại.
+
 ## 5. Bố cục
 
 - **Cô (`/t/*`)**: desktop = thanh bên trái rộng ~15.5rem (khung viền: logo + chuông, danh sách mục, khối tài khoản có avatar, "Đổi mật khẩu", "Đăng xuất"), nội dung bên phải. Điện thoại = thanh trên + nút menu, nội dung xếp dọc.
@@ -102,7 +109,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 ### Học viên `/s/*`
 | Đường dẫn | Nội dung chính |
 |---|---|
-| `/s` Trang chủ | `StudentHeader` (lời chào Nhật theo buổi + "Chào {tên}"). Thẻ **buổi học tiếp theo** nền phong cảnh (giờ, lớp, nơi/bản đồ, nút "Vào học online" khi sắp tới, "Xem lịch"). Thẻ **sắp tới** (các buổi trong vài ngày, đã đổi giờ có ghi chú). Thẻ **bài tập cần làm** + "Xem bài tập". Thẻ **lớp của em** + "Xem lớp". |
+| `/s` Trang chủ | `StudentHeader` (lời chào Nhật theo buổi + tên, chuông, avatar mở menu). Thẻ **buổi học tiếp theo** (chip "Buổi học tiếp theo" + "Còn N ngày", giờ lớn, ngày, lớp, nơi/bản đồ, "Xem lịch học" và "Vào lớp online" khi sắp tới hoặc "Xem lớp học"); từ `lg` cảnh phong cảnh nằm bên phải, dưới `lg` là dải ở đáy thẻ. Thẻ **Các buổi sau** (4 buổi, mỗi dòng bấm được, chip chủ đề từ `sm`). Cột phải: thẻ **Lớp học đang tham gia** (lưới 2 cột, mỗi lớp có thanh "Đã học x/y buổi" tính từ các buổi không bị huỷ trong ±180 ngày và trong thời gian ghi danh) và thẻ **Bài tập & Tài liệu** (số bài cần nộp + hạn gần nhất, số tài liệu + tài liệu mới nhất). |
 | `/s/schedule` | Danh sách buổi học sắp tới theo ngày (2 cột ở `lg`); buổi huỷ/đổi giờ có huy hiệu; `details` cho các buổi đã qua; EmptyState nếu trống. |
 | `/s/classes` | Hai nhóm: **Lớp của em** (`StudentClassCard`, lịch cố định, link học online, địa điểm) và **Danh mục lớp** để gửi yêu cầu vào lớp (`RequestClassForm`, trạng thái chờ/đã từ chối). EmptyState cho mỗi nhóm. |
 | `/s/materials` | Lưới thẻ tài liệu theo lớp (icon file/video/link, tên, mô tả, nút mở). |

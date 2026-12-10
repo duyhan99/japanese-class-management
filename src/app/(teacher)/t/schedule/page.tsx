@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
 import { Mochi } from '@/components/shared/mochi';
 import { PageHeader } from '@/components/shared/page-header';
+import { DialogButton } from '@/components/ui/dialog';
 import { classToneBg, classToneBlock, ui } from '@/components/ui/styles';
 import { classTone, isLocalDate, type ClassStatus } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
@@ -216,13 +217,17 @@ export default async function SchedulePage({
         <p className="text-sm">{t.tip}</p>
       </aside>
 
-      <details className={`${ui.card} group`}>
-        <summary className={ui.summary}>
-          {t.bulkToggle}
-          <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
-        </summary>
-        <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
-          <h2 className="font-bold">{vi.schedule.bulk.heading}</h2>
+      <DialogButton
+        className={`${ui.card} ${ui.summary} w-full text-left`}
+        title={vi.schedule.bulk.heading}
+        label={
+          <>
+            {t.bulkToggle}
+            <Icon name="chevronRight" size={18} />
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">{vi.schedule.bulk.intro}</p>
           <BulkCancelForm
             today={today}
@@ -231,7 +236,7 @@ export default async function SchedulePage({
               .map((c) => ({ id: c.id, label: `${c.code} · ${c.name}` }))}
           />
         </div>
-      </details>
+      </DialogButton>
     </>
   );
 }
