@@ -6,6 +6,8 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 - **Ngày giờ:** luôn theo giờ Việt Nam. Ngày ghi dạng ngày/tháng/năm, giờ dạng 24 giờ, tiền bằng đồng (₫).
 - **Học viên không bao giờ thấy:** học phí, ghi chú của cô, và học viên khác trong lớp.
 
+- **Form dạng cửa sổ nhỏ:** các nút **Thêm học viên, Tạo lớp, Thêm địa điểm, Thêm tài liệu, Giao bài tập** (và một số form nhỏ ở Học phí, Lịch dạy) mở một cửa sổ ngay trên trang đang xem. Bấm **Đóng**, phím **Esc** hoặc bấm ra ngoài để đóng (nếu cô đã gõ dở thì bấm ra ngoài không đóng, để khỏi mất chữ).
+
 ## Mục lục
 
 1. [Đăng nhập lần đầu](#1-đăng-nhập-lần-đầu)

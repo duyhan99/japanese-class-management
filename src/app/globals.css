@@ -252,6 +252,65 @@
     animation: pop var(--dur-fast) var(--ease-out);
   }
 
+  /* Modal dialog (components/ui/dialog.tsx). Open: backdrop fades in and the
+     panel scales 95 → 100 % (200 ms); close: shorter, 150 ms. */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes backdrop-out {
+    to {
+      opacity: 0;
+    }
+  }
+  .dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(100% - 2rem, 36rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    border-radius: var(--radius-hero, 24px);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-form);
+    animation: dialog-in var(--dur-base) var(--ease-out);
+  }
+  .dialog[data-size='lg'] {
+    width: min(100% - 2rem, 48rem);
+  }
+  .dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .dialog::backdrop {
+    background: rgb(8 30 48 / 0.45);
+    animation: backdrop-in var(--dur-base) ease-out;
+  }
+  .dialog[data-closing] {
+    animation: dialog-out var(--dur-fast) ease-in forwards;
+  }
+  .dialog[data-closing]::backdrop {
+    animation: backdrop-out var(--dur-fast) ease-in forwards;
+  }
+  /* The page behind a modal does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   /* Drop-down panels (teacher menu on phones). */
   @keyframes drop {
     from {
@@ -429,6 +488,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .pop,
+    .dialog,
+    .dialog::backdrop,
     .page-stack > *,
     .stagger > *,
     .skeleton,

@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
 import { PageHeader } from '@/components/shared/page-header';
 import { ProgressBar } from '@/components/shared/progress-bar';
+import { DialogButton } from '@/components/ui/dialog';
 import { classToneBg, ui } from '@/components/ui/styles';
 import { classTone } from '@/features/classes/logic';
 import { ExportLink } from '@/features/exports/components/export-link';
@@ -289,36 +290,60 @@ export default async function TuitionPage({
           </section>
 
           {canGenerate ? (
-            <details className={`${ui.card} group`}>
-              <summary className={ui.summary}>
-                {t.add.heading}
-                <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
-              </summary>
-              <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+            <DialogButton
+              className={`${ui.card} ${ui.summary} w-full text-left`}
+
+              title={t.add.heading}
+
+              label={
+                <>
+                  {t.add.heading}
+
+                  <Icon name="chevronRight" size={18} />
+                </>
+              }
+            >
+              <div className="flex flex-col gap-3">
                 <p className="text-sm text-muted-foreground">{t.add.intro}</p>
                 <AddTuitionForm key={month} month={month} options={options} />
               </div>
-            </details>
+            </DialogButton>
           ) : null}
 
-          <details className={`${ui.card} group`}>
-            <summary className={ui.summary}>
-              {t.settings.heading}
-              <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
-            </summary>
-            <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+          <DialogButton
+            className={`${ui.card} ${ui.summary} w-full text-left`}
+
+            title={t.settings.heading}
+
+            label={
+              <>
+                {t.settings.heading}
+
+                <Icon name="chevronRight" size={18} />
+              </>
+            }
+          >
+            <div className="flex flex-col gap-3">
               <p>{t.settings.current(settings.dueDay)}</p>
               <p className="text-sm text-muted-foreground">{t.settings.hint}</p>
               <DueDayForm day={settings.dueDay} />
             </div>
-          </details>
+          </DialogButton>
 
-          <details className={`${ui.card} group`}>
-            <summary className={ui.summary}>
-              {t.bank.heading}
-              <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
-            </summary>
-            <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+          <DialogButton
+            className={`${ui.card} ${ui.summary} w-full text-left`}
+
+            title={t.bank.heading}
+
+            label={
+              <>
+                {t.bank.heading}
+
+                <Icon name="chevronRight" size={18} />
+              </>
+            }
+          >
+            <div className="flex flex-col gap-3">
               <p className="text-sm text-muted-foreground">{t.bank.intro}</p>
               <p>
                 {settings.bank
@@ -331,7 +356,7 @@ export default async function TuitionPage({
               </p>
               <BankAccountForm bank={settings.bank} />
             </div>
-          </details>
+          </DialogButton>
         </div>
       </div>
     </>

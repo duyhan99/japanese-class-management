@@ -7,7 +7,14 @@ import { vi } from '@/lib/i18n/vi';
 
 // AC2.2: a student (or anyone not an active teacher) is redirected away from /t/*.
 // The database denies the same operations independently (RLS).
-export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
+export default async function TeacherLayout({
+  children,
+  modal,
+}: {
+  children: React.ReactNode;
+  /** @modal slot: an "add" page opened as a dialog over the current page. */
+  modal: React.ReactNode;
+}) {
   const user = await requireRole('teacher');
 
   const picture = avatarSrc(user.id, user.avatarPath);
@@ -51,6 +58,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
       <main className="min-w-0 flex-1 px-5 pt-7 pb-10 md:px-10 md:pt-8 md:pb-14">
         <div className="page-stack mx-auto flex max-w-[1080px] flex-col gap-6">{children}</div>
       </main>
+      {modal}
     </div>
   );
 }

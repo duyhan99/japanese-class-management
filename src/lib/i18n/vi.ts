@@ -556,6 +556,7 @@ export const vi = {
       reactivated: (name: string) => `${name} đã được dùng lại.`,
     },
   },
+  dialog: { close: 'Đóng' },
   /** Avatar menu (teacher sidebar / top bar, student header). */
   accountMenu: {
     open: (name: string) => `Menu tài khoản của ${name}`,

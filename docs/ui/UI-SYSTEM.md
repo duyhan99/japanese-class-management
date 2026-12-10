@@ -80,6 +80,13 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
 
+### Hộp thoại (modal)
+
+- Thành phần `Dialog` / `DialogButton` (`src/components/ui/dialog.tsx`) dùng thẻ `<dialog>` của trình duyệt (tự giữ focus, Esc, khoá nền).
+- Mở: nền mờ hiện dần và hộp phóng từ 95% lên 100% trong 200ms. Đóng: 150ms. Máy bật giảm chuyển động thì không có hiệu ứng.
+- Các trang "Thêm học viên / lớp / địa điểm / tài liệu / bài tập" mở dạng hộp thoại ngay trên danh sách (route chặn `@modal`); mở thẳng địa chỉ thì vẫn là trang đầy đủ.
+- Các form nhỏ trước đây xổ ra bằng `<details>` (học phí: thêm khoản, hạn đóng, tài khoản nhận học phí; huỷ hàng loạt buổi học; thêm lịch cố định; thêm buổi học) nay cũng mở bằng hộp thoại.
+
 ## 5. Bố cục
 
 - **Cô (`/t/*`)**: desktop = thanh bên trái rộng ~15.5rem (khung viền: logo + chuông, danh sách mục, khối tài khoản có avatar, "Đổi mật khẩu", "Đăng xuất"), nội dung bên phải. Điện thoại = thanh trên + nút menu, nội dung xếp dọc.
