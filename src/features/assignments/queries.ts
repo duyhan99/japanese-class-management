@@ -20,6 +20,8 @@ const row = z.object({
   published_at: z.string().nullable(),
   results_released_at: z.string().nullable(),
   created_at: z.string(),
+  source: z.string().nullable(),
+  tags: z.array(z.string()),
   class: classRef,
 });
 
@@ -34,11 +36,15 @@ export type AssignmentItem = {
   /** "Chấm xong" pressed: students see their results (OD-11, AC8.4). */
   resultsReleasedAt: string | null;
   createdAt: string;
+  /** Textbook or source, typed by the Teacher. */
+  source: string | null;
+  /** Free-text labels typed by the Teacher. */
+  tags: string[];
   class: { id: string; code: string; name: string };
 };
 
 const COLUMNS =
-  'id, title, instructions, due_at, max_score, status, published_at, results_released_at, created_at, class:classes(id, code, name)';
+  'id, title, instructions, due_at, max_score, status, published_at, results_released_at, created_at, source, tags, class:classes(id, code, name)';
 
 const toItem = (r: z.infer<typeof row>): AssignmentItem => ({
   id: r.id,
@@ -50,6 +56,8 @@ const toItem = (r: z.infer<typeof row>): AssignmentItem => ({
   publishedAt: r.published_at,
   resultsReleasedAt: r.results_released_at,
   createdAt: r.created_at,
+  source: r.source,
+  tags: r.tags,
   class: r.class,
 });
 

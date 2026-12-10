@@ -262,6 +262,7 @@ Menu **Bài tập**: cô giao bài cho một lớp, học viên nộp bài trên
 1. **Bài tập** → **Giao bài tập**.
 2. Chọn **lớp**. Bài tập riêng cho một học viên: chọn lớp 1 kèm 1 của học viên đó.
 3. Nhập **tên bài tập** và **yêu cầu** (học viên thấy được).
+   Không bắt buộc: **Sách/giáo trình** (ví dụ Kanji Minna N5) và **Tag** gõ tự do, cách nhau bằng dấu phẩy (ví dụ `N5, Từ vựng, Viết`; tối đa 8 tag). Hai ô này chỉ cô thấy, để nhìn nhanh và lọc danh sách.
 4. **Đề bài kèm theo** (không bắt buộc): chọn **file đề bài** (PDF, Word, PowerPoint, Excel, ảnh, ghi âm; mỗi file tối đa 20 MB) và/hoặc nhập **link** (Google Drive, YouTube…, mỗi dòng một link). Tối đa 10 file và link cho một bài.
 5. **Ngày hạn nộp:** chọn ngày; học viên nộp đến hết ngày đó. Để trống nếu không có hạn.
 6. **Chấm bài:** **Chấm điểm** (điểm tối đa, mặc định 10) hoặc **Chỉ nhận xét**.
@@ -269,6 +270,12 @@ Menu **Bài tập**: cô giao bài cho một lớp, học viên nộp bài trên
 8. Bấm **Lưu bài tập**.
 
 Thêm hoặc gỡ file, link đề bài sau đó: mở bài tập, phần **Đề bài kèm theo**.
+
+### Danh sách bài tập và bộ lọc
+
+- Mỗi bài là một thẻ: tên bài, trạng thái, tag, lớp, sách/giáo trình, **ngày giao** (hoặc "Chưa giao" nếu còn nháp), hạn nộp, số bài đã nộp và đã chấm.
+- Bấm **Xem bài** để mở bài tập. Bài **Nháp** có thêm nút **Xoá bài tập** ngay trên thẻ.
+- Khung lọc phía trên: chọn **Lớp**, **Trạng thái** (Nháp, Đang nhận bài, Quá hạn, Đã đóng) và/hoặc **Tag**, rồi bấm **Lọc**. **Bỏ lọc** để xem lại tất cả.
 
 **Bài tập trong sách giáo khoa** (học viên làm vào sách, buổi sau sửa trên lớp): cô dặn trên lớp như bình thường, không cần tạo trên trang web.
 
@@ -286,8 +293,8 @@ Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp 
 ### Đóng, mở lại, sửa, xoá
 
 - **Đóng bài:** học viên không nộp được nữa nhưng vẫn xem được bài đã nộp. Bấm **Mở lại** nếu muốn nhận tiếp.
-- **Sửa** tên, yêu cầu, ngày hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
-- **Xoá** chỉ được với bài tập còn **Nháp**. Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
+- **Sửa** tên, sách/giáo trình, tag, yêu cầu, ngày hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
+- **Xoá** chỉ được với bài tập còn **Nháp** (trên thẻ trong danh sách, hoặc trong trang bài tập). Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
 - Lớp đã kết thúc thì không giao bài mới được.
 - **Cách chấm** (có điểm hay chỉ nhận xét) đổi được, nhưng bài đã có điểm thì không chuyển sang "chỉ nhận xét", và không hạ điểm tối đa xuống dưới điểm đã cho.
 

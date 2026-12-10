@@ -55,6 +55,8 @@ function readInfo(formData: FormData) {
     dueDate: formText(formData, 'dueDate'),
     scoring: formText(formData, 'scoring') === 'feedback' ? 'feedback' : 'scored',
     maxScore: formText(formData, 'maxScore'),
+    source: formText(formData, 'source'),
+    tags: formText(formData, 'tags'),
   });
 }
 
@@ -159,6 +161,8 @@ async function createAssignmentImpl(formData: FormData): Promise<FormState> {
       instructions: info.data.instructions,
       due_at: info.data.dueAt,
       max_score: info.data.maxScore,
+      source: info.data.source,
+      tags: info.data.tags,
       status: formData.get('publish') === 'on' ? 'published' : 'draft',
     })
     .select('id')
@@ -189,6 +193,8 @@ async function updateAssignmentImpl(formData: FormData): Promise<FormState> {
       instructions: info.data.instructions,
       due_at: info.data.dueAt,
       max_score: info.data.maxScore,
+      source: info.data.source,
+      tags: info.data.tags,
     })
     .eq('id', id.data)
     .select('id');

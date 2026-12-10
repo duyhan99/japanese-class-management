@@ -5,7 +5,14 @@ import { zonedToInstant } from '@/lib/time';
 
 import { MATERIAL_MAX_BYTES } from '@/features/materials/logic';
 
-import { ATTACHMENT_MAX_COUNT, DEFAULT_MAX_SCORE, parseScore, SUBMISSION_MAX_FILES } from './logic';
+import {
+  ATTACHMENT_MAX_COUNT,
+  DEFAULT_MAX_SCORE,
+  parseScore,
+  parseTags,
+  SOURCE_MAX,
+  SUBMISSION_MAX_FILES,
+} from './logic';
 
 const e = vi.assignments.errors;
 
@@ -35,8 +42,20 @@ export const assignmentInfoSchema = z
     dueDate: z.string().trim(),
     scoring: z.enum(['scored', 'feedback']),
     maxScore: z.string().trim(),
+    source: z
+      .string()
+      .transform((s) => s.trim().replace(/\s+/g, ' '))
+      .pipe(z.string().max(SOURCE_MAX, e.source)),
+    tags: z.string(),
   })
   .superRefine((v, ctx) => {
+    const tags = parseTags(v.tags);
+    if (!tags.ok)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tags'],
+        message: tags.error === 'count' ? e.tagsCount : e.tagsLength,
+      });
     if (v.dueDate !== '' && (!DATE.test(v.dueDate) || Number.isNaN(Date.parse(v.dueDate))))
       ctx.addIssue({ code: 'custom', path: ['dueDate'], message: e.dueDate });
     if (v.scoring === 'scored' && v.maxScore !== '') {
@@ -55,6 +74,11 @@ export const assignmentInfoSchema = z
         : v.maxScore === ''
           ? DEFAULT_MAX_SCORE
           : (parseScore(v.maxScore) ?? DEFAULT_MAX_SCORE),
+    source: v.source === '' ? null : v.source,
+    tags: (() => {
+      const t = parseTags(v.tags);
+      return t.ok ? t.tags : [];
+    })(),
   }));
 
 export const assignmentIdSchema = z.uuid();
@@ -83,6 +107,8 @@ export const ASSIGNMENT_FIELDS = [
   'dueDate',
   'scoring',
   'maxScore',
+  'source',
+  'tags',
   'links',
 ] as const;
 
