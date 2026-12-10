@@ -9,6 +9,12 @@ import { createClient } from '@/lib/supabase/server';
 import { runSafely } from '@/lib/server/safe-action';
 
 import { BAN_FOREVER, generateTempPassword } from './logic';
+import {
+  AVATAR_CONTENT_TYPE,
+  avatarObjectPath,
+  avatarProblem,
+  sniffImageType,
+} from '@/features/students/logic';
 import { myNameSchema } from '@/features/students/schemas';
 
 import { profileIdSchema, setActiveSchema } from './schemas';
@@ -159,4 +165,71 @@ export async function updateMyDisplayName(
   return runSafely('updateMyDisplayName', unexpected, () =>
     updateMyDisplayNameImpl(prev, formData),
   );
+}
+
+// ---------------------------------------------------------------------------
+// The teacher's own avatar (same bucket and RPC as a student's, OD-31).
+// ---------------------------------------------------------------------------
+
+async function uploadMyAvatarImpl(formData: FormData): Promise<AccountActionState> {
+  const user = await getActiveTeacher();
+  if (!user) return notAllowed;
+  const a = vi.teacher.account;
+  const file = formData.get('avatar');
+  if (!(file instanceof File)) return { ok: false, message: a.avatarEmpty };
+
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const problem = avatarProblem(file.size, head);
+  if (problem)
+    return {
+      ok: false,
+      message:
+        problem === 'empty'
+          ? a.avatarEmpty
+          : problem === 'tooLarge'
+            ? a.avatarTooLarge
+            : a.avatarType,
+    };
+  const ext = sniffImageType(head)!;
+
+  const supabase = await createClient();
+  const path = avatarObjectPath(user.id, crypto.randomUUID(), ext);
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(path, file, { contentType: AVATAR_CONTENT_TYPE[ext], upsert: false });
+  if (uploadError) return unexpected;
+
+  const { data: oldPath, error } = await supabase.rpc('set_my_avatar', { p_path: path });
+  if (error) {
+    await supabase.storage.from('avatars').remove([path]);
+    return unexpected;
+  }
+  if (typeof oldPath === 'string' && oldPath) {
+    await supabase.storage.from('avatars').remove([oldPath]);
+  }
+  revalidatePath('/t', 'layout');
+  return { ok: true, message: a.avatarSaved };
+}
+
+async function removeMyAvatarImpl(): Promise<AccountActionState> {
+  if (!(await getActiveTeacher())) return notAllowed;
+  const supabase = await createClient();
+  const { data: oldPath, error } = await supabase.rpc('set_my_avatar', { p_path: null });
+  if (error) return unexpected;
+  if (typeof oldPath === 'string' && oldPath) {
+    await supabase.storage.from('avatars').remove([oldPath]);
+  }
+  revalidatePath('/t', 'layout');
+  return { ok: true, message: vi.teacher.account.avatarRemoved };
+}
+
+export async function uploadMyTeacherAvatar(
+  _prev: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  return runSafely('uploadMyTeacherAvatar', unexpected, () => uploadMyAvatarImpl(formData));
+}
+
+export async function removeMyTeacherAvatar(): Promise<AccountActionState> {
+  return runSafely('removeMyTeacherAvatar', unexpected, () => removeMyAvatarImpl());
 }

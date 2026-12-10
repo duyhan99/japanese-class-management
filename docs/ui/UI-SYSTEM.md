@@ -140,7 +140,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 | `/t/tuition` | Thẻ số liệu 3 ô (phải thu, đã thu, còn nợ) + `ProgressBar`; bộ lọc tháng; danh sách khoản học phí theo học viên có huy hiệu (đã đóng/chưa/quá hạn), nút **Mã QR**, "Ghi nhận đã đóng", huỷ ghi nhận; `details` cho: sinh học phí tháng, thêm khoản, hạn đóng (ngày 10), **tài khoản nhận học phí**; xuất CSV. |
 | `/t/tuition/qr` | Một thẻ ở giữa: mã VietQR (số tiền + nội dung sẵn), tên ngân hàng, số tài khoản, nút **Lưu ảnh**, nút quay lại. Chỉ cô thấy. |
 | `/t/notifications` | `NotificationList` (bài nộp mới, yêu cầu vào lớp mới). |
-| `/t/account` | Hai cột: thẻ avatar + tên; form đổi tên hiển thị; đổi mật khẩu; đăng xuất. |
+| `/t/account` | Hai cột: thẻ avatar + tên; form đổi ảnh đại diện (`TeacherAvatarForm`, cùng quy tắc với học viên); form đổi tên hiển thị; đổi mật khẩu; đăng xuất. |
 
 ## 7. Điểm mạnh và điểm yếu của UI hiện tại (để định hướng thiết kế lại)
 

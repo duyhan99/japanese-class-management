@@ -5,7 +5,10 @@ import { Icon } from '@/components/shared/icon';
 import { PageHeader } from '@/components/shared/page-header';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
-import { DisplayNameForm } from '@/features/accounts/components/display-name-form';
+import {
+  DisplayNameForm,
+  TeacherAvatarForm,
+} from '@/features/accounts/components/display-name-form';
 import { CHANGE_PASSWORD_PATH } from '@/features/auth/logic';
 import { avatarSrc } from '@/features/students/logic';
 import { requireRole } from '@/lib/auth/session';
@@ -29,6 +32,7 @@ export default async function TeacherAccountPage() {
               </p>
             </div>
           </div>
+          <TeacherAvatarForm hasAvatar={Boolean(user.avatarPath)} />
           <DisplayNameForm displayName={user.displayName} />
         </section>
         <section className={`${ui.card} flex flex-[2_1_280px] flex-col gap-2 p-3`}>
