@@ -1,23 +1,24 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens — "Aqua Splash" identity (UI mockup canvas, 05-Dec-2026).
- * Aqua Splash (PANTONE 14-4812, #85CED1) is light: text on it is always ink,
- * never white. Buttons and links use the deep teal (white text ≥ 7:1).
+ * Design tokens — "Aqua Splash" identity (UI mockup canvas, 05-Dec-2026),
+ * recoloured to sea blue on 10-Dec-2026 (owner request). The light sea blue
+ * (--brand) is light: text on it is always ink, never white. Buttons and links
+ * use the deep sea blue (white text 5.5:1).
  */
 :root {
   --background: #f7f6f2; /* washi paper */
   --foreground: #1b2328; /* sumi ink */
-  --muted-foreground: #4e5a63;
+  --muted-foreground: #55606a;
   --card: #ffffff;
   --border: #e2dfd6;
   --input: #c9d3d6;
 
-  --brand: #85ced1; /* Aqua Splash — surfaces, highlights */
-  --brand-ink: #0f3f42; /* text on Aqua Splash */
-  --brand-soft: #e4f4f4; /* selected / hover background */
-  --primary: #0f5c60; /* deep teal — buttons, links */
-  --primary-hover: #0a4245;
+  --brand: #8ccbea; /* light sea blue — surfaces, highlights */
+  --brand-ink: #08304d; /* text on the light sea blue */
+  --brand-soft: #e5f2fa; /* selected / hover background */
+  --primary: #0b6ea8; /* deep sea blue — buttons, links */
+  --primary-hover: #08588a;
   --primary-foreground: #ffffff;
 
   --success-bg: #ddf1e8;
@@ -41,6 +42,12 @@
   --avatar-pink: #6b2b38;
 
   --radius: 0.75rem;
+
+  /* One set of durations for every interaction (150–250 ms). */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 250ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -83,12 +90,14 @@
   --shadow-float: 0 8px 24px rgb(27 35 40 / 0.12);
   --shadow-form: 0 24px 60px rgb(27 35 40 / 0.2);
   --drop-shadow-mochi: 0 4px 6px rgb(27 35 40 / 0.22);
-  /* Apple's system font (SF Pro on iPhone/Mac), then each platform's own UI font,
-     all with Vietnamese glyphs. Japanese: Hiragino on Apple, Yu Gothic on
-     Windows, Noto Sans JP as the downloaded fallback. */
+  /* Like Notion: the platform's own UI font first (ui-sans-serif = SF Pro on
+     Apple, Segoe UI on Windows, Roboto on Android), all with Vietnamese glyphs.
+     Nothing to download. Japanese: Hiragino on Apple, Yu Gothic on Windows,
+     Noto Sans JP as the downloaded fallback. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Hiragino Sans', var(--font-noto-jp), sans-serif;
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', var(--font-noto-jp), sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
   --font-jp:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', var(--font-noto-jp), sans-serif;
 }
@@ -100,8 +109,17 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    line-height: 1.6; /* room for Vietnamese diacritics */
+    line-height: 1.55; /* room for Vietnamese diacritics */
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Notion-like headings: slightly tighter, balanced lines. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   a {
@@ -220,6 +238,18 @@
       var(--neutral-bg);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Floating panels (bell, account menu): fade + scale in, 150 ms. */
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .pop {
+    transform-origin: var(--pop-origin, top);
+    animation: pop var(--dur-fast) var(--ease-out);
   }
 
   /* Drop-down panels (teacher menu on phones). */
@@ -398,6 +428,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .pop,
     .page-stack > *,
     .stagger > *,
     .skeleton,

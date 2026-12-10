@@ -1,8 +1,6 @@
-import Link from 'next/link';
-
 import { ui } from '@/components/ui/styles';
 
-import { Avatar } from './avatar';
+import { AccountMenu } from './account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 
 /** Shared header for every student tab (design.md 4.2 "/s"). */
@@ -38,9 +36,13 @@ export function StudentHeader({
       </div>
       <div className="flex flex-none items-center gap-2">
         <NotificationBell href="/s/notifications" />
-        <Link href="/s/account" aria-label={name} className="flex-none rounded-full no-underline">
-          <Avatar name={name} src={avatarSrc} />
-        </Link>
+        <AccountMenu
+          name={name}
+          avatarSrc={avatarSrc}
+          accountHref="/s/account"
+          placement="bottom-end"
+          variant="avatar"
+        />
       </div>
     </header>
   );

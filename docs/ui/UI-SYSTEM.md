@@ -1,0 +1,160 @@
+# Hệ thống UI hiện tại — Haku (quản lý lớp tiếng Nhật)
+
+Tài liệu mô tả **UI đang chạy** (tính tới 10/12/2026) để lấy ý tưởng thiết kế lại. Chỉ mô tả hiện trạng, không phải quyết định thiết kế mới. Nguồn: `src/app/globals.css`, `src/components/ui/styles.ts`, `src/components/shared/*`, `src/app/**/page.tsx`.
+
+## 1. Nhận diện
+
+- Tên thiết kế: **"Aqua Splash × Sticker"**. Tông ấm, sáng, hơi "dễ thương": nền giấy washi, chữ mực sumi, xanh biển `#0b6ea8` làm màu hành động, xanh biển nhạt `#8ccbea` làm điểm nhấn (đổi từ teal sang xanh biển ngày 10/12/2026).
+- Linh vật **Mochi** (chú mèo nhỏ) và logo **Haku** (mèo trên nhãn dán màu kem). Phong cảnh Nhật phẳng (núi Phú Sĩ, mặt trời, mây, cổng torii, hoa anh đào/tuyết theo mùa) chỉ dùng ở vài chỗ: đăng nhập, lời chào trang tổng quan, thẻ "buổi học tiếp theo".
+- Phong cách "sticker": huy hiệu và biểu tượng có viền trắng dày 3px + bóng nhẹ, hơi nghiêng.
+- Mỗi tiêu đề trang có một **từ tiếng Nhật nhỏ phía trên** (eyebrow), mỗi mục điều hướng có thêm nhãn Nhật (概要, 生徒, 予定…).
+- Giao diện tiếng Việt, ngày dd/MM/yyyy, giờ 24h, tiền VND.
+
+## 2. Design tokens
+
+### Màu
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--background` | `#f7f6f2` | nền trang (giấy washi) |
+| `--foreground` | `#1b2328` | chữ chính |
+| `--muted-foreground` | `#55606a` | chữ phụ, gợi ý |
+| `--card` | `#ffffff` | nền thẻ |
+| `--border` / `--input` | `#e2dfd6` / `#c9d3d6` | viền thẻ / viền ô nhập |
+| `--brand` | `#8ccbea` | aqua: nền hero, huy hiệu, điểm nhấn |
+| `--brand-ink` | `#08304d` | chữ trên nền xanh biển nhạt |
+| `--brand-soft` | `#e5f2fa` | nền nhạt (tag, hàng được chọn) |
+| `--primary` / hover | `#0b6ea8` / `#08588a` | nút chính, liên kết, focus |
+| success | `#ddf1e8` / chữ `#1e5b43` | trạng thái tốt |
+| warning | `#fff0d4` / `#774700` | cảnh báo, sắp hạn |
+| danger | `#fbe3de` / `#8a2a1b` (viền `#e8b4aa`) | lỗi, xoá |
+| neutral | `#eceff2` / `#3b4852` | trạng thái trung tính |
+| `--accent-torii` | `#d2452f` | chỉ trang trí (cổng torii, dấu 学) |
+| tip | nền `#fffbf2`, viền `#f1e3be` | khung mẹo |
+| class tones | aqua, vàng `#f2c66d`, xanh trời, hồng | màu nhận diện từng lớp/avatar |
+
+Quy tắc: không dùng màu một mình để truyền đạt trạng thái; huy hiệu luôn có chữ + ký hiệu.
+
+### Hình khối
+- Bo góc: control 12px, row 14px, **card 20px**, hero 24–26px, khung đăng nhập 28px, huy hiệu/chip dạng viên thuốc.
+- Bóng: `sticker` (viền trắng 3px + bóng 2px), `lift` (thẻ hover), `float` (panel nổi như chuông), `form` (thẻ đăng nhập).
+- Khoảng cách: thẻ `p-5` (mobile) / `p-6` (md), lưới thẻ `gap-4`, danh sách `gap-3`.
+
+### Chữ
+- Sans: kiểu Notion, `ui-sans-serif` → Apple/SF → Segoe UI → Roboto → Hiragino → Noto JP. Chữ Nhật: Hiragino / Yu Gothic / Noto Sans JP (`font-jp`).
+- Thang: H1 trang 1.75–2rem đậm; tiêu đề thẻ `text-lg` đậm; chữ thân 15–16px, line-height 1.6; gợi ý 13px; số dùng `tabular-nums`.
+
+### Chuyển động
+Chỉ `transform`/`opacity`, 150–300ms, tắt hết khi `prefers-reduced-motion`.
+- `rise`: nội dung trang xuất hiện lần lượt (`.page-stack > *`, `.stagger > *`, cách nhau 40ms).
+- `bob`/`drift` (Mochi, mây), `shimmer` (skeleton), `drop`, `stamp` (dấu đã đóng), `draw`, `wave` (Mochi vẫy tay), thanh tiến độ chạy đầy.
+- Ô mật khẩu: Mochi che mắt khi focus.
+
+### Khả năng truy cập
+Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu primary. Có skip-link, nhãn `aria-*` cho form (`Field`). CSP có nonce, nên **không dùng style inline**: hoạt hình và thanh tiến độ dựa vào class/SVG.
+
+## 3. Bộ class dùng chung (`ui.*` trong `src/components/ui/styles.ts`)
+
+- **Nút** (cao 44px, bo 12px, chữ 15px đậm, nhấn thu nhỏ 0.97): `btnPrimary` (xanh biển đặc), `btnSecondary` (viền), `btnSoft` (nền xanh nhạt), `btnDanger`, `btnIcon`.
+- **Ô nhập**: `input` (cao 44px), `label`, `hint`.
+- **Thẻ**: `card` (trắng, viền, bo 20px), `cardBody` (padding + gap), `cardLink` (nâng lên khi hover), `cardTip`, `cardBrand` (nền aqua), `cardDashed` (trống), `cardDanger`, `cardTitle`, `row`, `summary` (cho `<details>`).
+- **Chip lọc**: `chip` / `chipActive` (viên thuốc 44px; chip đang chọn nền đen chữ trắng).
+- **Khác**: `sticker`, `eyebrowJa`, `alertError`, `alertSuccess`; `classToneBg` / `classToneBlock` (màu theo lớp).
+
+## 4. Thành phần dùng chung (`src/components/shared/`)
+
+| Thành phần | Mô tả |
+|---|---|
+| `PageHeader` | Eyebrow (từ Nhật) → H1 → mô tả → nút quay lại + vùng nút hành động. Dùng ở mọi trang cô. |
+| `StudentHeader` | Eyebrow (ngày hoặc lời chào Nhật) + H1 ("Chào Mai さん"), góc phải có chuông + avatar link tới `/s/account`. |
+| `TeacherNav` | Thanh bên (desktop) / thanh trên + menu (mobile). 9 mục, mỗi mục icon + nhãn Việt + nhãn Nhật. Chuông cạnh logo. |
+| `StudentTabBar` | Thanh tab đáy cho học viên: Trang chủ, Lịch, Lớp học, Tài liệu, Bài tập. |
+| `AuthShell` | Cảnh phong cảnh nền `#BFE4EF`, bên trái logo + chữ Nhật lớn + lời chào, bên phải thẻ form trắng nổi có Mochi ở mép. Xếp dọc trên điện thoại. |
+| `Badge` / `StatusBadge` | Huy hiệu viên thuốc có viền sticker; tone: success, danger, warning, neutral, brand. |
+| `StickerIcon` | Ô icon nghiêng nhẹ; tone: brand, sky, cream, pink, mint, danger. |
+| `Avatar` | Cỡ sm/md/lg/xl; ảnh hoặc chữ cái đầu trên nền tone. |
+| `ProgressBar` | Thanh SVG (đã thu / phải thu). |
+| `EmptyState` | Mochi + một câu + bước tiếp theo; bản `compact` và `mood="happy"`. |
+| `Field` / `FormMessage` / `PasswordInput` | Nhãn + gợi ý + lỗi gắn aria; hiện/ẩn mật khẩu. |
+| `Icon` | Icon nét 24×24, nét 2px: home, students, student, calendar, book, wallet, inbox, bell, pin, clock, plus, download, search, check, chevron*, menu, close, arrowLeft/Right, lock, key, logout, pencil, file, video, link, map, shield, users, info, trash, filter. |
+| `Mochi` / `Scene` / `BrandLogo` | Linh vật (biến thể vẫy tay, đang xem…), phong cảnh SVG, logo Haku. |
+| `PageSkeleton` | Khung chờ shimmer. |
+| `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
+
+## 5. Bố cục
+
+- **Cô (`/t/*`)**: desktop = thanh bên trái rộng ~15.5rem (khung viền: logo + chuông, danh sách mục, khối tài khoản có avatar, "Đổi mật khẩu", "Đăng xuất"), nội dung bên phải. Điện thoại = thanh trên + nút menu, nội dung xếp dọc.
+- **Học viên (`/s/*`)**: không có thanh bên. Tiêu đề `StudentHeader` ở trên, nội dung giữa (1 cột; `md:` 2 cột), **tab bar cố định dưới đáy**. Thiết kế ưu tiên điện thoại.
+- **Xác thực**: toàn màn hình `AuthShell`.
+- Mẫu lặp lại: `PageHeader` → các khối `ui.card` → lưới thẻ `sm:grid-cols-2 lg:grid-cols-3` (danh sách của cô) hoặc `md:grid-cols-2` (học viên). Form dài đặt trong thẻ `max-w-3xl`, hoặc hai cột `flex-[3_1_460px]` + `flex-[2_1_280px]` (form + khung phụ).
+
+## 6. Từng trang
+
+Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
+
+### Công khai và đăng nhập
+| Đường dẫn | Nội dung |
+|---|---|
+| `/` | Không có giao diện: chuyển hướng tới đăng nhập, đổi mật khẩu, hoặc trang chủ theo vai trò. |
+| `/login` | `AuthShell`: logo "Study with Haku", chữ Nhật lớn, tiêu đề + mô tả; thẻ form email + mật khẩu (Mochi che mắt khi nhập mật khẩu), liên kết chính sách riêng tư. |
+| `/change-password` | Cùng `AuthShell`; form mật khẩu mới (bắt buộc ở lần đăng nhập đầu). |
+| `/privacy` | Trang chữ thuần: tiêu đề + các mục `h2` (dữ liệu thu thập, quyền…), nút về trang chủ. |
+
+### Học viên `/s/*`
+| Đường dẫn | Nội dung chính |
+|---|---|
+| `/s` Trang chủ | `StudentHeader` (lời chào Nhật theo buổi + "Chào {tên}"). Thẻ **buổi học tiếp theo** nền phong cảnh (giờ, lớp, nơi/bản đồ, nút "Vào học online" khi sắp tới, "Xem lịch"). Thẻ **sắp tới** (các buổi trong vài ngày, đã đổi giờ có ghi chú). Thẻ **bài tập cần làm** + "Xem bài tập". Thẻ **lớp của em** + "Xem lớp". |
+| `/s/schedule` | Danh sách buổi học sắp tới theo ngày (2 cột ở `lg`); buổi huỷ/đổi giờ có huy hiệu; `details` cho các buổi đã qua; EmptyState nếu trống. |
+| `/s/classes` | Hai nhóm: **Lớp của em** (`StudentClassCard`, lịch cố định, link học online, địa điểm) và **Danh mục lớp** để gửi yêu cầu vào lớp (`RequestClassForm`, trạng thái chờ/đã từ chối). EmptyState cho mỗi nhóm. |
+| `/s/materials` | Lưới thẻ tài liệu theo lớp (icon file/video/link, tên, mô tả, nút mở). |
+| `/s/assignments` | Nhóm bài theo trạng thái (cần làm, đã nộp, đã chấm…) mỗi nhóm có `h2` + lưới 2 cột; thẻ bài có tên, lớp, hạn, huy hiệu trạng thái, điểm khi đã chấm. |
+| `/s/assignments/[id]` | Đề bài (hướng dẫn, file đính kèm, hạn), khung **Kết quả** (điểm + nhận xét sau khi cô bấm "Chấm xong"; trước đó "Cô đang chấm bài này"), form nộp bài (`SubmissionForm`: nhập chữ, đính kèm file, nộp lại khi cô cho phép). |
+| `/s/notifications` | `NotificationList` đầy đủ (bài tập mới, sắp hạn, buổi học huỷ/đổi giờ). |
+| `/s/account` | Tên + avatar tự sửa (`MyNameForm`, `MyAvatarForm`), thông tin tài khoản, đổi mật khẩu, đăng xuất, link riêng tư. |
+
+### Giáo viên `/t/*`
+| Đường dẫn | Nội dung chính |
+|---|---|
+| `/t` Tổng quan | `PageHeader` + 2 nút (Lịch, Thêm học viên). Hero **lời chào** nền aqua có phong cảnh + Mochi vẫy. 3 thẻ số liệu bấm được: học viên, lớp, **học phí tháng** (thanh `ProgressBar` đã thu/phải thu). Thẻ **hôm nay** (các buổi dạy, nút "Mở lịch"). Thẻ **cần làm** (yêu cầu vào lớp, học phí quá hạn, bài chờ chấm…, EmptyState vui khi hết). |
+| `/t/students` | Ô tìm kiếm + lọc trạng thái (form), nút "Thêm học viên", xuất CSV. Danh sách trong một thẻ: avatar, tên, lớp, huy hiệu trạng thái. EmptyState có Mochi. |
+| `/t/students/new` | Form thêm học viên (`StudentForm`) cạnh khối Mochi hướng dẫn. |
+| `/t/students/[id]` | Thẻ đầu (avatar, tên, trạng thái); form sửa hồ sơ; **tài khoản đăng nhập** (cấp/đặt lại mật khẩu, khoá); lớp đang học; trạng thái hồ sơ (ngừng/học lại); vùng nguy hiểm **xoá dữ liệu cá nhân** (`EraseForm`, `details`). Ghi chú của cô chỉ cô thấy. |
+| `/t/classes` | Chip lọc trạng thái, nút "Tạo lớp", xuất CSV; lưới `ClassCard` (tên, cấp độ, sĩ số/sức chứa, lịch, huy hiệu: nháp/mở/đóng). |
+| `/t/classes/new` | `ClassForm` + Mochi. |
+| `/t/classes/[id]` | Đầu trang theo màu lớp; nhiều thẻ: thông tin lớp (sửa), **trạng thái** (nháp → mở → đóng, xoá nháp), **lịch cố định** và buổi học (`ClassSchedule`, tạo buổi, sinh buổi), **học viên trong lớp** (ghi danh, rút, thêm trực tiếp), link học online. |
+| `/t/schedule` | Lịch **tuần** dạng lưới 7 cột (`min-w-860px`, cuộn ngang trên điện thoại), điều hướng tuần trước/sau/"Tuần này"; mỗi ô là khối buổi học (giờ, lớp, trạng thái). Khung **huỷ hàng loạt** có Mochi, `details` buổi đã qua. |
+| `/t/assignments` | Thẻ lọc (Lớp / Trạng thái / Tag → "Lọc", "Bỏ lọc"); lưới thẻ bài (tên, huy hiệu trạng thái, tag, lớp, sách, ngày giao, hạn, đã nộp/đã chấm, nút "Xem bài", bài nháp có "Xoá bài tập"). |
+| `/t/assignments/new` | Form tạo bài (`AssignmentForm`): chọn **nhiều lớp** bằng ô tích, tên, hướng dẫn, sách, tag, hạn, điểm tối đa/chỉ nhận xét, file/link đề. |
+| `/t/assignments/[id]` | Đầu trang + huy hiệu; khối chính: sửa bài, file đính kèm (`AttachmentManager`), trạng thái (nháp/mở/đóng), xoá nháp; danh sách **bài nộp** từng học viên với `GradeForm` (điểm + nhận xét), nút **Chấm xong** (`ReleaseForm`) và **Cho nộp lại**. |
+| `/t/materials` | Lưới thẻ tài liệu (icon, tên, lớp, huy hiệu đã chia sẻ/nháp), nút "Thêm tài liệu". |
+| `/t/materials/new`, `/[id]` | `MaterialForm` (tải file lên trực tiếp lên Storage hoặc dán link), cột phụ xuất bản (`MaterialPublishForm`), xoá. |
+| `/t/locations` | Lưới thẻ địa điểm (tên, địa chỉ, huy hiệu hoạt động), nút thêm. |
+| `/t/locations/new`, `/[id]` | `LocationForm` + khung bật/tắt hoạt động. |
+| `/t/requests` | Hai cột: **yêu cầu vào lớp** đang chờ (avatar, tên, lớp, nút duyệt/từ chối) và lịch sử đã xử lý. |
+| `/t/tuition` | Thẻ số liệu 3 ô (phải thu, đã thu, còn nợ) + `ProgressBar`; bộ lọc tháng; danh sách khoản học phí theo học viên có huy hiệu (đã đóng/chưa/quá hạn), nút **Mã QR**, "Ghi nhận đã đóng", huỷ ghi nhận; `details` cho: sinh học phí tháng, thêm khoản, hạn đóng (ngày 10), **tài khoản nhận học phí**; xuất CSV. |
+| `/t/tuition/qr` | Một thẻ ở giữa: mã VietQR (số tiền + nội dung sẵn), tên ngân hàng, số tài khoản, nút **Lưu ảnh**, nút quay lại. Chỉ cô thấy. |
+| `/t/notifications` | `NotificationList` (bài nộp mới, yêu cầu vào lớp mới). |
+| `/t/account` | Hai cột: thẻ avatar + tên; form đổi tên hiển thị; đổi mật khẩu; đăng xuất. |
+
+## 7. Điểm mạnh và điểm yếu của UI hiện tại (để định hướng thiết kế lại)
+
+**Điểm mạnh**
+- Nhận diện riêng, thân thiện, hợp với lớp học nhỏ; Mochi và chữ Nhật tạo cảm giác "học tiếng Nhật".
+- Token và class dùng chung gọn, nhất quán giữa các trang; mobile-first cho học viên.
+- Đạt các yêu cầu truy cập cơ bản (cỡ chạm 44px, tương phản, giảm chuyển động).
+
+**Chỗ có thể cải thiện** (ý kiến của em, để ní cân nhắc)
+- **Nhiều viền + bóng + sticker cùng lúc** nên trang dày, khó "thở"; thiết kế tối giản kiểu Apple sẽ dùng nhiều khoảng trắng và ít viền hơn.
+- **Trang cô nặng thông tin**: `/t/tuition`, `/t/classes/[id]`, `/t/assignments/[id]` có nhiều thẻ xếp chồng; có thể chia tab hoặc dùng bố cục hai cột có panel chi tiết bên phải.
+- **Thanh bên cô** có 9 mục cùng cấp; có thể nhóm (Giảng dạy / Học vụ / Tài chính) hoặc dùng thanh điều hướng thu gọn.
+- **Thẻ số liệu và hero** có thể lớn hơn, ít chữ hơn (một con số lớn + nhãn nhỏ).
+- **Chữ**: đang dùng font hệ thống; có thể thêm một font hiển thị cho tiêu đề (hoặc giữ font hệ thống kiểu Apple, đẩy mạnh cỡ chữ lớn, trọng lượng và khoảng cách dòng).
+- **Chuyển động** hiện chỉ "xuất hiện lần lượt"; có thể thêm chuyển trang mượt, panel trượt, nhưng vẫn tôn trọng `prefers-reduced-motion`.
+
+## 8. Ràng buộc kỹ thuật khi thiết kế lại
+
+- CSP có nonce: **không style inline**; hoạt hình bằng class CSS, tiến độ bằng SVG, không `next/image`.
+- Quy tắc CSS: rule theo thẻ HTML trong `globals.css` phải nằm trong `@layer base` (rule không nằm trong layer sẽ đè mọi utility của Tailwind v4).
+- Mọi chữ trên giao diện lấy từ `src/lib/i18n/vi.ts`, không viết cứng.
+- Giữ đúng vùng chạm 44px, tương phản AA, `prefers-reduced-motion`.
+- Worker Cloudflare có giới hạn dung lượng (bản hiện tại ≈ 1.93 MB gzip trên giới hạn 2.9 MB): thêm font web hoặc thư viện hoạt hình lớn cần cân nhắc.
+- Đổi token ở `globals.css` và class ở `styles.ts` là cách nhanh nhất để đổi giao diện toàn app; các trang đều dùng chung chúng.

@@ -32,7 +32,7 @@ export function LandscapeScene() {
       className={fill}
     >
       <rect width="1440" height="900" fill="#C6E8EE" />
-      <rect width="1440" height="300" fill="#85CED1" />
+      <rect width="1440" height="300" fill="#8CCBEA" />
       <circle cx="1210" cy="150" r="64" fill="#FBE7A8" />
       <g fill="#ffffff">
         <circle cx="180" cy="160" r="34" />
@@ -76,7 +76,7 @@ export function BannerScene({ season = null }: { season?: Season }) {
       focusable="false"
       className={fill}
     >
-      <rect width="1080" height="230" fill="#85CED1" />
+      <rect width="1080" height="230" fill="#8CCBEA" />
       <circle cx="980" cy="52" r="30" fill="#FBE7A8" />
       <g fill="#ffffff">
         <circle cx="690" cy="58" r="20" />

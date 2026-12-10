@@ -5,7 +5,6 @@ import { Icon } from '@/components/shared/icon';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
-import { signOut } from '@/features/auth/actions';
 import { CHANGE_PASSWORD_PATH } from '@/features/auth/logic';
 import { MyAvatarForm, MyNameForm } from '@/features/students/components/my-profile-forms';
 import { avatarSrc, formatPhone } from '@/features/students/logic';
@@ -54,12 +53,6 @@ export default async function StudentAccountPage() {
             <span className="flex-1 font-semibold">{vi.student.account.changePassword}</span>
             <Icon name="chevronRight" size={18} className="text-muted-foreground" />
           </Link>
-          <form action={signOut}>
-            <button type="submit" className={`${ui.row} w-full text-left text-danger`}>
-              <StickerIcon name="logout" tone="danger" />
-              <span className="flex-1 font-semibold">{vi.auth.signOut}</span>
-            </button>
-          </form>
         </section>
       </div>
       <Link href="/privacy" className="inline-flex min-h-11 items-center self-center text-sm">

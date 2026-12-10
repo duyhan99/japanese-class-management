@@ -148,7 +148,7 @@ export function NotificationBell({
               role="region"
               aria-label={n.title}
               style={pos}
-              className="fixed z-40 flex flex-col overflow-hidden outline-none rounded-card border border-border bg-card shadow-float"
+              className="pop fixed z-40 flex flex-col overflow-hidden outline-none rounded-card border border-border bg-card shadow-float"
             >
               <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
                 <h2 className="text-base font-bold">{n.title}</h2>
@@ -212,6 +212,7 @@ function placePanel(button: HTMLElement | null, align: 'left' | 'right'): CSSPro
   if (!r || vw < 768) return { top, left: margin, right: margin, maxHeight };
   const left = align === 'left' ? r.left : r.right - width;
   return {
+    ['--pop-origin' as string]: align === 'left' ? 'top left' : 'top right',
     top,
     left: Math.max(margin, Math.min(left, vw - width - margin)),
     width,
