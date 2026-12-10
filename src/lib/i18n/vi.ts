@@ -112,7 +112,6 @@ export const vi = {
     account: {
       title: 'Tài khoản',
       intro: 'Tên hiển thị của cô trên thanh bên và lời chào ở trang Tổng quan.',
-      open: 'Mở trang tài khoản',
       name: 'Tên hiển thị',
       nameHint: 'Ví dụ: Cô Huế. Tối đa 100 ký tự.',
       nameError: 'Tên cần từ 1 đến 100 ký tự.',
@@ -556,6 +555,13 @@ export const vi = {
       deactivated: (name: string) => `Đã ngưng dùng ${name}.`,
       reactivated: (name: string) => `${name} đã được dùng lại.`,
     },
+  },
+  /** Avatar menu (teacher sidebar / top bar, student header). */
+  accountMenu: {
+    open: (name: string) => `Menu tài khoản của ${name}`,
+    account: 'Tài khoản',
+    changePassword: 'Đổi mật khẩu',
+    signOut: 'Đăng xuất',
   },
   notifications: {
     title: 'Thông báo',

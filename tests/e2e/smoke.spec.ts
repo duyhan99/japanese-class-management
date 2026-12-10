@@ -128,6 +128,20 @@ test('teacher creates monthly tuition and records a payment', async ({ page }, t
   await expect(row.getByText(/CK 0001/)).toBeVisible();
 });
 
+// Sign-out lives in the avatar menu (teacher sidebar / top bar, student header).
+test('signing out from the avatar menu returns to sign-in', async ({ page }) => {
+  await signIn(page, STUDENT);
+  await expect(page).toHaveURL(/\/s$/);
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Tài khoản', 'Đổi mật khẩu', 'Đăng xuất']);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test('inactive account cannot sign in', async ({ page }) => {
   await signIn(page, INACTIVE);
   await expect(alertWith(page, 'Tài khoản đã bị khóa')).toBeVisible();

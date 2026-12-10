@@ -16,7 +16,7 @@ Trang web **Haku** của lớp tiếng Nhật giúp bạn xem lịch học, vào
 
 ## 2. Các tab ở cuối màn hình
 
-Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại không có tab **Tôi**: bấm vào **ảnh đại diện** (góc trên bên phải) để mở.
+Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại không có tab **Tôi**: bấm vào **ảnh đại diện** (góc trên bên phải), chọn **Tài khoản** để mở.
 
 | Tab | Bạn xem được gì |
 |---|---|
@@ -25,7 +25,7 @@ Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại kh�
 | **Lớp học** | Lớp bạn đang học, các lớp đang mở đăng ký, và các lớp đã học xong. |
 | **Tài liệu** | Bài giảng, bài đọc, file nghe và link cô chia sẻ cho lớp bạn đang học. |
 | **Bài tập** | Bài tập cô giao cho lớp bạn: hạn nộp, nộp bài, nộp lại, xem điểm và nhận xét. |
-| **Tôi** | Tên, ảnh đại diện, đổi mật khẩu, đăng xuất. |
+| **Tôi** | Tên, ảnh đại diện, đổi mật khẩu. |
 
 Giờ trên trang luôn là giờ Việt Nam.
 
@@ -87,9 +87,11 @@ Thêm vài điều cần biết:
 
 ## 8. Tài khoản (tab Tôi, hoặc bấm ảnh đại diện)
 
+Bấm **ảnh đại diện** ở góc trên bên phải để mở menu: **Tài khoản**, **Đổi mật khẩu**, **Đăng xuất**.
+
 - **Ảnh đại diện:** bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB). Chỉ bạn và cô giáo xem được ảnh.
 - **Sửa tên:** đổi tên hiển thị. Cô giáo thấy tên mới ở mọi nơi.
-- **Đổi mật khẩu** và **Đăng xuất**: luôn đăng xuất khi dùng máy tính hoặc điện thoại của người khác.
+- **Đổi mật khẩu**; còn **Đăng xuất** nằm trong menu ảnh đại diện: luôn đăng xuất khi dùng máy tính hoặc điện thoại của người khác.
 - **Quyền riêng tư:** link ở cuối trang. Trang này giải thích dữ liệu nào được lưu, ai xem được, và cách yêu cầu xoá.
 
 ## 9. Bạn không thấy những gì?

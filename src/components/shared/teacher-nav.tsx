@@ -74,7 +74,14 @@ const items: { href: string; label: string; ja: string; icon: IconName; exact: b
  * menu button next to the brand that shows the current page; it closes again
  * when the page changes (the open state is remembered per pathname).
  */
-export function TeacherNav({ brand }: { brand: React.ReactNode }) {
+export function TeacherNav({
+  brand,
+  account,
+}: {
+  brand: React.ReactNode;
+  /** Avatar menu for the phone top bar (the sidebar has its own at the bottom). */
+  account: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
@@ -113,6 +120,7 @@ export function TeacherNav({ brand }: { brand: React.ReactNode }) {
             ) : null}
             <Icon name={open ? 'close' : 'menu'} size={18} />
           </button>
+          <div className="md:hidden">{account}</div>
         </div>
       </div>
       <ul

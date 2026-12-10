@@ -336,8 +336,8 @@ Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh, bài tập đã 
 
 ## 14. Tài khoản của cô
 
-- Bấm vào tên mình ở góc dưới thanh menu → **Tài khoản**. Ở đây đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
-- **Đổi mật khẩu** và **Đăng xuất** nằm ngay dưới tên.
+- Bấm vào **ảnh đại diện** (góc dưới thanh menu trên máy tính, góc trên bên phải trên điện thoại) → hiện menu có **Tài khoản**, **Đổi mật khẩu** và **Đăng xuất**.
+- Vào **Tài khoản** để đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
 
 ## 15. Câu hỏi thường gặp
 
