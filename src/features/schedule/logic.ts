@@ -114,3 +114,27 @@ export function canJoinOnline(
   if (Number.isNaN(start) || Number.isNaN(end)) return false;
   return nowMs >= start - JOIN_EARLY_MINUTES * 60_000 && nowMs < end;
 }
+
+export type ClassProgress = { done: number; total: number };
+
+/**
+ * Progress of each class from its sessions (student home): `total` counts the
+ * sessions that are not cancelled, `done` those that already ended. Cancelled
+ * sessions count for neither (OD-24 changes no money; here it only keeps the bar honest).
+ */
+export function classProgress(
+  sessions: { classId: string; status: SessionStatus; endAt: string }[],
+  nowMs: number,
+): Map<string, ClassProgress> {
+  const out = new Map<string, ClassProgress>();
+  for (const s of sessions) {
+    if (s.status !== 'scheduled') continue;
+    const end = Date.parse(s.endAt);
+    if (Number.isNaN(end)) continue;
+    const p = out.get(s.classId) ?? { done: 0, total: 0 };
+    p.total += 1;
+    if (end <= nowMs) p.done += 1;
+    out.set(s.classId, p);
+  }
+  return out;
+}

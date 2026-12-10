@@ -100,7 +100,7 @@ export function TeacherNav({
     >
       <div className="flex items-center justify-between gap-3">
         {brand}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-[400px]:gap-2">
           <NotificationBell href="/t/notifications" align="left" />
           <button
             type="button"
@@ -115,7 +115,7 @@ export function TeacherNav({
             {current ? (
               <>
                 <Icon name={current.icon} size={18} />
-                <span className="truncate">{current.label}</span>
+                <span className="truncate max-[430px]:hidden">{current.label}</span>
               </>
             ) : null}
             <Icon name={open ? 'close' : 'menu'} size={18} />

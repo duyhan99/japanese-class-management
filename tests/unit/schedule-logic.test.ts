@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   canJoinOnline,
+  classProgress,
   checkTimeRange,
   cleanText,
   countResults,
@@ -105,5 +106,36 @@ describe('canJoinOnline (OD-39)', () => {
   it('never opens for a cancelled session or bad times', () => {
     expect(canJoinOnline({ ...s, status: 'cancelled' }, at('2030-02-04T11:10:00Z'))).toBe(false);
     expect(canJoinOnline({ ...s, startAt: 'x' }, at('2030-02-04T11:10:00Z'))).toBe(false);
+  });
+});
+
+describe('classProgress', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  const s = (classId: string, status: 'scheduled' | 'cancelled', endAt: string) => ({
+    classId,
+    status,
+    endAt,
+  });
+  it('counts finished and total sessions per class, ignoring cancelled ones', () => {
+    const map = classProgress(
+      [
+        s('a', 'scheduled', '2026-12-01T12:00:00Z'),
+        s('a', 'scheduled', '2026-12-09T12:00:00Z'),
+        s('a', 'cancelled', '2026-12-05T12:00:00Z'),
+        s('a', 'scheduled', '2026-12-20T12:00:00Z'),
+        s('b', 'scheduled', '2026-12-30T12:00:00Z'),
+      ],
+      now,
+    );
+    expect(map.get('a')).toEqual({ done: 2, total: 3 });
+    expect(map.get('b')).toEqual({ done: 0, total: 1 });
+    expect(map.get('c')).toBeUndefined();
+  });
+  it('a session ending exactly now is done; a bad date is skipped', () => {
+    const map = classProgress(
+      [s('a', 'scheduled', '2026-12-10T12:00:00Z'), s('a', 'scheduled', 'not a date')],
+      now,
+    );
+    expect(map.get('a')).toEqual({ done: 1, total: 1 });
   });
 });

@@ -59,6 +59,8 @@ test('student signs in, lands on the student home and cannot open /t', async ({ 
   await signIn(page, STUDENT);
   await expect(page).toHaveURL(/\/s$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Mai さん' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lớp học đang tham gia' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bài tập & Tài liệu' })).toBeVisible();
   await page.goto('/t');
   await expect(page).toHaveURL(/\/s$/);
   await page.goto('/t/students');

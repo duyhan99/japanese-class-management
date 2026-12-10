@@ -26,7 +26,7 @@ export function StudentHeader({
           {ja ? (
             <>
               <span aria-hidden="true"> · </span>
-              <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
+              <span lang="ja" aria-hidden="true" className={`${ui.eyebrowJa} whitespace-nowrap`}>
                 {ja}
               </span>
             </>

@@ -20,7 +20,7 @@ Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại kh�
 
 | Tab | Bạn xem được gì |
 |---|---|
-| **Trang chủ** | Buổi học tiếp theo (giờ, ngày, lớp, địa điểm, nút **Xem bản đồ**, nút **Vào lớp online** nếu lớp học online) và vài buổi sau đó. |
+| **Trang chủ** | Buổi học tiếp theo (giờ, ngày, lớp, địa điểm, nút **Xem bản đồ**, nút **Vào lớp online** nếu lớp học online, dòng **Còn N ngày**), danh sách **Các buổi sau**, khung **Lớp học đang tham gia** (mỗi lớp có thanh **Đã học x/y buổi**) và khung **Bài tập & Tài liệu** (số bài cần nộp, hạn gần nhất, số tài liệu). |
 | **Lịch** | Các buổi học sắp tới, nhóm theo ngày. Mở mục **Đã học (30 ngày qua)** để xem các buổi đã qua. |
 | **Lớp học** | Lớp bạn đang học, các lớp đang mở đăng ký, và các lớp đã học xong. |
 | **Tài liệu** | Bài giảng, bài đọc, file nghe và link cô chia sẻ cho lớp bạn đang học. |
@@ -49,7 +49,7 @@ Lớp học online có nút **Vào lớp online** ở Trang chủ. Nút hiện t
 
 ## 5. Bài tập
 
-1. Vào tab **Bài tập**. Bài **Cần làm** ở trên cùng; Trang chủ cũng nhắc khi bạn có bài cần nộp.
+1. Vào tab **Bài tập**. Bài **Cần làm** ở trên cùng; Trang chủ cũng nhắc số bài cần nộp và hạn gần nhất.
 2. Bấm vào bài để xem **yêu cầu** và **hạn nộp**. Nếu có **Đề bài**, bấm **file** để tải về hoặc bấm **link** để mở, rồi làm bài.
 3. Chọn **file bài làm**: ảnh chụp vở (JPG, PNG, HEIC), PDF, Word hoặc ghi âm (MP3, M4A). Tối đa **5 file**, mỗi file nhỏ hơn **10 MB**. Có thể viết **lời nhắn cho cô**, hoặc viết bài ngắn ngay trong lời nhắn.
 4. Bấm **Nộp bài** và chờ dòng "Đã nộp bài".
