@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { Avatar } from '@/components/shared/avatar';
+import { Badge } from '@/components/shared/badge';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
 import { callName } from '@/lib/names';
@@ -8,8 +10,10 @@ import { ProgressBar } from '@/components/shared/progress-bar';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
 import { GreetingBanner } from '@/features/dashboard/components/greeting-banner';
-import { bannerState } from '@/features/dashboard/logic';
+import { ATTENTION_LIMIT, attentionStudents, bannerState } from '@/features/dashboard/logic';
+import { getAttentionData } from '@/features/dashboard/queries';
 import { activeEnrollmentStats, countPendingRequests } from '@/features/enrollments/queries';
+import { avatarSrc } from '@/features/students/logic';
 import { SessionBlock } from '@/features/schedule/components/session-block';
 import { sessionState } from '@/features/schedule/logic';
 import { listSessions } from '@/features/schedule/queries';
@@ -37,19 +41,27 @@ export default async function TeacherDashboardPage() {
   const today = todayLocalDate();
   const now = nowMs();
   const month = currentBillingMonth();
-  const [user, pending, sessions, unsettled, monthRecords, stats] = await Promise.all([
-    requireRole('teacher'),
-    countPendingRequests(),
-    listSessions(
-      zonedToInstant(today, '00:00').toISOString(),
-      zonedToInstant(addLocalDays(today, 1), '00:00').toISOString(),
-    ),
-    listUnsettled(month),
-    listMonth(month),
-    activeEnrollmentStats(),
-  ]);
+  const [user, pending, sessions, unsettled, monthRecords, stats, attentionData] =
+    await Promise.all([
+      requireRole('teacher'),
+      countPendingRequests(),
+      listSessions(
+        zonedToInstant(today, '00:00').toISOString(),
+        zonedToInstant(addLocalDays(today, 1), '00:00').toISOString(),
+      ),
+      listUnsettled(month),
+      listMonth(month),
+      activeEnrollmentStats(),
+      getAttentionData(),
+    ]);
   const owed = unsettled.filter((t) => isOutstanding(tuitionStatus(t, today))).length;
   const sum = totals(monthRecords.map((t) => ({ ...t, status: tuitionStatus(t, today) })));
+  const attention = attentionStudents({
+    nowMs: now,
+    enrollments: attentionData.enrollments,
+    assignments: attentionData.assignments,
+    submissions: attentionData.submissions,
+  });
   const period = dayPeriod(now);
   const d = vi.teacher.dashboard;
   const banner = bannerState({
@@ -216,6 +228,48 @@ export default async function TeacherDashboardPage() {
           )}
         </section>
       </div>
+      {attention.length ? (
+        <section className={`${ui.card} flex flex-col gap-1 p-5 md:p-6`}>
+          <h2 className={ui.cardTitle}>{d.attention.heading}</h2>
+          <p className="mb-2 text-[13px] text-muted-foreground">{d.attention.hint}</p>
+          <ul className="flex flex-col divide-y divide-border">
+            {attention.slice(0, ATTENTION_LIMIT).map((a) => {
+              const st = attentionData.students.get(a.studentId);
+              if (!st) return null;
+              return (
+                <li key={a.studentId}>
+                  <Link
+                    href={`/t/students/${a.studentId}`}
+                    aria-label={d.attention.open(st.name)}
+                    className={`${ui.row} px-2.5 py-3 text-foreground no-underline`}
+                  >
+                    <Avatar
+                      name={st.name}
+                      src={st.profileId ? avatarSrc(st.profileId, st.avatarPath) : null}
+                      size="sm"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <span className="min-w-0 truncate text-sm font-bold">{st.name}</span>
+                      <span className="flex flex-wrap gap-1.5">
+                        {a.missed ? (
+                          <Badge tone="danger" mark="!" label={d.attention.missed(a.missed)} />
+                        ) : null}
+                        {a.low ? <Badge tone="warning" mark="↓" label={d.attention.low} /> : null}
+                      </span>
+                    </span>
+                    <Icon name="chevronRight" size={18} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {attention.length > ATTENTION_LIMIT ? (
+            <p className="px-2.5 pt-2 text-[13px] text-muted-foreground">
+              {d.attention.more(attention.length - ATTENTION_LIMIT)}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
     </>
   );
 }
