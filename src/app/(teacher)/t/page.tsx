@@ -2,13 +2,13 @@ import Link from 'next/link';
 
 import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
-import { Mochi } from '@/components/shared/mochi';
 import { callName } from '@/lib/names';
 import { PageHeader } from '@/components/shared/page-header';
 import { ProgressBar } from '@/components/shared/progress-bar';
-import { BannerScene } from '@/components/shared/scene';
 import { StickerIcon } from '@/components/shared/sticker-icon';
 import { ui } from '@/components/ui/styles';
+import { GreetingBanner } from '@/features/dashboard/components/greeting-banner';
+import { bannerState } from '@/features/dashboard/logic';
 import { activeEnrollmentStats, countPendingRequests } from '@/features/enrollments/queries';
 import { SessionBlock } from '@/features/schedule/components/session-block';
 import { sessionState } from '@/features/schedule/logic';
@@ -24,6 +24,8 @@ import {
   currentBillingMonth,
   dayPeriod,
   formatBillingMonth,
+  isoWeekday,
+  localHour,
   nowMs,
   todayLocalDate,
   todayLongDate,
@@ -49,8 +51,17 @@ export default async function TeacherDashboardPage() {
   const owed = unsettled.filter((t) => isOutstanding(tuitionStatus(t, today))).length;
   const sum = totals(monthRecords.map((t) => ({ ...t, status: tuitionStatus(t, today) })));
   const period = dayPeriod(now);
-  const teaching = sessions.filter((s) => sessionState(s, now) !== 'cancelled').length;
   const d = vi.teacher.dashboard;
+  const banner = bannerState({
+    hour: localHour(now),
+    weekday: isoWeekday(today),
+    sessions: sessions
+      .filter((s) => sessionState(s, now) !== 'cancelled')
+      .map((s) => ({ startMs: Date.parse(s.startAt), endMs: Date.parse(s.endAt) })),
+    nowMs: now,
+    pendingRequests: pending,
+    owedTuition: owed,
+  });
 
   const todo = [
     pending
@@ -100,19 +111,12 @@ export default async function TeacherDashboardPage() {
         }
       />
 
-      <section className="relative min-h-55 overflow-hidden rounded-[26px] bg-brand">
-        <BannerScene season={seasonOf(today)} />
-        <div className="absolute right-32 bottom-4 hidden lg:block">
-          <Mochi wave className="w-25" />
-        </div>
-        <div className="relative m-4 flex max-w-[470px] flex-col gap-2 rounded-card bg-card px-6 py-5.5 shadow-float md:m-6">
-          <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
-            {vi.ja.greeting[period]}
-          </span>
-          <h2 className="text-2xl font-bold">{d.hello(callName(user.displayName))}</h2>
-          <p className="text-[15px] text-muted-foreground">{d.summary(teaching, pending, owed)}</p>
-        </div>
-      </section>
+      <GreetingBanner
+        ja={vi.ja.greeting[period]}
+        name={callName(user.displayName)}
+        season={seasonOf(today)}
+        state={banner}
+      />
 
       <ul className="stagger grid gap-4 sm:grid-cols-3">
         <li>

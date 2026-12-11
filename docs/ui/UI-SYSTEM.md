@@ -4,8 +4,8 @@ Tài liệu mô tả **UI đang chạy** (tính tới 10/12/2026) để lấy ý
 
 ## 1. Nhận diện
 
-- Tên thiết kế: **"Aqua Splash × Sticker"**. Tông ấm, sáng, hơi "dễ thương": nền giấy washi, chữ mực sumi, xanh biển `#0b6ea8` làm màu hành động, xanh biển nhạt `#8ccbea` làm điểm nhấn (đổi từ teal sang xanh biển ngày 10/12/2026).
-- Linh vật **Mochi** (chú mèo nhỏ) và logo **Haku** (mèo trên nhãn dán màu kem). Phong cảnh Nhật phẳng (núi Phú Sĩ, mặt trời, mây, cổng torii, hoa anh đào/tuyết theo mùa) chỉ dùng ở vài chỗ: đăng nhập, lời chào trang tổng quan, thẻ "buổi học tiếp theo".
+- Tên thiết kế: **"Aqua Splash × Sticker"**. Tông ấm, sáng, hơi "dễ thương": nền giấy washi, chữ mực sumi, tím lavender `#5057e0` làm màu hành động, tím xanh nhạt (periwinkle) `#b9c4f8` làm điểm nhấn (đổi từ teal sang xanh biển ngày 10/12/2026, rồi sang lavender ngày 11/12/2026 theo ảnh tham khảo kiểu kính mờ pastel).
+- Linh vật **Mochi** (chú mèo nhỏ) và logo **Haku** (mèo trên nhãn dán màu kem). Phong cảnh Nhật phẳng (núi Phú Sĩ, mặt trời, mây, cổng torii; banner đổi cảnh theo **bốn mùa Việt Nam**: xuân tháng 2–4 hoa anh đào, hè 5–7 trời xanh có pháo hoa, thu 8–10 lá phong đỏ, đông 11–1 tuyết) chỉ dùng ở vài chỗ: đăng nhập, lời chào trang tổng quan, thẻ "buổi học tiếp theo".
 - Phong cách "sticker": huy hiệu và biểu tượng có viền trắng dày 3px + bóng nhẹ, hơi nghiêng.
 - Mỗi tiêu đề trang có một **từ tiếng Nhật nhỏ phía trên** (eyebrow), mỗi mục điều hướng có thêm nhãn Nhật (概要, 生徒, 予定…).
 - Giao diện tiếng Việt, ngày dd/MM/yyyy, giờ 24h, tiền VND.
@@ -20,10 +20,10 @@ Tài liệu mô tả **UI đang chạy** (tính tới 10/12/2026) để lấy ý
 | `--muted-foreground` | `#55606a` | chữ phụ, gợi ý |
 | `--card` | `#ffffff` | nền thẻ |
 | `--border` / `--input` | `#e2dfd6` / `#c9d3d6` | viền thẻ / viền ô nhập |
-| `--brand` | `#8ccbea` | aqua: nền hero, huy hiệu, điểm nhấn |
-| `--brand-ink` | `#08304d` | chữ trên nền xanh biển nhạt |
-| `--brand-soft` | `#e5f2fa` | nền nhạt (tag, hàng được chọn) |
-| `--primary` / hover | `#0b6ea8` / `#08588a` | nút chính, liên kết, focus |
+| `--brand` | `#b9c4f8` | periwinkle: nền hero, huy hiệu, điểm nhấn |
+| `--brand-ink` | `#1f2466` | chữ trên nền periwinkle |
+| `--brand-soft` | `#eef0fe` | nền nhạt (tag, hàng được chọn) |
+| `--primary` / hover | `#5057e0` / `#4046c4` | nút chính, liên kết, focus |
 | success | `#ddf1e8` / chữ `#1e5b43` | trạng thái tốt |
 | warning | `#fff0d4` / `#774700` | cảnh báo, sắp hạn |
 | danger | `#fbe3de` / `#8a2a1b` (viền `#e8b4aa`) | lỗi, xoá |
@@ -121,7 +121,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 ### Giáo viên `/t/*`
 | Đường dẫn | Nội dung chính |
 |---|---|
-| `/t` Tổng quan | `PageHeader` + 2 nút (Lịch, Thêm học viên). Hero **lời chào** nền aqua có phong cảnh + Mochi vẫy. 3 thẻ số liệu bấm được: học viên, lớp, **học phí tháng** (thanh `ProgressBar` đã thu/phải thu). Thẻ **hôm nay** (các buổi dạy, nút "Mở lịch"). Thẻ **cần làm** (yêu cầu vào lớp, học phí quá hạn, bài chờ chấm…, EmptyState vui khi hết). |
+| `/t` Tổng quan | `PageHeader` + 2 nút (Lịch, Thêm học viên). **Banner động** (`GreetingBanner`): khung kính mờ trên cảnh của mùa hiện tại + Mochi; chào theo giờ, một câu về ngày (đang dạy, còn N buổi, cuối tuần, khuya…), một câu về việc đang chờ (yêu cầu vào lớp, học phí) và **một nút hành động** (Duyệt yêu cầu / Xem học phí / Mở lịch dạy / Tạo bài tập). Không liệt kê giờ hay lớp (thẻ Hôm nay đã có). 3 thẻ số liệu bấm được: học viên, lớp, **học phí tháng** (thanh `ProgressBar` đã thu/phải thu). Thẻ **hôm nay** (các buổi dạy, nút "Mở lịch"). Thẻ **cần làm** (yêu cầu vào lớp, học phí quá hạn, bài chờ chấm…, EmptyState vui khi hết). |
 | `/t/students` | Ô tìm kiếm + lọc trạng thái (form), nút "Thêm học viên", xuất CSV. Danh sách trong một thẻ: avatar, tên, lớp, huy hiệu trạng thái. EmptyState có Mochi. |
 | `/t/students/new` | Form thêm học viên (`StudentForm`) cạnh khối Mochi hướng dẫn. |
 | `/t/students/[id]` | Thẻ đầu (avatar, tên, trạng thái); form sửa hồ sơ; **tài khoản đăng nhập** (cấp/đặt lại mật khẩu, khoá); lớp đang học; trạng thái hồ sơ (ngừng/học lại); vùng nguy hiểm **xoá dữ liệu cá nhân** (`EraseForm`, `details`). Ghi chú của cô chỉ cô thấy. |

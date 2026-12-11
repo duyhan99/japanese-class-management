@@ -138,11 +138,29 @@ export const vi = {
       openSchedule: 'Xem lịch dạy',
       // The Japanese greeting (おはよう…) sits just above: no "Chào" twice.
       hello: (name: string) => `${name} 先生`,
-      summary: (sessions: number, pending: number, owed: number) =>
-        (sessions ? `Hôm nay cô có ${sessions} buổi dạy. ` : 'Hôm nay cô không có buổi dạy nào. ') +
-        (pending || owed
-          ? `Có ${pending} yêu cầu vào lớp và ${owed} khoản học phí đang chờ cô xem.`
-          : 'Không có việc gì đang chờ cô xem.'),
+      // Greeting banner (11-Dec-2026): one sentence about the day, one about
+      // what waits, one action. No times or class names (the "Hôm nay" card has them).
+      banner: {
+        day: {
+          live: 'Cô đang trong giờ dạy, chúc buổi học thật vui!',
+          upcoming: (n: number) => `Hôm nay cô còn ${n} buổi dạy.`,
+          done: (n: number) => `Hôm nay cô đã dạy xong ${n} buổi. Cảm ơn cô!`,
+          night: 'Khuya rồi, cô nghỉ sớm nhé.',
+          weekend: 'Cuối tuần vui vẻ nhé cô!',
+          free: 'Hôm nay cô không có buổi dạy nào.',
+        },
+        attention: {
+          requests: (n: number) => `Có ${n} bạn đang chờ cô duyệt vào lớp.`,
+          tuition: (n: number) => `Còn ${n} khoản học phí chưa đóng.`,
+          none: 'Không có việc gì đang chờ cô xem.',
+        },
+        action: {
+          requests: 'Duyệt yêu cầu',
+          tuition: 'Xem học phí',
+          schedule: 'Mở lịch dạy',
+          assignment: 'Tạo bài tập',
+        },
+      },
       todo: {
         heading: 'Việc cần xem',
         requests: (n: number) => `${n} yêu cầu vào lớp`,
