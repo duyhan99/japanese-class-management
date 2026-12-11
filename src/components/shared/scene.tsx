@@ -19,8 +19,8 @@ export function LandscapeScene() {
       focusable="false"
       className={fill}
     >
-      <rect width="1440" height="900" fill="#C6E8EE" />
-      <rect width="1440" height="300" fill="#8CCBEA" />
+      <rect width="1440" height="900" fill="#E4E8FC" />
+      <rect width="1440" height="300" fill="#B9C4F8" />
       <circle cx="1210" cy="150" r="64" fill="#FBE7A8" />
       <g fill="#ffffff">
         <circle cx="180" cy="160" r="34" />

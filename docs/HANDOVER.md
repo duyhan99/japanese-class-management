@@ -1,6 +1,6 @@
 # Handover: Japanese Class Management (Haku), release 1
 
-Snapshot of what is delivered, where it runs, how to operate it, and what is still open. Date: 07/12/2026.
+Snapshot of what is delivered, where it runs, how to operate it, and what is still open. Date: 11/12/2026 (first written 07/12/2026).
 
 ## 1. What is delivered
 
@@ -15,14 +15,19 @@ One teacher (Huế), fewer than 50 students, two roles. The UI is in Vietnamese 
 | Requests | Approve (or over capacity, after confirming) or reject with a reason. | Sees pending or rejected status and can send again. |
 | Schedule | Weekly slots, generate sessions with preview (OD-02, OD-09), single extra session, reschedule, cancel with reason, bulk cancel by date range, no overlaps (OD-33). | Next session, upcoming and past sessions, cancellations and reschedules. |
 | Tuition | Monthly generation with preview, prorated suggestion for mid-month starts (OD-01), due day (default 10, OD-23), record payment (paid in full, OD-38), void with reason (append-only), adjust, waive, outstanding list. | None: students have no access to tuition (OD-36). |
-| Dashboards and exports | Today's sessions, pending work, KPIs; CSV for students, classes, tuition (OD-29). | Home with the next session. |
+| Dashboards and exports | Dynamic greeting banner with one action (OD-44), today's sessions, pending work, KPIs; CSV for students, classes, tuition (OD-29). | Home with the next session, per-class progress, assignments and materials summary. |
+| Online lesson, materials | Meeting link per class (OD-39); materials per class with direct upload to private Storage (OD-40). | "Vào lớp online" shortly before a session; downloads materials of their classes. |
+| Assignments and grading | Create (one assignment per class, several classes at once), exercise files and links, source and tags, filters, delete drafts; grade 0..max with feedback, "Chấm xong" releases, "Cho nộp lại" (OD-11). | Submits files, sees the score and feedback only after release. |
+| Bank QR | Enter the account once; a VietQR with amount and note for each unpaid tuition; show it or save the image (OD-41). | None (teacher only). |
+| Notifications | Bell with a dropdown of the latest 8: new submission, new enrollment request (OD-42, OD-43). | Bell: new assignment, due soon, session cancelled or moved. |
+| Avatars | Sets her own avatar (OD-45). | Sets own name and avatar (OD-31). |
 
 Not included, by decision:
 - attendance (OD-37);
 - automatic refunds (OD-05);
 - student or guardian logins for minors without e-mail (OD-25);
-- bank QR code (postponed, OD-38);
-- Phase 8 (materials, assignments, grades): only after owner approval, with the OD-11 decisions.
+- automatic grading and online quizzes (discussed, not decided: `docs/phase-12/THAO-LUAN-CHAM-DIEM-TU-DONG.md`);
+- push, e-mail, Zalo or SMS notifications (OD-42).
 
 ## 2. Where it runs
 
@@ -78,15 +83,16 @@ Skipping step 3 breaks pages: on 07/12/2026 the students list was empty until th
   - a clean-up PR removes `netlify.toml` and `scripts/netlify-ignore.sh`;
   - the owner deletes the Netlify site.
 - [ ] Watch Cloudflare Observability for 1102 errors. If they appear, move to Workers Paid.
-- [ ] Bank QR code for payments (OD-38), when the owner decides how it is shown.
-- [ ] Phase 8: needs the OD-11 answers and owner approval.
+- [ ] Bank QR: enter the bank account (Học phí → Tài khoản nhận học phí) and scan the test QR with 2–3 real banking apps (AC10.1).
+- [ ] Look at the lavender palette and the seasonal banner on real phones (iPhone and Android).
+- [ ] Automatic grading: talk to the teacher first (the 9 questions in `docs/phase-12/THAO-LUAN-CHAM-DIEM-TU-DONG.md`).
 
 ## 7. Test status at handover
 
 CI runs on every PR:
-- lint, typecheck and unit tests (134);
+- lint, typecheck and unit tests (195);
 - pgTAP database tests: constraints, functions, and the RLS matrix for every table;
 - the Supabase security advisor;
 - a secret scan;
 - client bundle and Worker size checks;
-- Playwright smoke journeys against the built Worker (16 passed, 2 skipped by design).
+- Playwright smoke journeys against the built Worker (20 passed, 2 skipped by design); pgTAP runs 652 tests.
