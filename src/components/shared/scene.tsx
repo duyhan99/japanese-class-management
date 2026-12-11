@@ -193,7 +193,7 @@ export function LoginScene() {
         <Blossom x={600} y={866} r={6} />
         <Blossom x={470} y={884} r={5} />
       </g>
-      <g transform="translate(0 130)">
+      <g transform="translate(0 130)" className="max-md:hidden">
         <path
           d="M-10 420 C40 404 90 406 140 392 C160 386 180 376 200 360 M90 404 C100 430 96 450 104 470 M150 390 C158 372 170 362 186 356"
           fill="none"
