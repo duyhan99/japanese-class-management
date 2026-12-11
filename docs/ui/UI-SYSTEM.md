@@ -35,7 +35,7 @@ Tài liệu mô tả **UI đang chạy** (tính tới 10/12/2026) để lấy ý
 Quy tắc: không dùng màu một mình để truyền đạt trạng thái; huy hiệu luôn có chữ + ký hiệu.
 
 ### Hình khối
-- Bo góc: control 12px, row 14px, **card 20px**, hero 24–26px, khung đăng nhập 28px, huy hiệu/chip dạng viên thuốc.
+- Bo góc: control 12px, row 14px, **card 20px**, hero 24–26px, khung đăng nhập 24px, huy hiệu/chip dạng viên thuốc.
 - Bóng: `sticker` (viền trắng 3px + bóng 2px), `lift` (thẻ hover), `float` (panel nổi như chuông), `form` (thẻ đăng nhập).
 - Khoảng cách: thẻ `p-5` (mobile) / `p-6` (md), lưới thẻ `gap-4`, danh sách `gap-3`.
 
@@ -102,7 +102,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 | Đường dẫn | Nội dung |
 |---|---|
 | `/` | Không có giao diện: chuyển hướng tới đăng nhập, đổi mật khẩu, hoặc trang chủ theo vai trò. |
-| `/login` | `AuthShell`: logo "Study with Haku", chữ Nhật lớn, tiêu đề + mô tả; thẻ form email + mật khẩu (Mochi che mắt khi nhập mật khẩu), liên kết chính sách riêng tư. |
+| `/login` | `AuthShell` chia đôi (mẫu 12/12/2026): **trái** là tranh xuân `LoginScene` (trời nhạt, mặt trời hồng đào, Phú Sĩ, torii, cây và cành hoa anh đào, đá bậc, cánh hoa rơi, Mochi vẫy tay) với logo + "HAKU" + khẩu hiệu, chữ ようこそ lớn và "Chào mừng bạn đến với Haku"; **phải** là nền sáng với thẻ form (tiêu đề "Đăng nhập" + mô tả, email, mật khẩu có nút hiện/ẩn, nút chính, dòng "Quên mật khẩu…" có icon `chat`, liên kết riêng tư), Mochi ló trên mép thẻ và che mắt khi nhập mật khẩu. Điện thoại: tranh thành dải cao 460px phía trên form. |
 | `/change-password` | Cùng `AuthShell`; form mật khẩu mới (bắt buộc ở lần đăng nhập đầu). |
 | `/privacy` | Trang chữ thuần: tiêu đề + các mục `h2` (dữ liệu thu thập, quyền…), nút về trang chủ. |
 

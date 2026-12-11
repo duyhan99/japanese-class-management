@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 
+import { Icon } from '@/components/shared/icon';
 import { PasswordInput } from '@/components/shared/password-input';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
@@ -37,7 +38,10 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       <button type="submit" disabled={pending} className={ui.btnPrimary}>
         {pending ? vi.auth.signingIn : vi.auth.signIn}
       </button>
-      <p className="text-center text-sm text-muted-foreground">{vi.auth.forgotPassword}</p>
+      <p className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+        <Icon name="chat" size={18} />
+        {vi.auth.forgotPassword}
+      </p>
     </form>
   );
 }

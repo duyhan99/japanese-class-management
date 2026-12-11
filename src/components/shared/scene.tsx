@@ -9,46 +9,232 @@ import type { Season } from '@/lib/season';
 
 const fill = 'pointer-events-none absolute inset-0 size-full';
 
-/** Full-screen scene behind the sign-in and change-password forms. */
-export function LandscapeScene() {
+/** Five-petal sakura flower (login branches). */
+function Blossom({ x, y, r = 7 }: { x: number; y: number; r?: number }) {
+  const d = r * 0.95;
+  return (
+    <g>
+      {[0, 72, 144, 216, 288].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return (
+          <circle
+            key={deg}
+            cx={x + Math.sin(rad) * d}
+            cy={y - Math.cos(rad) * d}
+            r={r * 0.72}
+            fill="#F9C9D5"
+            stroke="#EBA0B4"
+            strokeWidth="0.8"
+          />
+        );
+      })}
+      <circle cx={x} cy={y} r={r * 0.32} fill="#E7798F" />
+    </g>
+  );
+}
+
+/** Round sakura crown: layered pink circles. */
+function SakuraCrown({ cx, cy, s = 1 }: { cx: number; cy: number; s?: number }) {
+  const blobs: [number, number, number, string][] = [
+    [0, 0, 62, '#F4B9C8'],
+    [-58, 22, 46, '#F4B9C8'],
+    [56, 18, 48, '#F4B9C8'],
+    [-20, -40, 44, '#F8CAD5'],
+    [30, -36, 40, '#F8CAD5'],
+    [-6, 30, 40, '#EFA6BA'],
+    [-44, -6, 26, '#FBDCE4'],
+    [18, -12, 24, '#FBDCE4'],
+    [50, -6, 18, '#FBDCE4'],
+  ];
+  return (
+    <g>
+      {blobs.map(([dx, dy, r, c], i) => (
+        <circle key={i} cx={cx + dx * s} cy={cy + dy * s} r={r * s} fill={c} />
+      ))}
+    </g>
+  );
+}
+
+const PETALS = [
+  [120, -20],
+  [230, -60],
+  [340, -10],
+  [430, -80],
+  [520, -30],
+  [610, -70],
+  [680, -15],
+  [60, -90],
+] as const;
+
+/**
+ * Spring illustration behind the sign-in and change-password greeting
+ * (12-Dec-2026 mockup): pale sky, peach sun, Fuji with snow, a torii, sakura
+ * trees and branches, stepping stones and falling petals. Anchored to the
+ * bottom so the top stays calm for the text.
+ */
+export function LoginScene() {
   return (
     <svg
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMid slice"
+      viewBox="0 0 720 900"
+      preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       focusable="false"
       className={fill}
     >
-      <rect width="1440" height="900" fill="#E4E8FC" />
-      <rect width="1440" height="300" fill="#B9C4F8" />
-      <circle cx="1210" cy="150" r="64" fill="#FBE7A8" />
-      <g fill="#ffffff">
-        <circle cx="180" cy="160" r="34" />
-        <circle cx="225" cy="140" r="46" />
-        <circle cx="280" cy="165" r="32" />
-        <rect x="150" y="160" width="160" height="36" rx="18" />
+      <defs>
+        <linearGradient id="login-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#D3E3F1" />
+          <stop offset="0.45" stopColor="#EAF0F1" />
+          <stop offset="0.72" stopColor="#F8EEDC" />
+        </linearGradient>
+        <linearGradient id="login-fuji" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7E96C1" />
+          <stop offset="1" stopColor="#B9C8DF" />
+        </linearGradient>
+        <linearGradient id="login-meadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#D9EAB5" />
+          <stop offset="1" stopColor="#A4CB80" />
+        </linearGradient>
+        <radialGradient id="login-halo">
+          <stop offset="0.45" stopColor="#FBE0C2" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FBE0C2" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="720" height="900" fill="url(#login-sky)" />
+
+      <g fill="#ffffff" opacity="0.85">
+        <ellipse cx="80" cy="300" rx="90" ry="26" />
+        <ellipse cx="130" cy="284" rx="50" ry="26" />
+        <ellipse cx="590" cy="350" rx="110" ry="24" />
+        <ellipse cx="560" cy="334" rx="56" ry="24" />
+        <ellipse cx="640" cy="200" rx="70" ry="18" />
       </g>
-      <g fill="#ffffff">
-        <circle cx="960" cy="230" r="28" />
-        <circle cx="1000" cy="212" r="40" />
-        <circle cx="1048" cy="232" r="26" />
-        <rect x="935" y="230" width="140" height="30" rx="15" />
+
+      <g transform="translate(0 40)">
+        <circle cx="560" cy="540" r="120" fill="url(#login-halo)" />
+        <circle cx="560" cy="540" r="62" fill="#F6C392" />
+
+        <path
+          d="M140 780 C290 690 390 570 448 512 Q470 492 492 512 C550 570 650 690 800 780 Z"
+          fill="url(#login-fuji)"
+        />
+        <path
+          d="M470 500 Q482 504 492 512 C550 570 650 690 800 780 L620 780 C560 690 510 600 470 500Z"
+          fill="#6F87B3"
+          opacity="0.35"
+        />
+        <path
+          d="M405 570 C425 545 444 524 458 510 Q470 498 482 510 C496 524 515 545 535 570 L521 566 L508 590 L494 566 L480 600 L466 568 L452 594 L438 566 L422 584 Z"
+          fill="#ffffff"
+        />
+        <path
+          d="M470 502 Q478 504 482 510 C496 524 515 545 535 570 L521 566 L508 590 L494 566 L480 600 L476 560 Z"
+          fill="#DDE6F3"
+        />
+
+        <path d="M0 760 Q140 728 300 748 T560 740 T720 738 V900 H0Z" fill="#C3DAA6" />
+        <g fill="#AFCB92">
+          <ellipse cx="380" cy="752" rx="70" ry="16" />
+          <ellipse cx="520" cy="748" rx="60" ry="14" />
+          <ellipse cx="640" cy="752" rx="70" ry="16" />
+        </g>
+        <path d="M0 790 Q180 760 360 780 T720 772 V900 H0Z" fill="url(#login-meadow)" />
+
+        <g fill="#C8CBC2">
+          <ellipse cx="350" cy="808" rx="34" ry="10" />
+          <ellipse cx="280" cy="838" rx="42" ry="12" />
+          <ellipse cx="370" cy="866" rx="40" ry="13" />
+          <ellipse cx="240" cy="890" rx="52" ry="15" />
+        </g>
+        <g fill="#DDE0D7">
+          <ellipse cx="346" cy="805" rx="24" ry="6" />
+          <ellipse cx="276" cy="834" rx="30" ry="7" />
+          <ellipse cx="366" cy="862" rx="28" ry="8" />
+          <ellipse cx="236" cy="885" rx="38" ry="9" />
+        </g>
+
+        <g>
+          <path d="M152 600 L170 600 L174 812 L148 812 Z" fill="#D2452F" />
+          <path d="M282 600 L300 600 L304 812 L278 812 Z" fill="#D2452F" />
+          <path d="M152 600 L158 600 L156 812 L148 812 Z" fill="#B53624" />
+          <path d="M282 600 L288 600 L286 812 L278 812 Z" fill="#B53624" />
+          <rect x="142" y="790" width="38" height="26" rx="3" fill="#3B3633" />
+          <rect x="272" y="790" width="38" height="26" rx="3" fill="#3B3633" />
+          <rect x="124" y="628" width="204" height="14" fill="#D2452F" />
+          <rect x="218" y="586" width="16" height="42" fill="#3B3633" />
+          <rect x="112" y="580" width="228" height="16" fill="#D2452F" />
+          <path d="M86 560 Q226 578 366 560 L372 544 Q226 564 80 544Z" fill="#4B6A54" />
+          <path d="M92 566 Q226 584 360 566 L362 574 Q226 592 90 574Z" fill="#33473A" />
+        </g>
+
+        <path
+          d="M58 900 C62 840 70 790 66 720 M66 760 C86 740 100 720 104 690 M64 740 C46 722 36 700 34 676"
+          fill="none"
+          stroke="#7A5A48"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <SakuraCrown cx={60} cy={660} />
+        <path
+          d="M690 900 C688 850 682 810 690 760 M688 800 C670 784 660 766 656 744"
+          fill="none"
+          stroke="#7A5A48"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <SakuraCrown cx={690} cy={720} s={0.8} />
+
+        <g fill="#7FAF5E">
+          <path d="M10 900 q6 -28 12 0 q6 -34 12 0 q6 -24 12 0Z" />
+          <path d="M640 900 q6 -30 12 0 q6 -36 12 0 q6 -26 12 0Z" />
+          <path d="M480 900 q5 -20 10 0 q5 -26 10 0Z" />
+        </g>
+        <Blossom x={120} y={872} r={6} />
+        <Blossom x={600} y={866} r={6} />
+        <Blossom x={470} y={884} r={5} />
       </g>
-      <polygon points="380,640 720,250 1060,640" fill="#7A97C2" />
-      <polygon
-        points="636,346 720,250 804,346 776,334 752,358 724,334 698,360 668,336"
-        fill="#ffffff"
-      />
-      <path d="M0 640 Q240 560 480 620 T960 600 T1440 610 V900 H0Z" fill="#8FC594" />
-      <path d="M0 720 Q300 650 620 710 T1440 690 V900 H0Z" fill="#5E9C4B" />
-      <path d="M560 900 L690 730 L770 730 L900 900Z" fill="#EADBB0" />
-      <g>
-        <rect x="196" y="470" width="22" height="300" fill="#D2452F" />
-        <rect x="352" y="470" width="22" height="300" fill="#D2452F" />
-        <rect x="168" y="500" width="234" height="16" fill="#D2452F" />
-        <path d="M140 452 Q285 470 430 452 L436 436 Q285 454 134 436Z" fill="#3A2A28" />
-        <rect x="150" y="456" width="270" height="16" fill="#D2452F" />
-        <rect x="276" y="472" width="18" height="28" fill="#3A2A28" />
+      <g transform="translate(0 130)">
+        <path
+          d="M-10 420 C40 404 90 406 140 392 C160 386 180 376 200 360 M90 404 C100 430 96 450 104 470 M150 390 C158 372 170 362 186 356"
+          fill="none"
+          stroke="#7A5A48"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <Blossom x={30} y={406} />
+        <Blossom x={74} y={398} r={8} />
+        <Blossom x={118} y={386} />
+        <Blossom x={104} y={466} r={6} />
+        <Blossom x={164} y={370} r={6} />
+        <Blossom x={198} y={354} r={7} />
+        <Blossom x={56} y={430} r={6} />
+        <path
+          d="M730 440 C690 428 650 432 612 418 C596 412 580 402 566 390 M650 432 C644 454 646 470 640 488"
+          fill="none"
+          stroke="#7A5A48"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <Blossom x={700} y={428} r={8} />
+        <Blossom x={660} y={420} />
+        <Blossom x={618} y={410} r={6} />
+        <Blossom x={574} y={392} r={7} />
+        <Blossom x={642} y={484} r={6} />
+      </g>
+      <g className="fallers">
+        {PETALS.map(([x, y]) => (
+          <ellipse
+            key={`${x}-${y}`}
+            className="fall"
+            cx={x}
+            cy={y}
+            rx="6"
+            ry="3.6"
+            fill="#F7BFCD"
+            stroke="#E894A9"
+            strokeWidth="0.8"
+          />
+        ))}
       </g>
     </svg>
   );
