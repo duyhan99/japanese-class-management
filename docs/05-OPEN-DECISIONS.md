@@ -235,6 +235,25 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - **Teacher:** new submission; new enrollment request.
 - Nothing else (no materials, grades, tuition or request outcomes for now).
 
+### OD-44 — App Identity: Lavender Palette, Seasonal Banner
+
+**Status:** DECIDED — 11 December 2026 (owner).
+
+**Decision:**
+- Colours: the whole app moves from sea blue to **periwinkle / lavender** (pastel "glass" reference): action colour `#5057e0` (white text 5.5:1), light accent `#b9c4f8`, ink `#1f2466`. Text on the light accent is always ink.
+- The greeting banner is a frosted panel over a scene that follows the **Vietnamese seasons**: spring February–April (sakura), summer May–July (sky and fireworks), autumn August–October (red maple), winter November–January (snow). Decoration only; motion is CSS and off with "reduced motion".
+- The teacher's banner is **dynamic** and never repeats the "Hôm nay" card: it greets by time of day, says one sentence about the day (in a lesson, N lessons left, weekend, late night), one about what waits (join requests first, then unpaid tuition) and offers **one action** (review requests, see tuition, open the schedule, create an assignment). Logic: `src/features/dashboard/logic.ts`.
+- The avatar menu holds Account, Change password and Sign out (no separate sign-out button).
+- "Add" forms open as dialogs (scale 95 → 100 %, fading backdrop, 150–250 ms); the full pages stay for direct URLs.
+
+### OD-45 — Teacher Avatar
+
+**Status:** DECIDED — 11 December 2026 (owner): the Teacher can set and remove her own avatar like a student (JPG/PNG/WebP, 2 MB, Account page). Only the Teacher sees it; students do not see her avatar. Same bucket and `set_my_avatar()` RPC, own folder only (migration `20261223000000_teacher_avatar.sql`).
+
+### OD-42 amendment — Bell Opens a Dropdown
+
+**Status:** DECIDED — 10 December 2026 (owner): clicking the bell opens a small panel of the latest 8 notifications (like Facebook; opening marks them read); "Xem tất cả" opens the full notifications page. Still in-app only.
+
 ### OD-14 — Account Provisioning
 
 - Does the Teacher create Student accounts?
@@ -386,6 +405,8 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-41 | Bank QR (VietQR) per unpaid tuition record, teacher only; she shows or sends it; payments still recorded by hand | Project owner | 2026-12-09 |
 | OD-42 | Notifications in-app only (bell + list); no push, e-mail, Zalo, SMS for now | Project owner | 2026-12-09 |
 | OD-43 | Notify students of new assignment, due soon, session cancelled/moved; the Teacher of new submission, new enrollment request | Project owner | 2026-12-09 |
+| OD-44 | Lavender palette; seasonal banner by Vietnamese seasons; dynamic teacher banner with one action; avatar menu with sign-out; dialogs for add forms | Project owner | 2026-12-11 |
+| OD-45 | Teacher can set her own avatar (like students; only she sees it) | Project owner | 2026-12-11 |
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only (web moved to Cloudflare Workers on 2026-12-07, ADR-013) | Project owner | 2026-12-05 |
 | OD-17 | Vitest (logic) + pgTAP (DB/RLS) + Playwright smoke (~5 journeys) + GitHub Actions + gitleaks; reduced scope | Project owner | 2026-12-05 |
