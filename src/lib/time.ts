@@ -152,6 +152,11 @@ export function dayPeriod(now: Instant = Date.now()): DayPeriod {
   return 'evening';
 }
 
+/** Hour of the day (0–23) in BUSINESS_TZ, for greetings. */
+export function localHour(now: Instant = Date.now()): number {
+  return zonedParts(now).hour;
+}
+
 /** "Thứ Hai, 07/12/2026" for an instant in BUSINESS_TZ. */
 export function formatLongDate(instant: Instant): string {
   const local = toLocalDate(instant);

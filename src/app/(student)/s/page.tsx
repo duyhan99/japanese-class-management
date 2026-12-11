@@ -72,7 +72,7 @@ export default async function StudentHomePage() {
         aria-labelledby="next"
         className="relative overflow-hidden rounded-hero bg-brand-soft shadow-lift"
       >
-        <div className="absolute inset-x-0 bottom-0 h-24 lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[44%]">
+        <div className="absolute inset-x-0 bottom-0 h-24 [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_30%)] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[48%] lg:[-webkit-mask-image:linear-gradient(to_right,transparent,#000_20%)] lg:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
           <BannerScene season={seasonOf(today)} />
         </div>
         <Mochi
@@ -81,7 +81,7 @@ export default async function StudentHomePage() {
           wave
           className="absolute right-4 bottom-2 w-16 sm:right-6 sm:w-24"
         />
-        <div className="relative flex flex-col gap-2 p-5 pb-28 sm:p-6 sm:pb-28 lg:pr-[46%] lg:pb-6">
+        <div className="relative flex flex-col gap-2 p-5 pb-28 sm:p-6 sm:pb-28 lg:pr-[50%] lg:pb-6">
           <div className="flex flex-wrap items-center gap-2">
             <p
               id="next"

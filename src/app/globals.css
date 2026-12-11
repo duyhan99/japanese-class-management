@@ -2,9 +2,10 @@
 
 /*
  * Design tokens — "Aqua Splash" identity (UI mockup canvas, 05-Dec-2026),
- * recoloured to sea blue on 10-Dec-2026 (owner request). The light sea blue
+ * recoloured to sea blue on 10-Dec-2026 and to periwinkle/lavender on
+ * 11-Dec-2026 (owner request, pastel glass reference). The light periwinkle
  * (--brand) is light: text on it is always ink, never white. Buttons and links
- * use the deep sea blue (white text 5.5:1).
+ * use the deep lavender (white text 5.5:1).
  */
 :root {
   --background: #f7f6f2; /* washi paper */
@@ -14,11 +15,11 @@
   --border: #e2dfd6;
   --input: #c9d3d6;
 
-  --brand: #8ccbea; /* light sea blue — surfaces, highlights */
-  --brand-ink: #08304d; /* text on the light sea blue */
-  --brand-soft: #e5f2fa; /* selected / hover background */
-  --primary: #0b6ea8; /* deep sea blue — buttons, links */
-  --primary-hover: #08588a;
+  --brand: #b9c4f8; /* light periwinkle — surfaces, highlights */
+  --brand-ink: #1f2466; /* text on the light periwinkle */
+  --brand-soft: #eef0fe; /* selected / hover background */
+  --primary: #5057e0; /* deep lavender — buttons, links */
+  --primary-hover: #4046c4;
   --primary-foreground: #ffffff;
 
   --success-bg: #ddf1e8;
@@ -486,6 +487,31 @@
     animation-delay: -5s;
   }
 
+  /* Summer banner: fireworks twinkling in the sky. */
+  @keyframes spark {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+  .sparks .spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spark 3.4s ease-in-out infinite;
+  }
+  .sparks .spark:nth-child(2n) {
+    animation-duration: 4.2s;
+    animation-delay: -1.5s;
+  }
+  .sparks .spark:nth-child(3n) {
+    animation-delay: -2.6s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pop,
     .dialog,
@@ -499,7 +525,8 @@
     .anim-fill,
     .anim-wave,
     .leave-on-busy:has([data-leaving]),
-    .fallers .fall {
+    .fallers .fall,
+    .sparks .spark {
       animation: none;
     }
     .mochi-paw {

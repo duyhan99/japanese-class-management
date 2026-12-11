@@ -41,6 +41,7 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 
 Trang đầu tiên sau khi đăng nhập:
 
+- **Banner chào:** lời chào đổi theo giờ trong ngày, tóm tắt ngắn hôm nay (đang dạy, còn bao nhiêu buổi, cuối tuần…) và việc đang chờ cô xem, kèm **một nút** đi thẳng tới việc quan trọng nhất (duyệt yêu cầu, xem học phí, mở lịch dạy hoặc tạo bài tập). Hình nền đổi theo bốn mùa: xuân (hoa anh đào), hè (pháo hoa), thu (lá phong đỏ), đông (tuyết).
 - **Hôm nay:** các buổi dạy trong ngày. Bấm "Xem lịch dạy" để mở cả tuần.
 - **Việc cần xem:** số yêu cầu vào lớp đang chờ duyệt, số khoản học phí chưa đóng hoặc quá hạn. Bấm vào để xử lý.
 - **Số liệu:** số học viên đang học, số lớp có học viên, số tiền đã thu trong tháng so với số cần thu.
