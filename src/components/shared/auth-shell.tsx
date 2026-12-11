@@ -1,11 +1,14 @@
 import { BrandLogoFull } from './brand-logo';
 import { Mochi } from './mochi';
-import { LandscapeScene } from './scene';
+import { LoginScene } from './scene';
+import { vi } from '@/lib/i18n/vi';
 
 /**
- * Sign-in / change-password frame (design.md 4.2): full landscape, greeting
- * on the left, a floating white form card on the right with Mochi on its edge.
- * Stacks on phones. Mochi covers its eyes while a password is typed.
+ * Sign-in / change-password frame (12-Dec-2026 mockup): split screen. Left,
+ * the spring illustration (torii, Fuji, sakura, a waving Mochi) with the brand
+ * and the greeting; right, a calm page with the white form card and Mochi
+ * peeking over its edge. On phones the illustration is a band above the form.
+ * Mochi covers its eyes while a password is typed.
  */
 export function AuthShell({
   ja,
@@ -19,28 +22,41 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mochi-watch relative min-h-dvh overflow-hidden bg-[#BFE4EF]">
-      <LandscapeScene />
-      <main className="relative mx-auto flex min-h-dvh max-w-[1200px] flex-wrap items-center justify-between gap-x-12 gap-y-6 px-5 py-8 md:px-10 md:py-14">
-        <div className="flex flex-[1_1_420px] flex-col gap-3 self-start md:gap-4 md:pt-2">
-          <div className="flex items-center gap-4 md:gap-6">
-            <BrandLogoFull className="size-24 flex-none md:size-32" />
-            <p
-              lang="ja"
-              aria-hidden="true"
-              className="font-jp text-[2.75rem] leading-[1.1] font-medium text-brand-ink md:text-[4rem]"
-            >
-              {ja}
+    <div className="mochi-watch grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-background md:grid-cols-2">
+      <section className="relative flex min-h-[460px] flex-col overflow-hidden px-6 pt-8 md:min-h-dvh md:px-[clamp(2rem,6vw,7rem)] md:pt-12">
+        <LoginScene />
+        <div className="relative flex items-center gap-4">
+          <BrandLogoFull className="size-16 flex-none rounded-2xl md:size-[76px]" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-2xl leading-tight font-bold text-brand-ink md:text-[1.875rem]">
+              {vi.app.name}
             </p>
+            <p className="text-sm text-foreground/80 md:text-base">{vi.app.tagline}</p>
           </div>
-          <h1 className="text-[1.75rem] leading-tight font-bold md:text-[2.125rem]">{title}</h1>
-          {lead ? <div className="max-w-[420px] text-base md:text-lg">{lead}</div> : null}
         </div>
-        <div className="relative mt-16 w-full max-w-[440px] flex-[0_1_440px]">
-          <div className="absolute -top-[86px] right-9">
-            <Mochi bob paws className="w-[124px]" />
+        <p
+          lang="ja"
+          aria-hidden="true"
+          className="relative mt-6 font-jp text-[3.25rem] leading-[1.1] font-bold text-brand-ink md:mt-10 md:text-[clamp(3.5rem,6vw,5rem)]"
+        >
+          {ja}
+        </p>
+        <h1 className="relative mt-2 text-lg font-medium text-foreground/85 md:text-xl">{title}</h1>
+        {lead ? (
+          <div className="relative mt-2 max-w-[420px] text-sm text-foreground/80 md:text-base">
+            {lead}
           </div>
-          <div className="flex flex-col gap-4 rounded-[28px] bg-card px-6 pt-8 pb-7 shadow-form md:px-8 md:pt-9">
+        ) : null}
+        <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-[10%] md:bottom-[6%]">
+          <Mochi wave className="w-[104px] md:w-[150px]" />
+        </div>
+      </section>
+      <main className="flex items-start justify-center px-5 pt-24 pb-10 md:items-center md:px-10 md:py-16">
+        <div className="relative w-full max-w-[440px]">
+          <div className="absolute -top-[78px] right-8">
+            <Mochi bob paws className="w-[112px]" />
+          </div>
+          <div className="relative flex flex-col gap-4 rounded-[24px] border border-border bg-card px-6 pt-8 pb-7 shadow-form md:px-8 md:pt-9">
             {children}
           </div>
         </div>

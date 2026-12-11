@@ -18,8 +18,11 @@ export default async function LoginPage({
 
   const { next } = await searchParams;
   return (
-    <AuthShell ja={vi.app.welcomeJa} title={vi.app.name} lead={<p>{vi.app.tagline}</p>}>
-      <h2 className="text-[1.375rem] font-bold">{vi.auth.signIn}</h2>
+    <AuthShell ja={vi.app.welcomeJa} title={vi.app.welcome}>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[1.5rem] leading-tight font-bold">{vi.auth.signIn}</h2>
+        <p className="text-sm text-muted-foreground">{vi.auth.signInLead}</p>
+      </div>
       <LoginForm
         next={typeof next === 'string' ? next : undefined}
         notice={inactive ? vi.auth.accountInactive : undefined}

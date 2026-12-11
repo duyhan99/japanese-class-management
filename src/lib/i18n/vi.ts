@@ -12,6 +12,7 @@ export const vi = {
     logoAlt: 'Logo Study with Haku: chú mèo Haku ôm cuốn sách',
     tagline: 'Lịch học, lớp học và học phí — gọn trong một nơi.',
     welcomeJa: 'ようこそ',
+    welcome: 'Chào mừng bạn đến với Haku',
   },
   /**
    * Decorative Japanese words (design.md: eyebrows above titles, nav, greetings).
@@ -72,6 +73,7 @@ export const vi = {
     invalidInput: 'Vui lòng nhập email hợp lệ và mật khẩu.',
     accountInactive: 'Tài khoản đã bị khóa. Hãy liên hệ cô giáo.',
     forgotPassword: 'Quên mật khẩu? Hãy nhắn cô giáo để được đặt lại.',
+    signInLead: 'Để theo dõi lịch học & thông tin lớp',
   },
   changePassword: {
     title: 'Đặt mật khẩu mới',
