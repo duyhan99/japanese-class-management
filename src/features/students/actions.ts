@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 
 import { BAN_FOREVER } from '@/features/accounts/logic';
@@ -104,11 +104,22 @@ async function createStudentImpl(formData: FormData): Promise<StudentActionState
     redirect(`${LIST}/${studentId}`);
   }
 
-  const login = await provisionStudentLogin(supabase, {
-    studentId,
-    email: v.email,
-    fullName: v.fullName,
-  });
+  // The student row is already saved. If creating the login throws (for example the
+  // SUPABASE_SECRET_KEY secret is missing on the Worker), say so and link to the
+  // record instead of the generic error that hides the saved student.
+  let login: Awaited<ReturnType<typeof provisionStudentLogin>>;
+  try {
+    login = await provisionStudentLogin(supabase, {
+      studentId,
+      email: v.email,
+      fullName: v.fullName,
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.error(`[action:createStudent] account provisioning failed — ${reason}`);
+    login = { ok: false, reason: 'failed' };
+  }
   revalidatePath(LIST, 'layout');
   if (!login.ok) {
     return { ok: false, message: vi.students.form.createdAccountFailed(v.fullName), studentId };
