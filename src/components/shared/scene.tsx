@@ -76,23 +76,89 @@ export function BannerScene({ season = null }: { season?: Season }) {
       focusable="false"
       className={fill}
     >
-      <rect width="1080" height="230" fill="#8CCBEA" />
-      <circle cx="980" cy="52" r="30" fill="#FBE7A8" />
-      <g fill="#ffffff">
-        <circle cx="690" cy="58" r="20" />
-        <circle cx="718" cy="46" r="28" />
-        <circle cx="750" cy="60" r="18" />
-        <rect x="672" y="58" width="96" height="20" rx="10" />
+      <defs>
+        <linearGradient id="banner-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8CCBEA" />
+          <stop offset="1" stopColor="#DCF0F7" />
+        </linearGradient>
+      </defs>
+      <rect width="1080" height="230" fill="url(#banner-sky)" />
+      {/* Sun with a soft halo */}
+      <circle cx="690" cy="66" r="54" fill="#FFF3C9" opacity="0.55" />
+      <circle cx="690" cy="66" r="32" fill="#FBE7A8" />
+      {/* Clouds */}
+      <g fill="#ffffff" opacity="0.95">
+        <circle cx="560" cy="56" r="16" />
+        <circle cx="584" cy="44" r="24" />
+        <circle cx="612" cy="58" r="15" />
+        <rect x="544" y="56" width="82" height="17" rx="8.5" />
       </g>
-      <polygon points="560,190 720,40 880,190" fill="#7A97C2" />
-      <polygon points="684,74 720,40 756,74 742,70 730,82 718,70 706,84 694,72" fill="#ffffff" />
-      <path d="M440 190 Q620 150 820 175 T1080 165 V230 H440Z" fill="#8FC594" />
-      <path d="M0 205 Q400 180 700 200 T1080 196 V230 H0Z" fill="#5E9C4B" />
-      <rect x="948" y="120" width="16" height="86" rx="6" fill="#6B4A36" />
+      <g fill="#ffffff" opacity="0.8">
+        <circle cx="940" cy="30" r="12" />
+        <circle cx="958" cy="22" r="17" />
+        <circle cx="980" cy="32" r="11" />
+        <rect x="928" y="30" width="64" height="13" rx="6.5" />
+      </g>
+      {/* Mt. Fuji: two tones, snow cap with a jagged edge (shifted right so the peak stays
+          visible when the card crops the left of the scene) */}
+      <g transform="translate(80 0)">
+        <path d="M590 198 C660 152 730 72 770 34 C810 72 880 152 950 198 Z" fill="#7A97C2" />
+        <path
+          d="M770 34 C810 72 880 152 950 198 L806 198 C806 150 788 92 770 34 Z"
+          fill="#6A86B6"
+        />
+        <path
+          d="M741 68 C752 55 762 44 770 34 C778 44 788 55 800 70 L790 66 L782 80 L772 66 L762 82 L754 68 L747 76 Z"
+          fill="#ffffff"
+        />
+        <path d="M770 34 C778 44 788 55 800 70 L790 66 L782 80 L772 66 Z" fill="#DCE9F5" />
+      </g>
+      {/* Hills */}
+      <path d="M520 198 Q690 158 860 182 T1080 170 V230 H520Z" fill="#B5DDD0" />
+      <path d="M430 204 Q620 168 820 188 T1080 180 V230 H430Z" fill="#8FC594" />
+      <path d="M0 208 Q400 184 700 202 T1080 198 V230 H0Z" fill="#5E9C4B" />
+      {/* Small sakura tree in front of the mountain */}
+      <g transform="translate(70 0)">
+        <rect x="697" y="170" width="6" height="32" rx="3" fill="#6B4A36" />
+        <g fill="#F7BFCD">
+          <circle cx="700" cy="160" r="19" />
+          <circle cx="683" cy="171" r="14" />
+          <circle cx="718" cy="169" r="14" />
+        </g>
+        <circle cx="704" cy="153" r="10" fill="#FBD6DF" />
+      </g>
+      {/* Pine: leaning trunk and layered canopy */}
+      <path
+        d="M978 210 C968 176 988 150 980 112"
+        fill="none"
+        stroke="#6B4A36"
+        strokeWidth="10"
+        strokeLinecap="round"
+      />
+      <path
+        d="M981 140 C1002 136 1014 126 1022 112"
+        fill="none"
+        stroke="#6B4A36"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
       <g fill="#3F7F3A">
-        <circle cx="930" cy="110" r="34" />
-        <circle cx="972" cy="92" r="40" />
-        <circle cx="1004" cy="122" r="30" />
+        <ellipse cx="985" cy="86" rx="42" ry="16" />
+        <ellipse cx="946" cy="116" rx="38" ry="14" />
+        <ellipse cx="1024" cy="110" rx="32" ry="13" />
+      </g>
+      <g fill="#5FA04F">
+        <ellipse cx="988" cy="80" rx="30" ry="9" />
+        <ellipse cx="948" cy="110" rx="26" ry="7" />
+        <ellipse cx="1026" cy="104" rx="22" ry="6" />
+      </g>
+      {/* Blossoms on the grass */}
+      <g fill="#F7BFCD">
+        <circle cx="610" cy="214" r="3" />
+        <circle cx="648" cy="220" r="2.5" />
+        <circle cx="778" cy="218" r="3" />
+        <circle cx="860" cy="212" r="2.5" />
+        <circle cx="905" cy="220" r="3" />
       </g>
       {season ? (
         // Seasonal decoration (lib/season): petals or snow drifting down
