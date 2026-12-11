@@ -75,7 +75,7 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `ProgressBar` | Thanh SVG (đã thu / phải thu). |
 | `EmptyState` | Mochi + một câu + bước tiếp theo; bản `compact` và `mood="happy"`. |
 | `Field` / `FormMessage` / `PasswordInput` | Nhãn + gợi ý + lỗi gắn aria; hiện/ẩn mật khẩu. |
-| `Icon` | Icon nét 24×24, nét 2px: home, students, student, calendar, book, wallet, inbox, bell, pin, clock, plus, download, search, check, chevron*, menu, close, arrowLeft/Right, lock, key, logout, pencil, file, video, link, map, shield, users, info, trash, filter. |
+| `Icon` | Icon nét 24×24, nét 2px: home, students, student, calendar, book, wallet, inbox, bell, pin, clock, plus, download, upload, search, check, chevron*, menu, close, arrowLeft/Right, lock, key, logout, pencil, file, video, link, map, shield, users, info, trash, filter. |
 | `Mochi` / `Scene` / `BrandLogo` | Linh vật (biến thể vẫy tay, đang xem…), phong cảnh SVG, logo Haku. |
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
@@ -123,6 +123,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 |---|---|
 | `/t` Tổng quan | `PageHeader` + 2 nút (Lịch, Thêm học viên). **Banner động** (`GreetingBanner`): khung kính mờ trên cảnh của mùa hiện tại + Mochi; chào theo giờ, một câu về ngày (đang dạy, còn N buổi, cuối tuần, khuya…), một câu về việc đang chờ (yêu cầu vào lớp, học phí) và **một nút hành động** (Duyệt yêu cầu / Xem học phí / Mở lịch dạy / Tạo bài tập). Không liệt kê giờ hay lớp (thẻ Hôm nay đã có). 3 thẻ số liệu bấm được: học viên, lớp, **học phí tháng** (thanh `ProgressBar` đã thu/phải thu). Thẻ **hôm nay** (các buổi dạy, nút "Mở lịch"). Thẻ **cần làm** (yêu cầu vào lớp, học phí quá hạn, bài chờ chấm…, EmptyState vui khi hết). |
 | `/t/students` | Ô tìm kiếm + lọc trạng thái (form), nút "Thêm học viên", xuất CSV. Danh sách trong một thẻ: avatar, tên, lớp, huy hiệu trạng thái. EmptyState có Mochi. |
+| `/t/students/import` | Nhập học viên từ file CSV: tải file mẫu, chọn file, bảng xem trước (nhập được / bỏ qua / lỗi), nút nhập. Icon `upload`. |
 | `/t/students/new` | Form thêm học viên (`StudentForm`) cạnh khối Mochi hướng dẫn. |
 | `/t/students/[id]` | Thẻ đầu (avatar, tên, trạng thái); form sửa hồ sơ; **tài khoản đăng nhập** (cấp/đặt lại mật khẩu, khoá); lớp đang học; trạng thái hồ sơ (ngừng/học lại); vùng nguy hiểm **xoá dữ liệu cá nhân** (`EraseForm`, `details`). Ghi chú của cô chỉ cô thấy. |
 | `/t/classes` | Chip lọc trạng thái, nút "Tạo lớp", xuất CSV; lưới `ClassCard` (tên, cấp độ, sĩ số/sức chứa, lịch, huy hiệu: nháp/mở/đóng). |

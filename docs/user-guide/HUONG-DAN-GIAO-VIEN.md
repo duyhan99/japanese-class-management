@@ -76,6 +76,18 @@ Menu **Học viên** → **Thêm học viên**.
 - **Ghi chú của cô:** chỉ cô xem được, học viên không bao giờ thấy.
 - Có email thì đánh dấu **"Tạo tài khoản đăng nhập ngay"**.
 
+### Nhập nhiều học viên từ file
+
+Dùng khi có sẵn danh sách (Excel hoặc Google Sheets).
+
+1. Menu **Học viên** → **Nhập từ file** → **Tải file mẫu** (mở được bằng Excel).
+2. Điền mỗi học viên một dòng: **Họ tên** (bắt buộc), E-mail, Số điện thoại, Ngày sinh (ví dụ 25/03/2010), Ghi chú.
+3. Lưu thành **CSV UTF-8** (Excel: Lưu thành → "CSV UTF-8 (phân tách bằng dấu phẩy)"). Trang web **không đọc trực tiếp file .xlsx**.
+4. Chọn file. Trang web hiện bảng xem trước: dòng nào **nhập được**, dòng nào **bỏ qua** (e-mail đã có trong hệ thống hoặc bị trùng trong file), dòng nào **lỗi** kèm lý do. Chưa có gì được lưu ở bước này.
+5. Bấm **Nhập N học viên**. Các dòng hợp lệ được lưu cùng lúc; tối đa 200 dòng mỗi lần.
+
+Nhập xong, học viên chưa có tài khoản đăng nhập. Cấp tài khoản ở từng hồ sơ như bên dưới.
+
 ### Tài khoản đăng nhập của học viên
 
 - Khi tạo tài khoản, trang web hiện **mật khẩu tạm một lần duy nhất**. Cô chép lại và đưa trực tiếp cho học viên (gặp mặt hoặc nhắn riêng), rồi đóng thông báo.

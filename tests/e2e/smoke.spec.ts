@@ -164,6 +164,22 @@ test('the add-student form opens as a dialog and closes with Esc', async ({ page
   await expect(page.getByRole('heading', { level: 1, name: 'Thêm học viên' })).toBeVisible();
 });
 
+// CSV import (preview only: nothing is written, so the shared local database stays clean).
+test('the teacher previews a student CSV import', async ({ page }) => {
+  await signIn(page, TEACHER);
+  await expect(page).toHaveURL(/\/t$/);
+  await page.goto('/t/students/import');
+  await page.waitForLoadState('networkidle');
+  const csv = 'Họ tên,E-mail,Số điện thoại\nImport Preview,import.preview@example.com,0905123456\n';
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'hoc-vien.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf8'),
+  });
+  await expect(page.getByText('Import Preview')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Nhập 1 học viên/ })).toBeVisible();
+});
+
 test('inactive account cannot sign in', async ({ page }) => {
   await signIn(page, INACTIVE);
   await expect(alertWith(page, 'Tài khoản đã bị khóa')).toBeVisible();

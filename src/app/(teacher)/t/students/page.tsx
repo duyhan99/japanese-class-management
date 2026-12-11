@@ -32,6 +32,10 @@ export default async function StudentsPage({
         intro={s.intro}
         actions={
           <>
+            <Link href="/t/students/import" className={ui.btnSecondary}>
+              <Icon name="upload" size={18} />
+              {s.import.button}
+            </Link>
             <ExportLink href="/api/exports/students" />
             <Link href="/t/students/new" className={ui.btnPrimary}>
               <Icon name="plus" size={18} />
