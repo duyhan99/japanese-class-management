@@ -36,6 +36,7 @@ Quy tắc: không dùng màu một mình để truyền đạt trạng thái; hu
 
 ### Hình khối
 - Bo góc: control 12px, row 14px, **card 20px**, hero 24–26px, khung đăng nhập 24px, huy hiệu/chip dạng viên thuốc.
+- **Soft UI (12/12/2026):** bóng đổ nhiều lớp pha tím lavender thay cho bóng xám. `--shadow-soft` (thẻ), `--shadow-soft-sm` (nút phụ, nút icon, chip), `--shadow-btn` (nút chính: viền sáng bên trong + bóng tím), `--shadow-inset` (ô nhập, lõm nhẹ) cùng vòng sáng 4px khi focus; `--shadow-lift` khi rê chuột lên thẻ bấm được. Viền vẫn giữ để đủ độ tương phản; bóng chỉ thêm chiều sâu.
 - Bóng: `sticker` (viền trắng 3px + bóng 2px), `lift` (thẻ hover), `float` (panel nổi như chuông), `form` (thẻ đăng nhập).
 - Khoảng cách: thẻ `p-5` (mobile) / `p-6` (md), lưới thẻ `gap-4`, danh sách `gap-3`.
 
