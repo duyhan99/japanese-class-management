@@ -9,6 +9,7 @@ export const NOTIFICATION_KINDS = [
   'session_changed',
   'submission_new',
   'request_new',
+  'request_decided',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -91,6 +92,15 @@ export function notificationView(item: NotificationItem): NotificationView {
         detail: n.requestHint,
         href: '/t/requests',
       };
+    case 'request_decided': {
+      const cls = str(d, 'class_code');
+      const reason = str(d, 'reason');
+      return {
+        title: d.approved === true ? n.requestApproved(cls) : n.requestRejected(cls),
+        detail: d.approved === true ? n.requestApprovedHint : reason || null,
+        href: '/s/classes',
+      };
+    }
   }
 }
 

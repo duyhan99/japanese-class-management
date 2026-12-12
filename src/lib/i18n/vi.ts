@@ -704,6 +704,9 @@ export const vi = {
     submissionAgain: (student: string, title: string) => `${student} đã nộp lại bài ${title}`,
     requestNew: (student: string, cls: string) => `${student} xin vào lớp ${cls}`,
     requestHint: 'Mở Yêu cầu vào lớp để duyệt.',
+    requestApproved: (cls: string) => `Cô đã duyệt yêu cầu vào lớp ${cls}`,
+    requestApprovedHint: 'Bạn đã được thêm vào lớp.',
+    requestRejected: (cls: string) => `Cô đã từ chối yêu cầu vào lớp ${cls}`,
     unknown: 'Thông báo',
   },
   tuition: {
