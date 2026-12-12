@@ -231,12 +231,12 @@ Học viên chuyển khoản nhanh và đúng nội dung, cô đối chiếu d�
 
 1. Vào **Học phí** → mở mục **Tài khoản nhận học phí**.
 2. Chọn **Ngân hàng**, nhập **Số tài khoản** và **Tên chủ tài khoản** (gõ có dấu cũng được, trang web tự bỏ dấu và viết hoa) → **Lưu tài khoản**.
-3. Bấm **Xem mã QR thử** và quét bằng ứng dụng ngân hàng của cô để chắc chắn tên và số tài khoản đúng. Mã thử không có số tiền, cô **không cần chuyển**.
+3. Bấm **Xem thử QR** (cũng mở thành cửa sổ nhỏ) và quét bằng ứng dụng ngân hàng của cô để chắc chắn tên và số tài khoản đúng. Mã thử không có số tiền, cô **không cần chuyển**.
 
 **Thu học phí:**
 
 1. Ở khoản học phí chưa đóng, bấm **Mã QR**.
-2. Trang mã QR hiện số tiền và nội dung chuyển khoản, ví dụ `HP 12 2026 NGUYEN THI MAI`.
+2. Mã QR mở thành một cửa sổ nhỏ ngay trên trang Học phí (bấm **Đóng**, phím **Esc** hoặc bấm ra ngoài để đóng). Cửa sổ hiện số tiền và nội dung chuyển khoản, ví dụ `HP 12 2026 NGUYEN THI MAI`.
 3. Cho học viên quét ngay trên điện thoại của cô, hoặc bấm **Lưu ảnh** / **Gửi ảnh** rồi gửi qua Zalo. Ảnh có kèm số tiền, nội dung và số tài khoản.
 4. Học viên quét bằng ứng dụng ngân hàng: số tiền và nội dung được điền sẵn.
 5. Khi tiền về, cô vẫn bấm **Ghi nhận đã đóng** như thường lệ (hình thức "Chuyển khoản"). Trang web **không** tự biết tiền đã về.
