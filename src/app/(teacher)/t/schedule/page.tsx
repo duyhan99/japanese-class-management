@@ -5,105 +5,186 @@ import { Icon } from '@/components/shared/icon';
 import { Mochi } from '@/components/shared/mochi';
 import { PageHeader } from '@/components/shared/page-header';
 import { DialogButton } from '@/components/ui/dialog';
-import { classToneBg, classToneBlock, ui } from '@/components/ui/styles';
+import { classToneBg, ui } from '@/components/ui/styles';
 import { classTone, isLocalDate, type ClassStatus } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
+import { MonthGrid, WeekGrid } from '@/features/schedule/components/calendar-views';
 import { BulkCancelForm } from '@/features/schedule/components/bulk-cancel-form';
+import {
+  monthWeeks,
+  parseView,
+  shiftAnchor,
+  viewRange,
+  type CalendarView,
+} from '@/features/schedule/calendar';
 import { sessionState } from '@/features/schedule/logic';
-import { listSessions } from '@/features/schedule/queries';
+import { listSessions, type SessionItem } from '@/features/schedule/queries';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
 import {
   addLocalDays,
-  formatDateTime,
   formatLocalDate,
-  formatTime,
-  isoWeekday,
-  mondayOf,
   nowMs,
+  parseLocalDate,
   toLocalDate,
   todayLocalDate,
-  weekdayVi,
   zonedToInstant,
 } from '@/lib/time';
 
 const t = vi.schedule.teacher;
 const CANCELLABLE: readonly ClassStatus[] = ['draft', 'open', 'in_progress'];
 
-/** Every class's sessions for one week (Mon–Sun, business time zone), as a 7-day grid. */
+type Params = { view?: string; date?: string; week?: string; class?: string; cancelled?: string };
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/**
+ * Every class's sessions as a week with a time axis, or as a month
+ * (12-Dec-2026). The view, the day on screen and the filters live in the URL.
+ */
 export default async function SchedulePage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string | string[] }>;
+  searchParams: Promise<Record<keyof Params, string | string[] | undefined>>;
 }) {
-  const raw = (await searchParams).week;
-  const asked = Array.isArray(raw) ? raw[0] : raw;
+  const sp = await searchParams;
+  const view = parseView(first(sp.view));
   const today = todayLocalDate();
-  const thisMonday = mondayOf(today);
-  const monday = asked && isLocalDate(asked) ? mondayOf(asked) : thisMonday;
-  const sunday = addLocalDays(monday, 6);
+  const askedDate = first(sp.date) ?? first(sp.week);
+  const anchor = askedDate && isLocalDate(askedDate) ? askedDate : today;
+  const classFilter = first(sp.class) ?? '';
+  const hideCancelled = first(sp.cancelled) === 'hide';
   const now = nowMs();
+  const { from, to } = viewRange(view, anchor);
 
-  const [, sessions, classes] = await Promise.all([
+  const [, rawSessions, classes] = await Promise.all([
     requireRole('teacher'),
     listSessions(
-      zonedToInstant(monday, '00:00').toISOString(),
-      zonedToInstant(addLocalDays(monday, 7), '00:00').toISOString(),
+      zonedToInstant(from, '00:00').toISOString(),
+      zonedToInstant(addLocalDays(to, 1), '00:00').toISOString(),
     ),
     listClasses('current'),
   ]);
-  const days = Array.from({ length: 7 }, (_, i) => addLocalDays(monday, i));
-  const byDay = new Map<string, typeof sessions>();
+  const sessions = rawSessions.filter(
+    (s) =>
+      (!classFilter || s.classId === classFilter) &&
+      !(hideCancelled && sessionState(s, now) === 'cancelled'),
+  );
+  const byDay = new Map<string, SessionItem[]>();
   for (const s of sessions) {
     const d = toLocalDate(s.startAt);
     byDay.set(d, [...(byDay.get(d) ?? []), s]);
   }
-  const weekClasses = [...new Map(sessions.map((s) => [s.classId, s])).values()];
+  const legendClasses = [...new Map(sessions.map((s) => [s.classId, s])).values()];
+  const classOptions = [
+    ...new Map([
+      ...classes.map((c) => [c.id, `${c.code} · ${c.name}`] as const),
+      ...rawSessions.map((s) => [s.classId, `${s.classCode} · ${s.className}`] as const),
+    ]),
+  ];
+
+  const href = (o: { view?: CalendarView; date?: string } = {}) => {
+    const q = new URLSearchParams();
+    q.set('view', o.view ?? view);
+    q.set('date', o.date ?? anchor);
+    if (classFilter) q.set('class', classFilter);
+    if (hideCancelled) q.set('cancelled', 'hide');
+    return `/t/schedule?${q.toString()}`;
+  };
+  const { year, month } = parseLocalDate(anchor);
+  const title =
+    view === 'month'
+      ? t.monthTitle(month, year)
+      : t.weekRange(formatLocalDate(from).slice(0, 5), formatLocalDate(to));
+  const onToday =
+    view === 'week'
+      ? from === viewRange('week', today).from
+      : month === parseLocalDate(today).month && year === parseLocalDate(today).year;
 
   return (
     <>
-      <PageHeader
-        ja={vi.ja.schedule}
-        title={t.title}
-        intro={t.intro}
-        actions={
-          <nav
-            aria-label={t.week(formatLocalDate(monday), formatLocalDate(sunday))}
-            className="flex items-center gap-2"
-          >
+      <PageHeader ja={vi.ja.schedule} title={t.title} intro={t.intro} />
+
+      <section className={`${ui.card} flex flex-col gap-4 p-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label={title} className="flex flex-wrap items-center gap-2">
             <Link
-              href={`/t/schedule?week=${addLocalDays(monday, -7)}`}
-              aria-label={t.prev}
+              href={href({ date: shiftAnchor(view, anchor, -1) })}
+              aria-label={view === 'week' ? t.prevWeek : t.prevMonth}
               className={ui.btnIcon}
             >
               <Icon name="chevronLeft" />
             </Link>
-            <span className="min-w-44 text-center font-bold tabular-nums">
-              {formatLocalDate(monday).slice(0, 5)} – {formatLocalDate(sunday)}
-            </span>
             <Link
-              href={`/t/schedule?week=${addLocalDays(monday, 7)}`}
-              aria-label={t.next}
+              href={href({ date: shiftAnchor(view, anchor, 1) })}
+              aria-label={view === 'week' ? t.nextWeek : t.nextMonth}
               className={ui.btnIcon}
             >
               <Icon name="chevronRight" />
             </Link>
-            {monday === thisMonday ? null : (
-              <Link href="/t/schedule" className={ui.btnSoft}>
+            {onToday ? null : (
+              <Link href={href({ date: today })} className={ui.btnSoft}>
                 {t.thisWeek}
               </Link>
             )}
+            <h2 className="px-1 text-lg font-bold tabular-nums">{title}</h2>
           </nav>
-        }
-      />
+          <div
+            role="group"
+            aria-label={t.viewSwitch}
+            className="inline-flex rounded-full border border-input bg-background p-1"
+          >
+            {(['month', 'week'] as const).map((v) => (
+              <Link
+                key={v}
+                href={href({ view: v })}
+                aria-current={v === view ? 'page' : undefined}
+                className={`inline-flex h-9 min-w-20 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${
+                  v === view ? 'bg-primary text-primary-foreground' : 'text-foreground'
+                }`}
+              >
+                {v === 'week' ? t.viewWeek : t.viewMonth}
+              </Link>
+            ))}
+          </div>
+        </div>
 
-      <section
-        aria-label={t.week(formatLocalDate(monday), formatLocalDate(sunday))}
-        className={`${ui.card} flex flex-col gap-3 p-4`}
-      >
-        {weekClasses.length ? (
+        <form action="/t/schedule" className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="view" value={view} />
+          <input type="hidden" name="date" value={anchor} />
+          <label className={`${ui.label} min-w-48 flex-1`}>
+            {t.filterClass}
+            <select name="class" defaultValue={classFilter} className={ui.input}>
+              <option value="">{t.allClasses}</option>
+              {classOptions.map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              name="cancelled"
+              value="hide"
+              defaultChecked={hideCancelled}
+              className="size-5 accent-[var(--primary)]"
+            />
+            {t.hideCancelled}
+          </label>
+          <button type="submit" className={ui.btnSecondary}>
+            {t.apply}
+          </button>
+          {classFilter || hideCancelled ? (
+            <Link href={`/t/schedule?view=${view}&date=${anchor}`} className={ui.btnSoft}>
+              {t.clear}
+            </Link>
+          ) : null}
+        </form>
+
+        {legendClasses.length ? (
           <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
-            {weekClasses.map((s) => (
+            {legendClasses.map((s) => (
               <li key={s.classId} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
@@ -119,97 +200,33 @@ export default async function SchedulePage({
               />
               {t.legendCancelled}
             </li>
+            {sessions.some((s) => s.originalStartAt) ? (
+              <li className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true">↻</span>
+                {t.legendMoved}
+              </li>
+            ) : null}
           </ul>
         ) : null}
         {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
-        {/* relative: the sr-only day labels are absolutely positioned and would
-            otherwise escape this scroll box and widen the whole page on phones. */}
-        <div className="relative overflow-x-auto">
-          <ol className="grid min-w-[860px] grid-cols-7 gap-2">
-            {days.map((day) => {
-              const list = byDay.get(day) ?? [];
-              const isToday = day === today;
-              return (
-                <li key={day} className="flex flex-col gap-2">
-                  {/* Same two lines on every day: "today" is the highlight (and
-                      read out to screen readers), never an extra line that would
-                      push this column below the others. */}
-                  <h2
-                    className={`flex h-14 flex-col items-center justify-center rounded-control text-center text-[13px] leading-tight ${
-                      isToday ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
-                    }`}
-                  >
-                    <span className="sr-only">
-                      {weekdayVi(day)}, {formatLocalDate(day)}
-                      {isToday ? `, ${t.today}` : ''}
-                    </span>
-                    <b
-                      aria-hidden="true"
-                      className={`text-[15px] ${isToday ? '' : 'text-foreground'}`}
-                    >
-                      {vi.schedule.weekdaysShort[isoWeekday(day)]}
-                    </b>
-                    <span aria-hidden="true" className="tabular-nums">
-                      {formatLocalDate(day).slice(0, 5)}
-                    </span>
-                  </h2>
-                  <ul
-                    className={`flex min-h-72 flex-col gap-1.5 rounded-row bg-background p-1.5 ${
-                      isToday ? 'ring-2 ring-brand ring-inset' : ''
-                    }`}
-                  >
-                    {list.length === 0 ? (
-                      <li className="sr-only">{t.noSessionDay}</li>
-                    ) : (
-                      list.map((s) => {
-                        const state = sessionState(s, now);
-                        const cancelled = state === 'cancelled';
-                        return (
-                          <li key={s.id}>
-                            <Link
-                              href={`/t/classes/${s.classId}`}
-                              className={`flex flex-col gap-0.5 rounded-control p-2.5 text-[13px] no-underline ${
-                                cancelled
-                                  ? 'border border-dashed border-neutral bg-card text-neutral'
-                                  : classToneBlock[classTone(s.classCode)]
-                              }`}
-                            >
-                              <b className={cancelled ? 'line-through' : ''}>
-                                {formatTime(s.startAt)}–{formatTime(s.endAt)}
-                              </b>
-                              <span>{s.className}</span>
-                              {cancelled ? (
-                                <span className="text-xs">
-                                  {s.cancelReason
-                                    ? vi.schedule.cancelledBecause(s.cancelReason)
-                                    : vi.schedule.state.cancelled}
-                                </span>
-                              ) : (
-                                <span className="text-xs">
-                                  {[
-                                    s.topic,
-                                    state === 'done' ? `✓ ${vi.schedule.state.done}` : null,
-                                    s.originalStartAt
-                                      ? vi.schedule.rescheduledFrom(
-                                          formatDateTime(s.originalStartAt),
-                                        )
-                                      : null,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' · ') || s.locationName}
-                                </span>
-                              )}
-                            </Link>
-                          </li>
-                        );
-                      })
-                    )}
-                  </ul>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+
+        {view === 'week' ? (
+          <WeekGrid
+            days={Array.from({ length: 7 }, (_, i) => addLocalDays(from, i))}
+            byDay={byDay}
+            today={today}
+            now={now}
+          />
+        ) : (
+          <MonthGrid
+            weeks={monthWeeks(anchor)}
+            month={month}
+            byDay={byDay}
+            today={today}
+            now={now}
+            weekHref={(date) => href({ view: 'week', date })}
+          />
+        )}
       </section>
 
       <aside className={`${ui.cardTip} flex items-center gap-4 p-4 md:px-6`}>

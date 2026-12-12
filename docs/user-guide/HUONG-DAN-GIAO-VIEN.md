@@ -171,7 +171,14 @@ Trang lớp nhắc cô khi lớp có khung giờ nhưng chưa có buổi học n
 
 ### Sửa từng buổi
 
-Menu **Lịch dạy** hiện mọi buổi trong tuần. Ở mỗi buổi:
+Menu **Lịch dạy** có hai kiểu xem, chuyển bằng nút **Tháng / Tuần**:
+
+- **Tuần:** cột giờ nằm bên trái (từ 07:00 đến 22:00, tự mở rộng nếu có buổi ngoài khoảng đó). Mỗi buổi là một khối đúng giờ và đúng độ dài, tô màu theo lớp. Dưới tên thứ là số buổi và số giờ dạy trong ngày. Đường đỏ trong cột hôm nay là giờ hiện tại. Trên điện thoại cô vuốt ngang để xem hết tuần.
+- **Tháng:** mỗi ngày hiện tối đa 3 buổi (giờ và tên lớp), còn lại hiện "+N nữa". Bấm số ngày để mở tuần chứa ngày đó.
+- Mũi tên đổi tuần hoặc tháng, nút **Hôm nay** quay về hiện tại.
+- **Lọc:** chọn một lớp, hoặc tích **Ẩn buổi đã huỷ** rồi bấm **Lọc**. Buổi huỷ có viền đứt và chữ gạch ngang, buổi đổi giờ có dấu ↻.
+
+Bấm vào một buổi để mở lớp và sửa. Ở mỗi buổi:
 
 - **Sửa / đổi giờ:** đổi ngày, giờ, địa điểm, ghi nội dung buổi học (ví dụ "Bài 5"; học viên thấy được). Học viên thấy thêm dòng "Đổi từ …".
 - **Huỷ buổi:** ghi lý do (ví dụ "cô bận"). Học viên thấy buổi bị huỷ kèm lý do.

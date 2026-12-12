@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Calendar week grid: blocks sit on rows/columns picked at render time (no inline styles under the CSP). */
+@source inline("{row-start-,row-span-}{1..100}");
+@source inline("col-start-{2..8}");
+
 /*
  * Design tokens — "Aqua Splash" identity (UI mockup canvas, 05-Dec-2026),
  * recoloured to sea blue on 10-Dec-2026 and to periwinkle/lavender on
@@ -535,5 +539,13 @@
     details::details-content {
       transition: none;
     }
+  }
+}
+
+@layer components {
+  /* Hour lines of the week grid: one line per 56px (4 rows of 14px). */
+  .cal-lines {
+    background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 100% 56px;
   }
 }
