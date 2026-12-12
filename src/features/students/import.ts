@@ -11,12 +11,18 @@ import { foldForSearch } from './logic';
 export const IMPORT_MAX_ROWS = 200;
 export const IMPORT_MAX_BYTES = 200_000;
 
-/** RFC 4180 reader: quotes, "" escapes, CRLF/LF, a BOM, `,` or `;` as the separator. */
+/** RFC 4180 reader: quotes, "" escapes, CRLF/LF, a BOM, `,` `;` or a tab (pasted cells) as the separator. */
 export function parseCsv(input: string): string[][] {
   const text = input.replace(/^﻿/, '');
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const count = (ch: string) => firstLine.split(ch).length - 1;
+  // Cells copied from Excel / Google Sheets arrive tab-separated.
   const delimiter =
-    (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
+    count('\t') > 0 && count('\t') >= Math.max(count(';'), count(','))
+      ? '\t'
+      : count(';') > count(',')
+        ? ';'
+        : ',';
 
   const rows: string[][] = [];
   let row: string[] = [];
@@ -51,9 +57,7 @@ export function parseCsv(input: string): string[][] {
   return rows;
 }
 
-type Field = 'fullName' | 'email' | 'phone' | 'dateOfBirth' | 'notes';
-
-const HEADER_ALIASES: Record<Field, readonly string[]> = {
+const HEADER_ALIASES: Record<ImportField, readonly string[]> = {
   fullName: ['ho ten', 'ho va ten', 'ten', 'ten hoc vien', 'hoc vien', 'name', 'full name'],
   email: ['e-mail', 'email', 'thu dien tu'],
   phone: ['so dien thoai', 'dien thoai', 'sdt', 'phone'],
@@ -79,25 +83,58 @@ export function toIsoDate(input: string): string {
   return m ? `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}` : input.trim();
 }
 
-export function mapImportRows(
+export const IMPORT_FIELDS = ['fullName', 'email', 'phone', 'dateOfBirth', 'notes'] as const;
+export type ImportField = (typeof IMPORT_FIELDS)[number];
+/** What a column of the file holds: a student field, or nothing we import. */
+export type ColumnChoice = ImportField | 'skip';
+
+const fieldOfHeader = (header: string): ImportField | null => {
+  const key = foldForSearch(header);
+  return IMPORT_FIELDS.find((f) => HEADER_ALIASES[f].includes(key)) ?? null;
+};
+
+/** True when the first row names at least one known column (so it is a header, not data). */
+export function looksLikeHeader(firstRow: readonly string[] | undefined): boolean {
+  return (firstRow ?? []).some((h) => fieldOfHeader(h) !== null);
+}
+
+/**
+ * Guesses what each column holds from its header (the first column that
+ * matches a field wins; the rest are skipped). The teacher can change it.
+ */
+export function detectMapping(header: readonly string[]): ColumnChoice[] {
+  const used = new Set<ImportField>();
+  return header.map((h) => {
+    const f = fieldOfHeader(h);
+    if (!f || used.has(f)) return 'skip';
+    used.add(f);
+    return f;
+  });
+}
+
+/** The widest row, so a ragged paste still gets a choice for every column. */
+export function columnCount(table: readonly (readonly string[])[]): number {
+  return table.reduce((n, r) => Math.max(n, r.length), 0);
+}
+
+export function mapImportRowsWith(
   table: readonly (readonly string[])[],
+  mapping: readonly ColumnChoice[],
+  hasHeader: boolean,
 ): { rows: RawImportRow[] } | { problem: TableProblem } {
-  const [header, ...body] = table;
-  if (!header) return { problem: 'empty' };
-  const columns = new Map<Field, number>();
-  header.forEach((h, i) => {
-    const key = foldForSearch(h);
-    for (const field of Object.keys(HEADER_ALIASES) as Field[]) {
-      if (!columns.has(field) && HEADER_ALIASES[field].includes(key)) columns.set(field, i);
-    }
+  const body = hasHeader ? table.slice(1) : table;
+  if (table.length === 0) return { problem: 'empty' };
+  const columns = new Map<ImportField, number>();
+  mapping.forEach((choice, i) => {
+    if (choice !== 'skip' && !columns.has(choice)) columns.set(choice, i);
   });
   if (!columns.has('fullName')) return { problem: 'noNameColumn' };
 
   const rows: RawImportRow[] = [];
   body.forEach((cells, index) => {
-    const get = (f: Field) => (cells[columns.get(f) ?? -1] ?? '').trim();
+    const get = (f: ImportField) => (cells[columns.get(f) ?? -1] ?? '').trim();
     const row = {
-      line: index + 2,
+      line: index + (hasHeader ? 2 : 1),
       fullName: get('fullName'),
       email: get('email'),
       phone: get('phone'),
@@ -109,6 +146,15 @@ export function mapImportRows(
   if (rows.length === 0) return { problem: 'empty' };
   if (rows.length > IMPORT_MAX_ROWS) return { problem: 'tooMany' };
   return { rows };
+}
+
+/** Header row mapped by name (the template / "Tải CSV" format). */
+export function mapImportRows(
+  table: readonly (readonly string[])[],
+): { rows: RawImportRow[] } | { problem: TableProblem } {
+  const [header] = table;
+  if (!header) return { problem: 'empty' };
+  return mapImportRowsWith(table, detectMapping(header), true);
 }
 
 export type ImportStatus = 'ok' | 'exists' | 'duplicate' | 'error';

@@ -3,8 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   IMPORT_MAX_ROWS,
   classifyImport,
+  columnCount,
+  detectMapping,
   importCounts,
+  looksLikeHeader,
   mapImportRows,
+  mapImportRowsWith,
   parseCsv,
   toIsoDate,
 } from '@/features/students/import';
@@ -134,5 +138,53 @@ describe('classifyImport', () => {
     );
     expect(rows.map((r) => r.status)).toEqual(['ok', 'duplicate', 'exists', 'ok', 'ok']);
     expect(importCounts(rows)).toEqual({ ok: 3, exists: 1, duplicate: 1, error: 0 });
+  });
+});
+
+describe('wizard helpers', () => {
+  it('reads cells pasted from Excel / Google Sheets (tab separated)', () => {
+    expect(parseCsv('Họ tên\tE-mail\nMai\tmai@example.com\n')).toEqual([
+      ['Họ tên', 'E-mail'],
+      ['Mai', 'mai@example.com'],
+    ]);
+  });
+
+  it('guesses each column from its header, one column per field', () => {
+    expect(detectMapping(['STT', 'Họ và tên', 'Email', 'Điện thoại', 'Email 2'])).toEqual([
+      'skip',
+      'fullName',
+      'email',
+      'phone',
+      'skip',
+    ]);
+  });
+
+  it('tells a header row from data', () => {
+    expect(looksLikeHeader(['Họ tên', 'E-mail'])).toBe(true);
+    expect(looksLikeHeader(['Nguyễn Thị Mai', 'mai@example.com'])).toBe(false);
+    expect(looksLikeHeader(undefined)).toBe(false);
+  });
+
+  it('maps by the chosen columns, with or without a header', () => {
+    const table = [
+      ['Nguyễn Thị Mai', '0905 123 456'],
+      ['Lê Văn Bình', ''],
+    ];
+    const r = mapImportRowsWith(table, ['fullName', 'phone'], false);
+    expect('rows' in r && r.rows.map((x) => [x.line, x.fullName, x.phone])).toEqual([
+      [1, 'Nguyễn Thị Mai', '0905 123 456'],
+      [2, 'Lê Văn Bình', ''],
+    ]);
+    const withHeader = mapImportRowsWith([['a', 'b'], ...table], ['fullName', 'phone'], true);
+    expect('rows' in withHeader && withHeader.rows[0]?.line).toBe(2);
+  });
+
+  it('needs a name column, and says so', () => {
+    expect(mapImportRowsWith([['x']], ['skip'], false)).toEqual({ problem: 'noNameColumn' });
+    expect(mapImportRowsWith([], ['fullName'], false)).toEqual({ problem: 'empty' });
+  });
+
+  it('counts the widest row for a ragged paste', () => {
+    expect(columnCount([['a'], ['a', 'b', 'c'], ['a', 'b']])).toBe(3);
   });
 });

@@ -78,15 +78,17 @@ Menu **Học viên** → **Thêm học viên**.
 
 ### Nhập nhiều học viên từ file
 
-Dùng khi có sẵn danh sách (Excel hoặc Google Sheets).
+Dùng khi có sẵn danh sách (Excel hoặc Google Sheets). Menu **Học viên** → **Nhập từ file**. Có bốn bước, và **chưa có gì được lưu cho tới khi cô bấm Nhập** ở bước 3.
 
-1. Menu **Học viên** → **Nhập từ file** → **Tải file mẫu** (mở được bằng Excel).
-2. Điền mỗi học viên một dòng: **Họ tên** (bắt buộc), E-mail, Số điện thoại, Ngày sinh (ví dụ 25/03/2010), Ghi chú.
-3. Lưu thành **CSV UTF-8** (Excel: Lưu thành → "CSV UTF-8 (phân tách bằng dấu phẩy)"). Trang web **không đọc trực tiếp file .xlsx**.
-4. Chọn file. Trang web hiện bảng xem trước: dòng nào **nhập được**, dòng nào **bỏ qua** (e-mail đã có trong hệ thống hoặc bị trùng trong file), dòng nào **lỗi** kèm lý do. Chưa có gì được lưu ở bước này.
-5. Bấm **Nhập N học viên**. Các dòng hợp lệ được lưu cùng lúc; tối đa 200 dòng mỗi lần.
+1. **File và điểm đến**
+   - Mục **Vào đâu**: để "Danh sách học viên, chưa vào lớp", hoặc chọn một lớp đang mở để học viên nhập xong được xếp luôn vào lớp đó (giống thêm học viên vào lớp trực tiếp). Lớp hết chỗ thì không nhập được: cô bớt dòng, chọn lớp khác hoặc nâng sĩ số của lớp.
+   - Cách nhanh nhất từ Excel: **chọn các ô, bấm Copy, rồi dán (Ctrl+V) vào ô "Copy dữ liệu từ Excel hoặc Google Sheets"** và bấm **Đọc dữ liệu**. Không cần lưu file.
+   - Hoặc **kéo thả file .csv** vào khung (Excel: Lưu thành "CSV UTF-8"). Trang web **không đọc trực tiếp file .xlsx**. Nút **Tải file mẫu** cho file có sẵn các cột.
+2. **Ghép cột:** trang web tự đoán mỗi cột là gì (Họ tên, E-mail, Số điện thoại, Ngày sinh, Ghi chú) và hiện vài dòng ví dụ. Cô sửa nếu đoán sai, hoặc chọn "Bỏ qua cột này". Dòng đầu không phải tiêu đề thì bỏ tích ô "Dòng đầu là tiêu đề". Chỉ cần có một cột Họ tên.
+3. **Dòng cần xem:** bảng cho biết dòng nào **nhập được**, dòng nào **bỏ qua** (e-mail đã có hoặc bị trùng trong file), dòng nào **lỗi** kèm lý do (ví dụ ngày sinh không hợp lệ). Bấm **Nhập N học viên** để lưu. Tối đa 200 dòng mỗi lần; các dòng hợp lệ được lưu cùng lúc.
+4. **Đã nhập:** thông báo kết quả, kèm nút xem danh sách hoặc nhập thêm.
 
-Nhập xong, học viên chưa có tài khoản đăng nhập. Cấp tài khoản ở từng hồ sơ như bên dưới.
+Nhập xong, học viên chưa có tài khoản đăng nhập. Cô cấp tài khoản ở từng hồ sơ như bên dưới.
 
 ### Tài khoản đăng nhập của học viên
 
