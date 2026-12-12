@@ -93,6 +93,19 @@ describe('notificationView', () => {
     expect(r.href).toBe('/t/requests');
   });
 
+  it('tells a student the request was decided', () => {
+    const ok = notificationView(item('request_decided', { class_code: 'N5-01', approved: true }));
+    expect(ok.title).toBe('Cô đã duyệt yêu cầu vào lớp N5-01');
+    expect(ok.detail).toBe('Bạn đã được thêm vào lớp.');
+    expect(ok.href).toBe('/s/classes');
+    const no = notificationView(
+      item('request_decided', { class_code: 'N5-01', approved: false, reason: 'Lớp đã đủ' }),
+    );
+    expect(no.title).toBe('Cô đã từ chối yêu cầu vào lớp N5-01');
+    expect(no.detail).toBe('Lớp đã đủ');
+    expect(notificationView(item('request_decided', { approved: false })).detail).toBeNull();
+  });
+
   it('survives missing fields', () => {
     expect(notificationView(item('request_new', {})).title).toBe(' xin vào lớp ');
   });

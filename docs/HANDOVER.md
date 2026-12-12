@@ -19,7 +19,7 @@ One teacher (Huế), fewer than 50 students, two roles. The UI is in Vietnamese 
 | Online lesson, materials | Meeting link per class (OD-39); materials per class with direct upload to private Storage (OD-40). | "Vào lớp online" shortly before a session; downloads materials of their classes. |
 | Assignments and grading | Create (one assignment per class, several classes at once), exercise files and links, source and tags, filters, delete drafts; grade 0..max with feedback, "Chấm xong" releases, "Cho nộp lại" (OD-11). | Submits files, sees the score and feedback only after release. |
 | Bank QR | Enter the account once; a VietQR with amount and note for each unpaid tuition; show it or save the image (OD-41). | None (teacher only). |
-| Notifications | Bell with a dropdown of the latest 8: new submission, new enrollment request (OD-42, OD-43). | Bell: new assignment, due soon, session cancelled or moved. |
+| Notifications | Bell with a dropdown of the latest 8: new submission, new enrollment request (OD-42, OD-43). | Bell: new assignment, due soon, session cancelled or moved, request approved or rejected. |
 | Avatars | Sets her own avatar (OD-45). | Sets own name and avatar (OD-31). |
 
 Not included, by decision:

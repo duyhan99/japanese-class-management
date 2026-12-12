@@ -233,7 +233,8 @@ These items have not been fully specified and should be reviewed during Phase 0.
 
 - **Students:** new assignment published for their class; assignment due soon (not yet submitted); lesson session cancelled or moved (date or time).
 - **Teacher:** new submission; new enrollment request.
-- Nothing else (no materials, grades, tuition or request outcomes for now).
+- Nothing else (no materials, grades or tuition).
+- **Amended 12 December 2026 (owner):** a sixth event, to the student: the Teacher **approved or rejected** their enrollment request (class code, outcome and the reason, which a rejected student already reads on the class card). A student without an active login gets nothing. Migration `20261224000000_notify_request_decided.sql`.
 
 ### OD-44 — App Identity: Lavender Palette, Seasonal Banner
 

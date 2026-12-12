@@ -69,7 +69,7 @@ Thêm vài điều cần biết:
 ## 6. Thông báo
 
 - Biểu tượng **chuông** cạnh ảnh đại diện hiện số thông báo chưa đọc.
-- Bạn được báo khi cô giao **bài tập mới**, khi bài **sắp đến hạn nộp** mà bạn chưa nộp, và khi **buổi học bị huỷ hoặc đổi giờ**.
+- Bạn được báo khi cô giao **bài tập mới**, khi bài **sắp đến hạn nộp** mà bạn chưa nộp, khi **buổi học bị huỷ hoặc đổi giờ**, và khi cô **duyệt hoặc từ chối yêu cầu vào lớp** của bạn (có kèm lý do nếu cô ghi). Bấm thông báo này để mở trang Lớp học.
 - Bấm chuông: một khung nhỏ mở ra với các thông báo mới nhất. Bấm vào một thông báo để mở bài tập hoặc lịch học; bấm **Xem tất cả** để mở trang Thông báo đầy đủ. Mở khung là các thông báo được đánh dấu đã đọc.
 - Thông báo chỉ hiện khi bạn mở trang web (không gửi tin nhắn điện thoại), nên hãy mở trang web thường xuyên.
 
