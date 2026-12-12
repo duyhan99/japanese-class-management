@@ -176,6 +176,11 @@ test('the teacher previews a student CSV import', async ({ page }) => {
     mimeType: 'text/csv',
     buffer: Buffer.from(csv, 'utf8'),
   });
+  // Step 2: the columns are guessed; step 3 shows the rows.
+  await expect(
+    page.getByRole('heading', { name: 'Mỗi cột trong file là thông tin gì?' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await expect(page.getByText('Import Preview')).toBeVisible();
   await expect(page.getByRole('button', { name: /Nhập 1 học viên/ })).toBeVisible();
 });
