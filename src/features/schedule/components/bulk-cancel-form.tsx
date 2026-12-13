@@ -4,6 +4,7 @@ import { useActionState, useId } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -48,12 +49,10 @@ export function BulkCancelForm({
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field idPrefix={uid} name="from" label={t.from} error={err.from}>
-          {(a) => (
-            <input {...a} type="date" defaultValue={val('from', today)} className={ui.input} />
-          )}
+          {(a) => <DateInput {...a} defaultValue={val('from', today)} className={ui.input} />}
         </Field>
         <Field idPrefix={uid} name="to" label={t.to} error={err.to}>
-          {(a) => <input {...a} type="date" defaultValue={val('to', today)} className={ui.input} />}
+          {(a) => <DateInput {...a} defaultValue={val('to', today)} className={ui.input} />}
         </Field>
       </div>
       <Field idPrefix={uid} name="reason" label={t.reason} error={err.reason}>

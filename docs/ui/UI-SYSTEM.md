@@ -81,6 +81,14 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
 
+### Chọn ngày và giờ (`DateInput`, `TimeInput`)
+
+- Thay cho ô ngày/giờ gốc của trình duyệt (13/12/2026), dùng ở mọi form có ngày hoặc giờ. Cùng props như `<input>` (`id`, `name`, `aria-*`, `defaultValue`, `min`, `max`, `step`) và một ô ẩn gửi `yyyy-MM-dd` / `HH:mm`, nên server action không đổi.
+- Bấm ô mở **tấm chọn** (`<dialog>` gốc): trên điện thoại là bottom sheet có thanh kéo, từ `sm` trở lên là thẻ nhỏ ở giữa. Dùng chung nhịp 150–250 ms với hộp thoại; Esc chỉ đóng tấm chọn, không đóng hộp thoại chứa nó.
+- **Ngày:** tiêu đề "Tháng M năm Y" giữa hai nút tròn trước/sau, hàng T2…CN, lưới ngày 48 px; hôm nay có viền và nhãn "Hôm nay", ngày đã chọn là khối tím có bóng; ngày ngoài `min`/`max` bị mờ và không chọn được. Bàn phím: mũi tên đổi ngày, PageUp/PageDown đổi tháng. Nút **Xong** (và **Xoá** nếu ô không bắt buộc).
+- **Giờ:** lưới 24 giờ và lưới phút (bước theo `step`, mặc định 5 phút), phút chỉ chọn được sau khi chọn giờ.
+- Lịch dạy, ngày sinh, hạn nộp, ngày đóng học phí… đều dùng bộ này. Chỗ còn `type="month"` (nếu có) chưa đổi.
+
 ### Hộp thoại (modal)
 
 - Thành phần `Dialog` / `DialogButton` (`src/components/ui/dialog.tsx`) dùng thẻ `<dialog>` của trình duyệt (tự giữ focus, Esc, khoá nền).

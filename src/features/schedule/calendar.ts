@@ -3,7 +3,8 @@
  * Pure helpers. Sessions never cross midnight and never overlap (OD-33), so a
  * session is a block at a row (15 minutes per row) of its day's column.
  */
-import { addLocalDays, mondayOf, parseLocalDate, type LocalDate } from '@/lib/time';
+import { monthWeeks, shiftMonth } from '@/lib/calendar-grid';
+import { addLocalDays, mondayOf, type LocalDate } from '@/lib/time';
 
 export const CALENDAR_VIEWS = ['week', 'month'] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
@@ -41,26 +42,12 @@ export function rowSpan(startMin: number, endMin: number): number {
   return Math.max(2, Math.ceil((endMin - startMin) / ROW_MINUTES));
 }
 
-/** The weeks (Monday first) that cover the month of `anchor`. */
-export function monthWeeks(anchor: LocalDate): LocalDate[][] {
-  const { year, month } = parseLocalDate(anchor);
-  const first = `${year}-${String(month).padStart(2, '0')}-01`;
-  const next =
-    month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
-  const last = addLocalDays(next, -1);
-  const weeks: LocalDate[][] = [];
-  for (let monday = mondayOf(first); monday <= last; monday = addLocalDays(monday, 7)) {
-    weeks.push(Array.from({ length: 7 }, (_, i) => addLocalDays(monday, i)));
-  }
-  return weeks;
-}
+export { monthWeeks } from '@/lib/calendar-grid';
 
 /** Previous / next page: a week, or the first day of the neighbouring month. */
 export function shiftAnchor(view: CalendarView, anchor: LocalDate, direction: -1 | 1): LocalDate {
   if (view === 'week') return addLocalDays(mondayOf(anchor), direction * 7);
-  const { year, month } = parseLocalDate(anchor);
-  const index = year * 12 + (month - 1) + direction;
-  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}-01`;
+  return shiftMonth(anchor, direction);
 }
 
 /** First and last day on screen for a view (the month view includes the spill-over days). */

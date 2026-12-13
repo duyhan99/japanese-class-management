@@ -4,6 +4,7 @@ import { useActionState, useId } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput, TimeInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -43,9 +44,8 @@ export function AddSlotForm({
         </Field>
         <Field idPrefix={uid} name="startTime" label={t.startTime} error={err.startTime}>
           {(a) => (
-            <input
+            <TimeInput
               {...a}
-              type="time"
               step={300}
               defaultValue={val('startTime', '18:00')}
               className={ui.input}
@@ -54,9 +54,8 @@ export function AddSlotForm({
         </Field>
         <Field idPrefix={uid} name="endTime" label={t.endTime} error={err.endTime}>
           {(a) => (
-            <input
+            <TimeInput
               {...a}
-              type="time"
               step={300}
               defaultValue={val('endTime', '19:30')}
               className={ui.input}
@@ -88,12 +87,7 @@ export function AddSlotForm({
           error={err.effectiveFrom}
         >
           {(a) => (
-            <input
-              {...a}
-              type="date"
-              defaultValue={val('effectiveFrom', today)}
-              className={ui.input}
-            />
+            <DateInput {...a} defaultValue={val('effectiveFrom', today)} className={ui.input} />
           )}
         </Field>
         <Field
@@ -102,9 +96,7 @@ export function AddSlotForm({
           hint={t.effectiveToHint}
           error={err.effectiveTo}
         >
-          {(a) => (
-            <input {...a} type="date" defaultValue={val('effectiveTo')} className={ui.input} />
-          )}
+          {(a) => <DateInput {...a} defaultValue={val('effectiveTo')} className={ui.input} />}
         </Field>
       </div>
       <button type="submit" disabled={pending} className={`${ui.btnPrimary} self-start`}>
