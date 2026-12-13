@@ -216,6 +216,7 @@ export default async function SchedulePage({
             byDay={byDay}
             today={today}
             now={now}
+            sessionHref={(s) => `/t/classes/${s.classId}`}
           />
         ) : (
           <MonthGrid
@@ -225,6 +226,7 @@ export default async function SchedulePage({
             today={today}
             now={now}
             weekHref={(date) => href({ view: 'week', date })}
+            sessionHref={(s) => `/t/classes/${s.classId}`}
           />
         )}
       </section>

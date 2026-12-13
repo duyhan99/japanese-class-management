@@ -1424,6 +1424,13 @@ export const vi = {
       tz: 'Giờ theo giờ Việt Nam.',
       map: 'Xem bản đồ',
       online: 'Link học online',
+      viewSwitch: 'Cách xem lịch',
+      viewList: 'Danh sách',
+      viewWeek: 'Tuần',
+      viewMonth: 'Tháng',
+      weekEmpty: 'Tuần này bạn không có buổi học nào.',
+      monthEmpty: 'Tháng này bạn không có buổi học nào.',
+      detail: 'Chi tiết các buổi học',
     },
     materials: {
       title: 'Tài liệu',
