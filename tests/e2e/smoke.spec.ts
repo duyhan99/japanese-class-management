@@ -156,6 +156,33 @@ test('signing out from the avatar menu returns to sign-in', async ({ page }) => 
 
 // "Add" forms open as a dialog over the list (intercepting route, @modal slot); the
 // URL still works as a full page.
+// 13-Dec-2026: light / dark / follow the device, remembered in a cookie the layout reads.
+test('the avatar menu switches to dark mode and it survives a reload', async ({ page }) => {
+  await signIn(page, STUDENT);
+  await expect(page).toHaveURL(/\/s$/);
+  await page.waitForLoadState('networkidle');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-theme', /.+/);
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Tối' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('menuitemradio', { name: 'Tối' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+    'rgb(15, 17, 24)',
+  );
+  // Back to "Tự động": the attribute and the cookie go away.
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Tự động' }).click();
+  await expect(html).not.toHaveAttribute('data-theme', /.+/);
+});
+
 test('the add-student form opens as a dialog and closes with Esc', async ({ page }) => {
   await signIn(page, TEACHER);
   await expect(page).toHaveURL(/\/t$/);

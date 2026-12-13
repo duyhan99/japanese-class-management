@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { signOut } from '@/features/auth/actions';
 import { CHANGE_PASSWORD_PATH } from '@/features/auth/logic';
 import { vi } from '@/lib/i18n/vi';
+import { applyTheme, parseTheme, type Theme } from '@/lib/theme';
 
 import { Avatar } from './avatar';
 import { Icon } from './icon';
@@ -77,7 +78,7 @@ export function AccountMenu({
 
   // Keyboard users land on the first item.
   useEffect(() => {
-    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    if (open) menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
   }, [open]);
 
   function toggle() {
@@ -91,7 +92,7 @@ export function AccountMenu({
 
   function onMenuKey(ev: React.KeyboardEvent) {
     const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [],
     );
     const at = items.indexOf(document.activeElement as HTMLElement);
     if (ev.key === 'Escape') {
@@ -172,6 +173,8 @@ export function AccountMenu({
                 {vi.accountMenu.changePassword}
               </Link>
               <div role="separator" className="my-1 border-t border-border" />
+              <ThemeSwitch />
+              <div role="separator" className="my-1 border-t border-border" />
               <form action={signOut}>
                 <button type="submit" role="menuitem" className={`${itemClass} text-danger`}>
                   <Icon name="logout" size={18} />
@@ -183,6 +186,59 @@ export function AccountMenu({
           )
         : null}
     </>
+  );
+}
+
+const THEME_OPTIONS: readonly { value: Theme; label: string; icon: 'sun' | 'moon' | 'monitor' }[] =
+  [
+    { value: 'light', label: vi.accountMenu.themeLight, icon: 'sun' },
+    { value: 'dark', label: vi.accountMenu.themeDark, icon: 'moon' },
+    { value: 'system', label: vi.accountMenu.themeSystem, icon: 'monitor' },
+  ];
+
+/**
+ * Light / dark / follow the device. Applies at once (data-theme on <html>) and
+ * is remembered in a cookie that the root layout reads (src/lib/theme.ts).
+ * Rendered only while the menu is open, i.e. on the client, so it may read the
+ * document. Choosing keeps the menu open so the change is seen.
+ */
+function ThemeSwitch() {
+  const [theme, setTheme] = useState<Theme>(() =>
+    parseTheme(document.documentElement.dataset.theme),
+  );
+  function choose(next: Theme) {
+    applyTheme(next);
+    setTheme(next);
+  }
+  return (
+    <div
+      role="group"
+      aria-label={vi.accountMenu.theme}
+      className="flex flex-col gap-1.5 px-1.5 py-1"
+    >
+      <span className="px-1.5 text-xs font-semibold text-muted-foreground">
+        {vi.accountMenu.theme}
+      </span>
+      <div className="grid grid-cols-3 gap-1 rounded-control bg-background p-1">
+        {THEME_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="menuitemradio"
+            aria-checked={theme === o.value}
+            onClick={() => choose(o.value)}
+            className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[9px] text-xs font-semibold transition-colors duration-150 ${
+              theme === o.value
+                ? 'bg-card text-primary shadow-soft-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Icon name={o.icon} size={18} />
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -23,7 +23,7 @@ export function AuthShell({
 }) {
   return (
     <div className="mochi-watch grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-background md:grid-cols-2">
-      <section className="relative flex flex-col overflow-hidden bg-linear-to-b from-[#D3E3F1] via-[#E6EDF0] to-[#F5EEDF] px-5 pt-5 pb-[170px] md:min-h-dvh md:bg-none md:px-[clamp(2rem,6vw,7rem)] md:pt-12 md:pb-0">
+      <section className="relative flex flex-col overflow-hidden bg-linear-to-b from-[var(--auth-top-from)] via-[var(--auth-top-via)] to-[var(--auth-top-to)] px-5 pt-5 pb-[170px] md:min-h-dvh md:bg-none md:px-[clamp(2rem,6vw,7rem)] md:pt-12 md:pb-0">
         {/* Phones: the scene is a short strip under the text, so the form shows without scrolling. */}
         <div className="absolute inset-x-0 bottom-0 h-[176px] [mask-image:linear-gradient(to_bottom,transparent,black_30%)] md:inset-0 md:h-auto md:[mask-image:none]">
           <LoginScene />

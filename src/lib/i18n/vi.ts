@@ -694,6 +694,10 @@ export const vi = {
     account: 'Tài khoản',
     changePassword: 'Đổi mật khẩu',
     signOut: 'Đăng xuất',
+    theme: 'Giao diện',
+    themeLight: 'Sáng',
+    themeDark: 'Tối',
+    themeSystem: 'Tự động',
   },
   notifications: {
     title: 'Thông báo',

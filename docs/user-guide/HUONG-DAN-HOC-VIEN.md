@@ -97,7 +97,7 @@ Thêm vài điều cần biết:
 
 ## 8. Tài khoản (tab Tôi, hoặc bấm ảnh đại diện)
 
-Bấm **ảnh đại diện** ở góc trên bên phải để mở menu: **Tài khoản**, **Đổi mật khẩu**, **Đăng xuất**.
+Bấm **ảnh đại diện** ở góc trên bên phải để mở menu: **Tài khoản**, **Đổi mật khẩu**, **Giao diện** (**Sáng**, **Tối** hoặc **Tự động** theo điện thoại/máy tính; được nhớ cho lần sau) và **Đăng xuất**.
 
 - **Ảnh đại diện:** bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB). Chỉ bạn và cô giáo xem được ảnh.
 - **Sửa tên:** đổi tên hiển thị. Cô giáo thấy tên mới ở mọi nơi.
