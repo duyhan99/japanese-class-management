@@ -57,7 +57,7 @@ export function GreetingBanner({
         <Mochi mood={state.mood} wave={state.mood === 'happy'} className="w-16 md:w-24" />
       </div>
       <div className="relative flex items-center p-3 pb-20 md:p-4">
-        <div className="flex w-full max-w-[620px] flex-col gap-1 rounded-card border border-white/70 bg-white/70 px-4 py-3.5 shadow-float sm:px-5 sm:py-4 backdrop-blur-md">
+        <div className="flex w-full max-w-[620px] flex-col gap-1 rounded-card border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-3.5 shadow-float sm:px-5 sm:py-4 backdrop-blur-md">
           <span lang="ja" aria-hidden="true" className={ui.eyebrowJa}>
             {ja}
           </span>

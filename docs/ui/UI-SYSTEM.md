@@ -82,6 +82,16 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
 
+### Chế độ sáng / tối (13-Dec-2026)
+
+- Lựa chọn **Sáng / Tối / Tự động** nằm trong menu avatar (cô và học viên), ngay trên "Đăng xuất". "Tự động" (mặc định) theo thiết bị (`prefers-color-scheme`).
+- Lưu bằng cookie `haku-theme` (`light` | `dark`; không có cookie = tự động). Root layout đọc cookie và đặt `data-theme` trên `<html>` ngay từ máy chủ: không script, không nháy màu khi tải trang, không cần đổi CSP. Logic ở `src/lib/theme.ts` (`parseTheme`, `applyTheme`).
+- Mọi màu là token trong `globals.css`. Bộ token tối nằm **hai lần**: `:root[data-theme='dark']` và `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }`; hai khối phải giống hệt nhau.
+- Nền `#0f1118`, thẻ `#181b26`, chữ `#ebedf5`; màu chính tím sáng `#8a91ff` với chữ tối `#0d1033` (nút và liên kết đều dùng token nên tự đảo). Màu trạng thái (thành công, cảnh báo, nguy hiểm, trung tính) và màu lớp có bản tối riêng, vẫn dùng chữ sáng trên nền tối.
+- Màu từng là hằng số được đổi thành token: kính mờ của banner (`--glass`), vệt sáng skeleton (`--shimmer`), dải trên màn đăng nhập điện thoại (`--auth-top-*`), màu bóng đổ (`--sh-a`, `--sh-b`: bóng đen trong chế độ tối), viền "sticker" (`--card`).
+- Cảnh trang trí (banner bốn mùa, trang đăng nhập) tối đi bằng `filter: var(--scene-filter)` (`brightness(.5)`) thay vì vẽ lại.
+- Mã QR học phí giữ nền **trắng** (bắt buộc để ứng dụng ngân hàng quét được). Huy hiệu số thông báo dùng `text-card` chứ không `text-white`.
+
 ### Chuyển cảnh lịch (`NavTransition`, `src/components/shared/nav-transition.tsx`)
 
 Đổi **Danh sách / Tuần / Tháng** và bấm mũi tên trước/sau là điều hướng máy chủ mất vài trăm mili giây (Singapore). Để không bị "giật":

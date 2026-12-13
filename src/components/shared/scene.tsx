@@ -79,7 +79,7 @@ export function LoginScene() {
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       focusable="false"
-      className={fill}
+      className={`${fill} [filter:var(--scene-filter)]`}
     >
       <defs>
         <linearGradient id="login-sky" x1="0" y1="0" x2="0" y2="1">
@@ -463,7 +463,7 @@ export function BannerScene({ season = 'spring' }: { season?: Season }) {
       preserveAspectRatio="xMaxYMax slice"
       aria-hidden="true"
       focusable="false"
-      className={fill}
+      className={`${fill} [filter:var(--scene-filter)]`}
     >
       <defs>
         <linearGradient id={`banner-sky-${season}`} x1="0" y1="0" x2="0" y2="1">
