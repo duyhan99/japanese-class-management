@@ -73,3 +73,114 @@ export function bannerState(i: BannerInput): BannerState {
   const mood = isNight(i.hour) ? 'sleep' : attention.kind === 'none' ? 'relax' : 'happy';
   return { day, attention, action, mood };
 }
+
+// ---------------------------------------------------------------------------
+// "Cần chú ý" (12-Dec-2026): students worth a look, from data the app already
+// has. No attendance (OD-37). Two signals, both about assignments (OD-11):
+//   - missed: a due date has passed and the student has not submitted
+//     (late submissions are allowed, so a submission clears it);
+//   - low: the last two graded scores are both under half the maximum.
+// ---------------------------------------------------------------------------
+
+/** Only assignments due within this many days count as "missed". */
+export const ATTENTION_WINDOW_DAYS = 30;
+/** A score under this share of the maximum is "low". */
+export const LOW_SCORE_RATIO = 0.5;
+/** How many cards the dashboard shows. */
+export const ATTENTION_LIMIT = 5;
+
+export type AttentionEnrollment = {
+  studentId: string;
+  classId: string;
+  /** yyyy-MM-dd, first day in the class. */
+  startDate: string;
+};
+
+export type AttentionAssignment = {
+  id: string;
+  classId: string;
+  status: 'draft' | 'published' | 'closed';
+  /** ISO instant, or null (no due date: never "missed"). */
+  dueAt: string | null;
+  /** ISO instant the assignment was closed, if it was. */
+  closedAt: string | null;
+  /** Null = feedback only (no score). */
+  maxScore: number | null;
+  /** yyyy-MM-dd of dueAt in the business time zone. */
+  dueDate: string | null;
+};
+
+export type AttentionSubmission = {
+  assignmentId: string;
+  studentId: string;
+  score: number | null;
+  gradedAt: string | null;
+};
+
+export type AttentionStudent = {
+  studentId: string;
+  missed: number;
+  low: boolean;
+};
+
+/**
+ * Students needing attention, worst first (most missed, then low scores),
+ * all of them; the page shows the first ATTENTION_LIMIT.
+ */
+export function attentionStudents(input: {
+  nowMs: number;
+  enrollments: readonly AttentionEnrollment[];
+  assignments: readonly AttentionAssignment[];
+  submissions: readonly AttentionSubmission[];
+}): AttentionStudent[] {
+  const windowStart = input.nowMs - ATTENTION_WINDOW_DAYS * 86_400_000;
+  const submitted = new Set(input.submissions.map((s) => `${s.assignmentId}|${s.studentId}`));
+  const byClass = new Map<string, AttentionAssignment[]>();
+  for (const a of input.assignments) {
+    const list = byClass.get(a.classId) ?? [];
+    list.push(a);
+    byClass.set(a.classId, list);
+  }
+  const maxOf = new Map(input.assignments.map((a) => [a.id, a.maxScore] as const));
+
+  const missed = new Map<string, number>();
+  for (const e of input.enrollments) {
+    for (const a of byClass.get(e.classId) ?? []) {
+      if (a.status === 'draft' || !a.dueAt || !a.dueDate) continue;
+      const due = Date.parse(a.dueAt);
+      if (due >= input.nowMs || due < windowStart) continue;
+      // A class closed the assignment before it was due: nobody missed it.
+      if (a.status === 'closed' && (!a.closedAt || Date.parse(a.closedAt) < due)) continue;
+      // Joined after the deadline: not their miss.
+      if (e.startDate > a.dueDate) continue;
+      if (submitted.has(`${a.id}|${e.studentId}`)) continue;
+      missed.set(e.studentId, (missed.get(e.studentId) ?? 0) + 1);
+    }
+  }
+
+  const graded = new Map<string, { at: number; ratio: number }[]>();
+  for (const s of input.submissions) {
+    const max = maxOf.get(s.assignmentId);
+    if (s.score === null || !s.gradedAt || !max || max <= 0) continue;
+    const list = graded.get(s.studentId) ?? [];
+    list.push({ at: Date.parse(s.gradedAt), ratio: s.score / max });
+    graded.set(s.studentId, list);
+  }
+  const lowStudents = new Set<string>();
+  for (const [studentId, list] of graded) {
+    const latest = list.sort((x, y) => y.at - x.at).slice(0, 2);
+    if (latest.length === 2 && latest.every((g) => g.ratio < LOW_SCORE_RATIO))
+      lowStudents.add(studentId);
+  }
+
+  const active = new Set(input.enrollments.map((e) => e.studentId));
+  const ids = new Set([...missed.keys(), ...lowStudents]);
+  return [...ids]
+    .filter((id) => active.has(id))
+    .map((studentId) => ({
+      studentId,
+      missed: missed.get(studentId) ?? 0,
+      low: lowStudents.has(studentId),
+    }))
+    .sort((a, b) => b.missed - a.missed || Number(b.low) - Number(a.low));
+}

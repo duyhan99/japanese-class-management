@@ -171,6 +171,15 @@ export const vi = {
         tuitionSub: 'Chưa đóng hoặc đã quá hạn',
         none: 'Không có việc gì đang chờ. Cô nghỉ ngơi nhé!',
       },
+      attention: {
+        heading: 'Cần chú ý',
+        hint: 'Học viên có bài quá hạn chưa nộp, hoặc điểm thấp hai bài liền.',
+        missed: (n: number) => `${n} bài quá hạn chưa nộp`,
+        low: 'Điểm thấp hai bài liền',
+        more: (n: number) => `Còn ${n} học viên khác`,
+        none: 'Chưa có học viên nào cần chú ý.',
+        open: (name: string) => `Mở hồ sơ ${name}`,
+      },
       stats: {
         students: 'Học viên đang học',
         classes: 'Lớp có học viên',
