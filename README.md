@@ -132,7 +132,7 @@ The app runs as a Cloudflare Worker named `haku`, built with the OpenNext adapte
 
 Locally (Claude in the cloud container): `npm run cf:build`, then `npm run cf:dev` serves the Worker on port 8787 (workerd); `npm run check:worker` checks its size.
 
-The previous Netlify site (`netlify.toml`, `scripts/netlify-ignore.sh`) stays as a fallback until the Worker has run well for 1–2 weeks. Its history is in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
+The old Netlify site was removed on 13-Dec-2026 (its config and plugin are gone from the repo). Its history is in [`docs/phase-1/DEPLOYMENT-SPIKE.md`](docs/phase-1/DEPLOYMENT-SPIKE.md).
 
 ### Database migrations (production)
 
