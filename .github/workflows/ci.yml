@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
           # Pinned (same as package-lock): "latest" asks the GitHub API and can hit its rate limit.
@@ -69,7 +69,7 @@ jobs:
       pull-requests: write # gitleaks-action lists PR commits and comments on findings
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v3
@@ -86,7 +86,7 @@ jobs:
       # a secret value and the check proves it never reaches the client bundle.
       SUPABASE_SECRET_KEY: ci-canary-secret-value-must-not-leak-7f3a9c
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
