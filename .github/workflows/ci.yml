@@ -133,7 +133,7 @@ jobs:
       - name: Worker log
         if: failure()
         run: cat /tmp/wrangler.log || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
