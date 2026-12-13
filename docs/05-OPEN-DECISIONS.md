@@ -233,7 +233,8 @@ These items have not been fully specified and should be reviewed during Phase 0.
 
 - **Students:** new assignment published for their class; assignment due soon (not yet submitted); lesson session cancelled or moved (date or time).
 - **Teacher:** new submission; new enrollment request.
-- Nothing else (no materials, grades, tuition or request outcomes for now).
+- Nothing else (no materials, grades or tuition).
+- **Amended 12 December 2026 (owner):** a sixth event, to the student: the Teacher **approved or rejected** their enrollment request (class code, outcome and the reason, which a rejected student already reads on the class card). A student without an active login gets nothing. Migration `20261224000000_notify_request_decided.sql`.
 
 ### OD-44 — App Identity: Lavender Palette, Seasonal Banner
 
@@ -245,6 +246,7 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - The teacher's banner is **dynamic** and never repeats the "Hôm nay" card: it greets by time of day, says one sentence about the day (in a lesson, N lessons left, weekend, late night), one about what waits (join requests first, then unpaid tuition) and offers **one action** (review requests, see tuition, open the schedule, create an assignment). Logic: `src/features/dashboard/logic.ts`.
 - The avatar menu holds Account, Change password and Sign out (no separate sign-out button).
 - "Add" forms open as dialogs (scale 95 → 100 %, fading backdrop, 150–250 ms); the full pages stay for direct URLs.
+- **Dark mode (13-Dec-2026, owner):** a Light / Dark / Automatic switch in the avatar menu (Teacher and Student). Automatic (default) follows the device. The choice is a display preference kept in a cookie (`haku-theme`), not in the database, and is read by the server so there is no flash. The bank-QR image stays on a white background so banking apps can scan it.
 
 ### OD-45 — Teacher Avatar
 
@@ -405,7 +407,7 @@ Options: 1. Recreate Supabase in East US (Ohio) — free, fast server↔DB. 2. K
 | OD-41 | Bank QR (VietQR) per unpaid tuition record, teacher only; she shows or sends it; payments still recorded by hand | Project owner | 2026-12-09 |
 | OD-42 | Notifications in-app only (bell + list); no push, e-mail, Zalo, SMS for now | Project owner | 2026-12-09 |
 | OD-43 | Notify students of new assignment, due soon, session cancelled/moved; the Teacher of new submission, new enrollment request | Project owner | 2026-12-09 |
-| OD-44 | Lavender palette; seasonal banner by Vietnamese seasons; dynamic teacher banner with one action; avatar menu with sign-out; dialogs for add forms | Project owner | 2026-12-11 |
+| OD-44 | Lavender palette; seasonal banner by Vietnamese seasons; dynamic teacher banner with one action; avatar menu with sign-out; dialogs for add forms; dark mode switch (13-Dec) | Project owner | 2026-12-11 |
 | OD-45 | Teacher can set her own avatar (like students; only she sees it) | Project owner | 2026-12-11 |
 | OD-15 | Next.js 16 + TypeScript + Tailwind CSS + shadcn/ui + Supabase | Project owner | 2026-12-05 |
 | OD-16 | Netlify Free + Supabase Free; local + production environments only; deploy from `main` only (web moved to Cloudflare Workers on 2026-12-07, ADR-013) | Project owner | 2026-12-05 |

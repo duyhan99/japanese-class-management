@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -49,11 +50,9 @@ export function AttachmentManager({
 function RemoveButton({ attachmentId, label }: { attachmentId: string; label: string }) {
   const [state, action, pending] = useActionState(removeAttachment, initialFormState);
   return (
-    <form
+    <ConfirmForm
+      message={t.removeConfirm}
       action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(t.removeConfirm)) ev.preventDefault();
-      }}
       className="flex flex-none flex-col items-end gap-1"
     >
       <input type="hidden" name="attachmentId" value={attachmentId} />
@@ -61,7 +60,7 @@ function RemoveButton({ attachmentId, label }: { attachmentId: string; label: st
         {t.remove}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
-    </form>
+    </ConfirmForm>
   );
 }
 

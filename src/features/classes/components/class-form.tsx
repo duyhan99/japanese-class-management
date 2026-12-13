@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -96,9 +97,8 @@ export function ClassForm({
         <div className="grid gap-4 md:grid-cols-2">
           <Field name="startDate" label={f.startDate} error={err.startDate}>
             {(a) => (
-              <input
+              <DateInput
                 {...a}
-                type="date"
                 defaultValue={val('startDate', klass?.startDate)}
                 className={ui.input}
               />
@@ -106,9 +106,8 @@ export function ClassForm({
           </Field>
           <Field name="endDate" label={f.endDate} error={err.endDate}>
             {(a) => (
-              <input
+              <DateInput
                 {...a}
-                type="date"
                 defaultValue={val('endDate', klass?.endDate)}
                 className={ui.input}
               />

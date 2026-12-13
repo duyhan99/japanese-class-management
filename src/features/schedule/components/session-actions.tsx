@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -67,17 +68,12 @@ export function SessionActions({
           </form>
         </details>
         {canDelete ? (
-          <form
-            action={dAction}
-            onSubmit={(ev) => {
-              if (!window.confirm(t.deleteConfirm)) ev.preventDefault();
-            }}
-          >
+          <ConfirmForm message={t.deleteConfirm} action={dAction}>
             <input type="hidden" name="sessionId" value={sessionId} />
             <button type="submit" disabled={dPending} className={`${ui.btnDanger}`}>
               {t.delete}
             </button>
-          </form>
+          </ConfirmForm>
         ) : null}
       </div>
       {dState.ok ? null : <FormMessage state={dState} />}

@@ -21,7 +21,7 @@ Trên máy tính, các tab nằm ở thanh bên trái. Trên điện thoại kh�
 | Tab | Bạn xem được gì |
 |---|---|
 | **Trang chủ** | Buổi học tiếp theo (giờ, ngày, lớp, địa điểm, nút **Xem bản đồ**, nút **Vào lớp online** nếu lớp học online, dòng **Còn N ngày**), danh sách **Các buổi sau**, khung **Lớp học đang tham gia** (mỗi lớp có thanh **Đã học x/y buổi**) và khung **Bài tập & Tài liệu** (số bài cần nộp, hạn gần nhất, số tài liệu). |
-| **Lịch** | Các buổi học sắp tới, nhóm theo ngày. Mở mục **Đã học (30 ngày qua)** để xem các buổi đã qua. |
+| **Lịch** | Các buổi học của bạn, xem theo ba cách: **Danh sách** (sắp tới theo ngày, mở mục **Đã học (30 ngày qua)** để xem các buổi đã qua), **Tuần** hoặc **Tháng**. Xem phần "Xem lịch theo tuần hoặc tháng" bên dưới. |
 | **Lớp học** | Lớp bạn đang học, các lớp đang mở đăng ký, và các lớp đã học xong. |
 | **Tài liệu** | Bài giảng, bài đọc, file nghe và link cô chia sẻ cho lớp bạn đang học. |
 | **Bài tập** | Bài tập cô giao cho lớp bạn: hạn nộp, nộp bài, nộp lại, xem điểm và nhận xét. |
@@ -37,6 +37,16 @@ Giờ trên trang luôn là giờ Việt Nam.
 - Bấm **Xem bản đồ** để mở Google Maps chỉ đường đến lớp.
 
 ### Học online
+
+### Xem lịch theo tuần hoặc tháng
+
+Ở tab **Lịch**, chọn **Danh sách**, **Tuần** hoặc **Tháng** ở phía trên.
+
+- **Tuần:** các ngày trong tuần, cột giờ ở bên trái, mỗi buổi là một khối đúng giờ và đúng độ dài. Trên điện thoại màn hình hẹp nên tuần hiện thành các thẻ theo ngày.
+- **Tháng:** mỗi ngày có giờ của các buổi học (một chấm màu cho mỗi buổi). Bấm vào buổi hoặc số ngày để mở tuần đó.
+- Dùng hai mũi tên để sang tuần/tháng trước hoặc sau, bấm **Hôm nay** để quay về hiện tại.
+- Mỗi lớp một màu. Buổi bị huỷ có viền đứt và chữ gạch ngang, buổi đổi giờ hiện giờ mới.
+- Dưới lịch có phần **Chi tiết các buổi học**: địa điểm, bản đồ, link học online, chủ đề, lý do huỷ.
 
 Lớp học online có nút **Vào lớp online** ở Trang chủ. Nút hiện từ **15 phút trước giờ học** đến khi buổi học kết thúc; bấm vào là mở Google Meet (hoặc Zoom) của lớp. Ở tab **Lịch**, buổi sắp tới cũng có dòng **Link học online**.
 
@@ -69,7 +79,7 @@ Thêm vài điều cần biết:
 ## 6. Thông báo
 
 - Biểu tượng **chuông** cạnh ảnh đại diện hiện số thông báo chưa đọc.
-- Bạn được báo khi cô giao **bài tập mới**, khi bài **sắp đến hạn nộp** mà bạn chưa nộp, và khi **buổi học bị huỷ hoặc đổi giờ**.
+- Bạn được báo khi cô giao **bài tập mới**, khi bài **sắp đến hạn nộp** mà bạn chưa nộp, khi **buổi học bị huỷ hoặc đổi giờ**, và khi cô **duyệt hoặc từ chối yêu cầu vào lớp** của bạn (có kèm lý do nếu cô ghi). Bấm thông báo này để mở trang Lớp học.
 - Bấm chuông: một khung nhỏ mở ra với các thông báo mới nhất. Bấm vào một thông báo để mở bài tập hoặc lịch học; bấm **Xem tất cả** để mở trang Thông báo đầy đủ. Mở khung là các thông báo được đánh dấu đã đọc.
 - Thông báo chỉ hiện khi bạn mở trang web (không gửi tin nhắn điện thoại), nên hãy mở trang web thường xuyên.
 
@@ -87,7 +97,7 @@ Thêm vài điều cần biết:
 
 ## 8. Tài khoản (tab Tôi, hoặc bấm ảnh đại diện)
 
-Bấm **ảnh đại diện** ở góc trên bên phải để mở menu: **Tài khoản**, **Đổi mật khẩu**, **Đăng xuất**.
+Bấm **ảnh đại diện** ở góc trên bên phải để mở menu: **Tài khoản**, **Đổi mật khẩu**, **Giao diện** (**Sáng**, **Tối** hoặc **Tự động** theo điện thoại/máy tính; được nhớ cho lần sau) và **Đăng xuất**.
 
 - **Ảnh đại diện:** bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB). Chỉ bạn và cô giáo xem được ảnh.
 - **Sửa tên:** đổi tên hiển thị. Cô giáo thấy tên mới ở mọi nơi.

@@ -5,6 +5,8 @@ import { useActionState } from 'react';
 import { Badge } from '@/components/shared/badge';
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -25,11 +27,9 @@ export type FeeRowView = {
 function DeleteFee({ feeId }: { feeId: string }) {
   const [state, action, pending] = useActionState(deleteClassFee, initialFormState);
   return (
-    <form
+    <ConfirmForm
+      message={t.deleteConfirm}
       action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(t.deleteConfirm)) ev.preventDefault();
-      }}
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="feeId" value={feeId} />
@@ -37,7 +37,7 @@ function DeleteFee({ feeId }: { feeId: string }) {
         {t.delete}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
-    </form>
+    </ConfirmForm>
   );
 }
 
@@ -115,12 +115,7 @@ export function ClassFees({
               error={err.effectiveFrom}
             >
               {(a) => (
-                <input
-                  {...a}
-                  type="date"
-                  defaultValue={val('effectiveFrom', today)}
-                  className={ui.input}
-                />
+                <DateInput {...a} defaultValue={val('effectiveFrom', today)} className={ui.input} />
               )}
             </Field>
           </div>

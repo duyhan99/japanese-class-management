@@ -5,6 +5,7 @@ import { useActionState, useId, type ReactNode } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { initialFormState, type FormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -97,9 +98,8 @@ function PayForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field idPrefix={uid} name="paidOn" label={t.pay.paidOn} error={err.paidOn}>
           {(a) => (
-            <input
+            <DateInput
               {...a}
-              type="date"
               max={today}
               defaultValue={val('paidOn', today)}
               className={ui.input}
@@ -187,9 +187,8 @@ function AdjustForm({
           error={err.dueDate}
         >
           {(a) => (
-            <input
+            <DateInput
               {...a}
-              type="date"
               min={billingMonth}
               defaultValue={val('dueDate', dueDate ?? '')}
               className={ui.input}

@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -52,11 +53,9 @@ export function DeleteEnrollmentForm({
 }) {
   const [state, action, pending] = useActionState(deleteEnrollment, initialFormState);
   return (
-    <form
+    <ConfirmForm
+      message={t.deleteConfirm(name)}
       action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(t.deleteConfirm(name))) ev.preventDefault();
-      }}
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="enrollmentId" value={enrollmentId} />
@@ -64,6 +63,6 @@ export function DeleteEnrollmentForm({
         {t.delete}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
-    </form>
+    </ConfirmForm>
   );
 }

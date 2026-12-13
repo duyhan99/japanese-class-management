@@ -55,6 +55,8 @@ export function Dialog({
     // With a mouse, start in the first field; on touch screens do not pop the keyboard.
     if (window.matchMedia('(pointer: fine)').matches)
       el.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea')?.focus();
+    // A dialog that is only a question focuses its safe button first.
+    el.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     return () => {
       if (el.open) el.close();
       opener?.focus?.();
@@ -90,6 +92,8 @@ export function Dialog({
         data-size={size}
         className="dialog"
         onCancel={(ev) => {
+          // React bubbles `cancel` through nested dialogs: close only this one.
+          ev.stopPropagation();
           ev.preventDefault();
           requestClose();
         }}

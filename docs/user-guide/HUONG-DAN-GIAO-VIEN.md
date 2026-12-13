@@ -4,6 +4,8 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 
 - **Địa chỉ:** do chủ dự án gửi (dạng `https://haku.….workers.dev`). Nên lưu vào dấu trang, hoặc trên điện thoại chọn "Thêm vào màn hình chính".
 - **Ngày giờ:** luôn theo giờ Việt Nam. Ngày ghi dạng ngày/tháng/năm, giờ dạng 24 giờ, tiền bằng đồng (₫).
+- **Hỏi lại trước khi xoá hoặc huỷ:** các thao tác khó hoàn tác (xoá, đóng lớp, huỷ nhiều buổi…) mở một cửa sổ **Xác nhận**. Bấm **Đồng ý** để làm, **Huỷ** (hoặc Esc) để quay lại.
+- **Chọn ngày và giờ:** bấm vào ô ngày hoặc giờ, một bảng nhỏ hiện ra (trên điện thoại trượt từ đáy màn hình). Ngày: chọn tháng bằng hai mũi tên rồi bấm ngày. Giờ: chọn giờ, rồi chọn phút (cách 5 phút). Bấm **Xong** để đóng; **Xoá** để bỏ trống ô không bắt buộc. Phím **Esc** đóng bảng mà không đóng form đang mở.
 - **Học viên không bao giờ thấy:** học phí, ghi chú của cô, và học viên khác trong lớp.
 
 - **Form dạng cửa sổ nhỏ:** các nút **Thêm học viên, Tạo lớp, Thêm địa điểm, Thêm tài liệu, Giao bài tập** (và một số form nhỏ ở Học phí, Lịch dạy) mở một cửa sổ ngay trên trang đang xem. Bấm **Đóng**, phím **Esc** hoặc bấm ra ngoài để đóng (nếu cô đã gõ dở thì bấm ra ngoài không đóng, để khỏi mất chữ).
@@ -80,6 +82,20 @@ Menu **Học viên** → **Thêm học viên**.
 - Chỉ cần **Họ và tên** là lưu được. Email, số điện thoại, ngày sinh bổ sung sau cũng được.
 - **Ghi chú của cô:** chỉ cô xem được, học viên không bao giờ thấy.
 - Có email thì đánh dấu **"Tạo tài khoản đăng nhập ngay"**.
+
+### Nhập nhiều học viên từ file
+
+Dùng khi có sẵn danh sách (Excel hoặc Google Sheets). Menu **Học viên** → **Nhập từ file**. Có bốn bước, và **chưa có gì được lưu cho tới khi cô bấm Nhập** ở bước 3.
+
+1. **File và điểm đến**
+   - Mục **Vào đâu**: để "Danh sách học viên, chưa vào lớp", hoặc chọn một lớp đang mở để học viên nhập xong được xếp luôn vào lớp đó (giống thêm học viên vào lớp trực tiếp). Lớp hết chỗ thì không nhập được: cô bớt dòng, chọn lớp khác hoặc nâng sĩ số của lớp.
+   - Cách nhanh nhất từ Excel: **chọn các ô, bấm Copy, rồi dán (Ctrl+V) vào ô "Copy dữ liệu từ Excel hoặc Google Sheets"** và bấm **Đọc dữ liệu**. Không cần lưu file.
+   - Hoặc **kéo thả file .csv** vào khung (Excel: Lưu thành "CSV UTF-8"). Trang web **không đọc trực tiếp file .xlsx**. Nút **Tải file mẫu** cho file có sẵn các cột.
+2. **Ghép cột:** trang web tự đoán mỗi cột là gì (Họ tên, E-mail, Số điện thoại, Ngày sinh, Ghi chú) và hiện vài dòng ví dụ. Cô sửa nếu đoán sai, hoặc chọn "Bỏ qua cột này". Dòng đầu không phải tiêu đề thì bỏ tích ô "Dòng đầu là tiêu đề". Chỉ cần có một cột Họ tên.
+3. **Dòng cần xem:** bảng cho biết dòng nào **nhập được**, dòng nào **bỏ qua** (e-mail đã có hoặc bị trùng trong file), dòng nào **lỗi** kèm lý do (ví dụ ngày sinh không hợp lệ). Bấm **Nhập N học viên** để lưu. Tối đa 200 dòng mỗi lần; các dòng hợp lệ được lưu cùng lúc.
+4. **Đã nhập:** thông báo kết quả, kèm nút xem danh sách hoặc nhập thêm.
+
+Nhập xong, học viên chưa có tài khoản đăng nhập. Cô cấp tài khoản ở từng hồ sơ như bên dưới.
 
 ### Tài khoản đăng nhập của học viên
 
@@ -162,7 +178,14 @@ Trang lớp nhắc cô khi lớp có khung giờ nhưng chưa có buổi học n
 
 ### Sửa từng buổi
 
-Menu **Lịch dạy** hiện mọi buổi trong tuần. Ở mỗi buổi:
+Menu **Lịch dạy** có hai kiểu xem, chuyển bằng nút **Tháng / Tuần**:
+
+- **Tuần:** cột giờ nằm bên trái (từ 07:00 đến 22:00, tự mở rộng nếu có buổi ngoài khoảng đó). Mỗi buổi là một khối đúng giờ và đúng độ dài, tô màu theo lớp. Dưới tên thứ là số buổi và số giờ dạy trong ngày. Đường đỏ trong cột hôm nay là giờ hiện tại. Trên điện thoại cô vuốt ngang để xem hết tuần.
+- **Tháng:** mỗi ngày hiện tối đa 3 buổi (giờ và tên lớp), còn lại hiện "+N nữa". Bấm số ngày để mở tuần chứa ngày đó.
+- Mũi tên đổi tuần hoặc tháng, nút **Hôm nay** quay về hiện tại.
+- **Lọc:** chọn một lớp, hoặc tích **Ẩn buổi đã huỷ** rồi bấm **Lọc**. Buổi huỷ có viền đứt và chữ gạch ngang, buổi đổi giờ có dấu ↻.
+
+Bấm vào một buổi để mở lớp và sửa. Ở mỗi buổi:
 
 - **Sửa / đổi giờ:** đổi ngày, giờ, địa điểm, ghi nội dung buổi học (ví dụ "Bài 5"; học viên thấy được). Học viên thấy thêm dòng "Đổi từ …".
 - **Huỷ buổi:** ghi lý do (ví dụ "cô bận"). Học viên thấy buổi bị huỷ kèm lý do.
@@ -215,12 +238,12 @@ Học viên chuyển khoản nhanh và đúng nội dung, cô đối chiếu d�
 
 1. Vào **Học phí** → mở mục **Tài khoản nhận học phí**.
 2. Chọn **Ngân hàng**, nhập **Số tài khoản** và **Tên chủ tài khoản** (gõ có dấu cũng được, trang web tự bỏ dấu và viết hoa) → **Lưu tài khoản**.
-3. Bấm **Xem mã QR thử** và quét bằng ứng dụng ngân hàng của cô để chắc chắn tên và số tài khoản đúng. Mã thử không có số tiền, cô **không cần chuyển**.
+3. Bấm **Xem thử QR** (cũng mở thành cửa sổ nhỏ) và quét bằng ứng dụng ngân hàng của cô để chắc chắn tên và số tài khoản đúng. Mã thử không có số tiền, cô **không cần chuyển**.
 
 **Thu học phí:**
 
 1. Ở khoản học phí chưa đóng, bấm **Mã QR**.
-2. Trang mã QR hiện số tiền và nội dung chuyển khoản, ví dụ `HP 12 2026 NGUYEN THI MAI`.
+2. Mã QR mở thành một cửa sổ nhỏ ngay trên trang Học phí (bấm **Đóng**, phím **Esc** hoặc bấm ra ngoài để đóng). Cửa sổ hiện số tiền và nội dung chuyển khoản, ví dụ `HP 12 2026 NGUYEN THI MAI`.
 3. Cho học viên quét ngay trên điện thoại của cô, hoặc bấm **Lưu ảnh** / **Gửi ảnh** rồi gửi qua Zalo. Ảnh có kèm số tiền, nội dung và số tài khoản.
 4. Học viên quét bằng ứng dụng ngân hàng: số tiền và nội dung được điền sẵn.
 5. Khi tiền về, cô vẫn bấm **Ghi nhận đã đóng** như thường lệ (hình thức "Chuyển khoản"). Trang web **không** tự biết tiền đã về.
@@ -344,7 +367,7 @@ Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh, bài tập đã 
 
 ## 14. Tài khoản của cô
 
-- Bấm vào **ảnh đại diện** (góc dưới thanh menu trên máy tính, góc trên bên phải trên điện thoại) → hiện menu có **Tài khoản**, **Đổi mật khẩu** và **Đăng xuất**.
+- Bấm vào **ảnh đại diện** (góc dưới thanh menu trên máy tính, góc trên bên phải trên điện thoại) → hiện menu có **Tài khoản**, **Đổi mật khẩu**, mục **Giao diện** (chọn **Sáng**, **Tối** hoặc **Tự động** theo thiết bị; lựa chọn được nhớ cho lần sau trên cùng trình duyệt) và **Đăng xuất**. Mã QR học phí vẫn hiện nền trắng ở chế độ tối để ứng dụng ngân hàng quét được.
 - Vào **Tài khoản** để đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
 - Cũng ở **Tài khoản**, mục **Ảnh đại diện**: bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB) để đổi ảnh, bấm **Xoá ảnh** để quay về chữ cái đầu. Ảnh hiện ngay ở menu và trang Tài khoản; học viên không thấy ảnh của cô.
 
@@ -376,6 +399,6 @@ Biểu tượng **chuông** ở đầu thanh menu (trên điện thoại: cạnh
 - Bấm chuông: một khung nhỏ mở ra ngay dưới chuông với các thông báo mới nhất (giống Facebook). Thông báo mới có chấm xanh; mở khung là tất cả được đánh dấu đã đọc.
 - Bấm vào một thông báo để đi tới bài tập hoặc trang Yêu cầu vào lớp. Bấm **Xem tất cả** để mở trang Thông báo đầy đủ.
 - Bấm ra ngoài khung hoặc phím Esc để đóng.
-- Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp (từ hôm trước ngày hạn), và khi cô **huỷ buổi học** hoặc **đổi giờ** một buổi sắp tới. Học viên đã nghỉ lớp không nhận thông báo của lớp đó.
+- Học viên được báo khi có **bài tập mới**, bài **sắp đến hạn nộp** mà chưa nộp (từ hôm trước ngày hạn), và khi cô **huỷ buổi học** hoặc **đổi giờ** một buổi sắp tới. Học viên đã nghỉ lớp không nhận thông báo của lớp đó. Khi cô **duyệt hoặc từ chối** một yêu cầu vào lớp, học viên cũng nhận thông báo (kèm lý do nếu cô ghi).
 - Thông báo chỉ hiện **trong trang web**: không gửi email hay tin nhắn điện thoại. Học viên thấy khi mở trang web.
 - Thông báo cũ hơn 90 ngày tự xoá.

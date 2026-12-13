@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
 import { Icon } from '@/components/shared/icon';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -26,11 +27,10 @@ export function AssignmentStatusForm({
   const next = status === 'published' ? 'closed' : 'published';
   const label = status === 'draft' ? s.publish : status === 'published' ? s.close : s.reopen;
   return (
-    <form
+    <ConfirmForm
+      message={next === 'closed' ? s.closeConfirm : undefined}
+      tone="neutral"
       action={action}
-      onSubmit={(ev) => {
-        if (next === 'closed' && !window.confirm(s.closeConfirm)) ev.preventDefault();
-      }}
       className="flex flex-col gap-3"
     >
       <p className="text-muted-foreground">{s[status]}</p>
@@ -44,7 +44,7 @@ export function AssignmentStatusForm({
         {label}
       </button>
       <FormMessage state={state} />
-    </form>
+    </ConfirmForm>
   );
 }
 
@@ -61,11 +61,9 @@ export function AssignmentDeleteForm({
 }) {
   const [state, action, pending] = useActionState(deleteAssignment, initialFormState);
   return (
-    <form
+    <ConfirmForm
+      message={r.confirm}
       action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(r.confirm)) ev.preventDefault();
-      }}
       className={compact ? 'flex flex-col gap-2' : 'flex flex-col gap-3'}
     >
       {compact ? null : <p className="text-muted-foreground">{r.intro}</p>}
@@ -80,6 +78,6 @@ export function AssignmentDeleteForm({
         {pending ? r.deleting : r.submit}
       </button>
       <FormMessage state={state} />
-    </form>
+    </ConfirmForm>
   );
 }

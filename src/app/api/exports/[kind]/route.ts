@@ -21,6 +21,18 @@ export async function GET(req: Request, ctx: { params: Promise<{ kind: string }>
     let headers: readonly string[];
     let rows: CsvCell[][] | null;
     let base: string;
+    if (kind === 'student-template') {
+      // Template for "Nhập học viên từ file": headers + one sample row.
+      const t = vi.students.import;
+      return new Response(toCsv(t.templateHeaders, [t.templateSample]), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${csvFileName(t.templateFile, today)}"`,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     if (kind === 'students') {
       const data = await exportStudents();
       headers = x.students.headers;

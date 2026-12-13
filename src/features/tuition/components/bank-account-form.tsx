@@ -5,6 +5,7 @@ import { useActionState, useId } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -81,17 +82,12 @@ export function BankAccountForm({
         <FormMessage state={state} />
       </form>
       {bank ? (
-        <form
-          action={action}
-          onSubmit={(ev) => {
-            if (!window.confirm(b.clearConfirm)) ev.preventDefault();
-          }}
-        >
+        <ConfirmForm message={b.clearConfirm} action={action}>
           <input type="hidden" name="intent" value="clear" />
           <button type="submit" disabled={pending} className={ui.btnDanger}>
             {b.clear}
           </button>
-        </form>
+        </ConfirmForm>
       ) : null}
     </div>
   );
