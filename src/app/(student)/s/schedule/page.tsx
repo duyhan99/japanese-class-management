@@ -1,7 +1,11 @@
-import Link from 'next/link';
-
 import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
+import {
+  NavContent,
+  NavLink,
+  NavTransition,
+  SegmentedNav,
+} from '@/components/shared/nav-transition';
 import { StudentHeader } from '@/components/shared/student-header';
 import { ui } from '@/components/ui/styles';
 import { classTone } from '@/features/classes/logic';
@@ -138,25 +142,17 @@ export default async function StudentSchedulePage({
     return `/s/schedule?view=${v}&date=${o.date ?? anchor}`;
   };
   const viewSwitch = (
-    <div
-      role="group"
-      aria-label={t.viewSwitch}
-      className="inline-flex self-start rounded-full border border-input bg-background p-1"
-    >
-      {VIEWS.map((v) => (
-        <Link
-          key={v}
-          href={href({ view: v })}
-          aria-current={v === view ? 'page' : undefined}
-          className={`inline-flex h-9 min-w-[4.5rem] items-center justify-center rounded-full px-3.5 text-sm font-semibold no-underline ${
-            v === view ? 'bg-primary text-primary-foreground' : 'text-foreground'
-          }`}
-        >
-          {v === 'list' ? t.viewList : v === 'week' ? t.viewWeek : t.viewMonth}
-        </Link>
-      ))}
-    </div>
+    <SegmentedNav
+      label={t.viewSwitch}
+      current={view}
+      options={VIEWS.map((v) => ({
+        key: v,
+        label: v === 'list' ? t.viewList : v === 'week' ? t.viewWeek : t.viewMonth,
+        href: href({ view: v }),
+      }))}
+    />
   );
+  const regionClass = 'flex flex-col gap-4 md:gap-6';
 
   if (view === 'list') {
     const upcoming = sessions.filter((s) => Date.parse(s.endAt) > now);
@@ -164,33 +160,37 @@ export default async function StudentSchedulePage({
     return (
       <>
         {header}
-        {viewSwitch}
-        <section aria-labelledby="upcoming" className="flex flex-col gap-3">
-          <h2 id="upcoming" className="text-lg font-bold">
-            {t.upcoming}
-          </h2>
-          {upcoming.length === 0 ? (
-            <section className={ui.card}>
-              <EmptyState compact text={t.upcomingEmpty} />
+        <NavTransition>
+          {viewSwitch}
+          <NavContent viewKey="list" className={regionClass}>
+            <section aria-labelledby="upcoming" className="flex flex-col gap-3">
+              <h2 id="upcoming" className="text-lg font-bold">
+                {t.upcoming}
+              </h2>
+              {upcoming.length === 0 ? (
+                <section className={ui.card}>
+                  <EmptyState compact text={t.upcomingEmpty} />
+                </section>
+              ) : (
+                dayCards(upcoming)
+              )}
             </section>
-          ) : (
-            dayCards(upcoming)
-          )}
-        </section>
 
-        {past.length ? (
-          <details className={`${ui.card} group`}>
-            <summary className={ui.summary}>
-              {t.past}
-              <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
-            </summary>
-            <ul className="divide-y divide-border px-5 pb-3 md:px-6">
-              {past.map((s) => (
-                <li key={s.id}>{line(s, true)}</li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
+            {past.length ? (
+              <details className={`${ui.card} group`}>
+                <summary className={ui.summary}>
+                  {t.past}
+                  <Icon name="chevronRight" size={18} className="transition group-open:rotate-90" />
+                </summary>
+                <ul className="divide-y divide-border px-5 pb-3 md:px-6">
+                  {past.map((s) => (
+                    <li key={s.id}>{line(s, true)}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </NavContent>
+        </NavTransition>
       </>
     );
   }
@@ -220,88 +220,100 @@ export default async function StudentSchedulePage({
   return (
     <>
       {header}
-      {viewSwitch}
-      <section className={`${ui.card} flex flex-col gap-4 p-4`}>
-        <nav aria-label={title} className="flex flex-wrap items-center gap-2">
-          <Link
-            href={href({ date: shiftAnchor(calView, anchor, -1) })}
-            aria-label={calView === 'week' ? c.prevWeek : c.prevMonth}
-            className={ui.btnIcon}
-          >
-            <Icon name="chevronLeft" />
-          </Link>
-          <Link
-            href={href({ date: shiftAnchor(calView, anchor, 1) })}
-            aria-label={calView === 'week' ? c.nextWeek : c.nextMonth}
-            className={ui.btnIcon}
-          >
-            <Icon name="chevronRight" />
-          </Link>
-          {onToday ? null : (
-            <Link href={href({ date: today })} className={ui.btnSoft}>
-              {c.thisWeek}
-            </Link>
-          )}
-          <h2 className="px-1 text-lg font-bold tabular-nums">{title}</h2>
-        </nav>
+      <NavTransition>
+        {viewSwitch}
+        <section className={`${ui.card} flex flex-col gap-4 p-4`}>
+          <nav aria-label={title} className="flex flex-wrap items-center gap-2">
+            <NavLink
+              href={href({ date: shiftAnchor(calView, anchor, -1) })}
+              slide={-1}
+              aria-label={calView === 'week' ? c.prevWeek : c.prevMonth}
+              className={ui.btnIcon}
+            >
+              <Icon name="chevronLeft" />
+            </NavLink>
+            <NavLink
+              href={href({ date: shiftAnchor(calView, anchor, 1) })}
+              slide={1}
+              aria-label={calView === 'week' ? c.nextWeek : c.nextMonth}
+              className={ui.btnIcon}
+            >
+              <Icon name="chevronRight" />
+            </NavLink>
+            {onToday ? null : (
+              <NavLink
+                href={href({ date: today })}
+                slide={anchor > today ? -1 : 1}
+                className={ui.btnSoft}
+              >
+                {c.thisWeek}
+              </NavLink>
+            )}
+            <h2 className="px-1 text-lg font-bold tabular-nums">{title}</h2>
+          </nav>
 
-        {legendClasses.length ? (
-          <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
-            {legendClasses.map((s) => (
-              <li key={s.classId} className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`size-3 rounded ${classToneBg[classTone(s.classCode)]}`}
+          <NavContent viewKey={`${view}:${anchor}`} className="flex flex-col gap-4">
+            {legendClasses.length ? (
+              <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
+                {legendClasses.map((s) => (
+                  <li key={s.classId} className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={`size-3 rounded ${classToneBg[classTone(s.classCode)]}`}
+                    />
+                    {s.classCode} · {s.className}
+                  </li>
+                ))}
+                <li className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded border border-dashed border-neutral bg-neutral-bg"
+                  />
+                  {c.legendCancelled}
+                </li>
+              </ul>
+            ) : null}
+
+            {calView === 'week' ? (
+              // The grid needs width; on a phone the day cards below carry the week.
+              <div className="hidden md:block">
+                <WeekGrid
+                  days={Array.from({ length: 7 }, (_, i) => addLocalDays(range.from, i))}
+                  byDay={byDay}
+                  today={today}
+                  now={now}
+                  sessionHref={sessionHref}
                 />
-                {s.classCode} · {s.className}
-              </li>
-            ))}
-            <li className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="size-3 rounded border border-dashed border-neutral bg-neutral-bg"
+              </div>
+            ) : (
+              <MonthGrid
+                weeks={monthWeeks(anchor)}
+                month={month}
+                byDay={byDay}
+                today={today}
+                now={now}
+                weekHref={(date) => href({ view: 'week', date })}
+                sessionHref={(s) => href({ view: 'week', date: toLocalDate(s.startAt) })}
               />
-              {c.legendCancelled}
-            </li>
-          </ul>
-        ) : null}
+            )}
+          </NavContent>
+        </section>
 
-        {calView === 'week' ? (
-          // The grid needs width; on a phone the day cards below carry the week.
-          <div className="hidden md:block">
-            <WeekGrid
-              days={Array.from({ length: 7 }, (_, i) => addLocalDays(range.from, i))}
-              byDay={byDay}
-              today={today}
-              now={now}
-              sessionHref={sessionHref}
-            />
-          </div>
-        ) : (
-          <MonthGrid
-            weeks={monthWeeks(anchor)}
-            month={month}
-            byDay={byDay}
-            today={today}
-            now={now}
-            weekHref={(date) => href({ view: 'week', date })}
-            sessionHref={(s) => href({ view: 'week', date: toLocalDate(s.startAt) })}
-          />
-        )}
-      </section>
-
-      <section aria-labelledby="detail" className="flex flex-col gap-3">
-        <h2 id="detail" className="text-lg font-bold">
-          {t.detail}
-        </h2>
-        {inPeriod.length === 0 ? (
-          <section className={ui.card}>
-            <EmptyState compact text={calView === 'week' ? t.weekEmpty : t.monthEmpty} />
+        <NavContent viewKey={`${view}:${anchor}`}>
+          <section aria-labelledby="detail" className="flex flex-col gap-3">
+            <h2 id="detail" className="text-lg font-bold">
+              {t.detail}
+            </h2>
+            {inPeriod.length === 0 ? (
+              <section className={ui.card}>
+                <EmptyState compact text={calView === 'week' ? t.weekEmpty : t.monthEmpty} />
+              </section>
+            ) : (
+              dayCards(inPeriod)
+            )}
           </section>
-        ) : (
-          dayCards(inPeriod)
-        )}
-      </section>
+        </NavContent>
+      </NavTransition>
     </>
   );
 }

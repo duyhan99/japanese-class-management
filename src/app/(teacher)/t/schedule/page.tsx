@@ -3,6 +3,12 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Icon } from '@/components/shared/icon';
 import { Mochi } from '@/components/shared/mochi';
+import {
+  NavContent,
+  NavLink,
+  NavTransition,
+  SegmentedNav,
+} from '@/components/shared/nav-transition';
 import { PageHeader } from '@/components/shared/page-header';
 import { DialogButton } from '@/components/ui/dialog';
 import { classToneBg, ui } from '@/components/ui/styles';
@@ -104,132 +110,133 @@ export default async function SchedulePage({
     <>
       <PageHeader ja={vi.ja.schedule} title={t.title} intro={t.intro} />
 
-      <section className={`${ui.card} flex flex-col gap-4 p-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label={title} className="flex flex-wrap items-center gap-2">
-            <Link
-              href={href({ date: shiftAnchor(view, anchor, -1) })}
-              aria-label={view === 'week' ? t.prevWeek : t.prevMonth}
-              className={ui.btnIcon}
-            >
-              <Icon name="chevronLeft" />
-            </Link>
-            <Link
-              href={href({ date: shiftAnchor(view, anchor, 1) })}
-              aria-label={view === 'week' ? t.nextWeek : t.nextMonth}
-              className={ui.btnIcon}
-            >
-              <Icon name="chevronRight" />
-            </Link>
-            {onToday ? null : (
-              <Link href={href({ date: today })} className={ui.btnSoft}>
-                {t.thisWeek}
-              </Link>
-            )}
-            <h2 className="px-1 text-lg font-bold tabular-nums">{title}</h2>
-          </nav>
-          <div
-            role="group"
-            aria-label={t.viewSwitch}
-            className="inline-flex rounded-full border border-input bg-background p-1"
-          >
-            {(['month', 'week'] as const).map((v) => (
-              <Link
-                key={v}
-                href={href({ view: v })}
-                aria-current={v === view ? 'page' : undefined}
-                className={`inline-flex h-9 min-w-20 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${
-                  v === view ? 'bg-primary text-primary-foreground' : 'text-foreground'
-                }`}
+      <NavTransition>
+        <section className={`${ui.card} flex flex-col gap-4 p-4`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label={title} className="flex flex-wrap items-center gap-2">
+              <NavLink
+                href={href({ date: shiftAnchor(view, anchor, -1) })}
+                slide={-1}
+                aria-label={view === 'week' ? t.prevWeek : t.prevMonth}
+                className={ui.btnIcon}
               >
-                {v === 'week' ? t.viewWeek : t.viewMonth}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <form action="/t/schedule" className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="view" value={view} />
-          <input type="hidden" name="date" value={anchor} />
-          <label className={`${ui.label} min-w-48 flex-1`}>
-            {t.filterClass}
-            <select name="class" defaultValue={classFilter} className={ui.input}>
-              <option value="">{t.allClasses}</option>
-              {classOptions.map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
-              name="cancelled"
-              value="hide"
-              defaultChecked={hideCancelled}
-              className="size-5 accent-[var(--primary)]"
+                <Icon name="chevronLeft" />
+              </NavLink>
+              <NavLink
+                href={href({ date: shiftAnchor(view, anchor, 1) })}
+                slide={1}
+                aria-label={view === 'week' ? t.nextWeek : t.nextMonth}
+                className={ui.btnIcon}
+              >
+                <Icon name="chevronRight" />
+              </NavLink>
+              {onToday ? null : (
+                <NavLink
+                  href={href({ date: today })}
+                  slide={anchor > today ? -1 : 1}
+                  className={ui.btnSoft}
+                >
+                  {t.thisWeek}
+                </NavLink>
+              )}
+              <h2 className="px-1 text-lg font-bold tabular-nums">{title}</h2>
+            </nav>
+            <SegmentedNav
+              label={t.viewSwitch}
+              current={view}
+              options={(['month', 'week'] as const).map((v) => ({
+                key: v,
+                label: v === 'week' ? t.viewWeek : t.viewMonth,
+                href: href({ view: v }),
+              }))}
             />
-            {t.hideCancelled}
-          </label>
-          <button type="submit" className={ui.btnSecondary}>
-            {t.apply}
-          </button>
-          {classFilter || hideCancelled ? (
-            <Link href={`/t/schedule?view=${view}&date=${anchor}`} className={ui.btnSoft}>
-              {t.clear}
-            </Link>
-          ) : null}
-        </form>
+          </div>
 
-        {legendClasses.length ? (
-          <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
-            {legendClasses.map((s) => (
-              <li key={s.classId} className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`size-3 rounded ${classToneBg[classTone(s.classCode)]}`}
-                />
-                {s.classCode} · {s.className}
-              </li>
-            ))}
-            <li className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="size-3 rounded border border-dashed border-neutral bg-neutral-bg"
+          <form action="/t/schedule" className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="view" value={view} />
+            <input type="hidden" name="date" value={anchor} />
+            <label className={`${ui.label} min-w-48 flex-1`}>
+              {t.filterClass}
+              <select name="class" defaultValue={classFilter} className={ui.input}>
+                <option value="">{t.allClasses}</option>
+                {classOptions.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                name="cancelled"
+                value="hide"
+                defaultChecked={hideCancelled}
+                className="size-5 accent-[var(--primary)]"
               />
-              {t.legendCancelled}
-            </li>
-            {sessions.some((s) => s.originalStartAt) ? (
-              <li className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true">↻</span>
-                {t.legendMoved}
-              </li>
+              {t.hideCancelled}
+            </label>
+            <button type="submit" className={ui.btnSecondary}>
+              {t.apply}
+            </button>
+            {classFilter || hideCancelled ? (
+              <Link href={`/t/schedule?view=${view}&date=${anchor}`} className={ui.btnSoft}>
+                {t.clear}
+              </Link>
             ) : null}
-          </ul>
-        ) : null}
-        {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
+          </form>
 
-        {view === 'week' ? (
-          <WeekGrid
-            days={Array.from({ length: 7 }, (_, i) => addLocalDays(from, i))}
-            byDay={byDay}
-            today={today}
-            now={now}
-            sessionHref={(s) => `/t/classes/${s.classId}`}
-          />
-        ) : (
-          <MonthGrid
-            weeks={monthWeeks(anchor)}
-            month={month}
-            byDay={byDay}
-            today={today}
-            now={now}
-            weekHref={(date) => href({ view: 'week', date })}
-            sessionHref={(s) => `/t/classes/${s.classId}`}
-          />
-        )}
-      </section>
+          <NavContent viewKey={`${view}:${anchor}`} className="flex flex-col gap-4">
+            {legendClasses.length ? (
+              <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
+                {legendClasses.map((s) => (
+                  <li key={s.classId} className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={`size-3 rounded ${classToneBg[classTone(s.classCode)]}`}
+                    />
+                    {s.classCode} · {s.className}
+                  </li>
+                ))}
+                <li className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded border border-dashed border-neutral bg-neutral-bg"
+                  />
+                  {t.legendCancelled}
+                </li>
+                {sessions.some((s) => s.originalStartAt) ? (
+                  <li className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true">↻</span>
+                    {t.legendMoved}
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+            {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
+
+            {view === 'week' ? (
+              <WeekGrid
+                days={Array.from({ length: 7 }, (_, i) => addLocalDays(from, i))}
+                byDay={byDay}
+                today={today}
+                now={now}
+                sessionHref={(s) => `/t/classes/${s.classId}`}
+              />
+            ) : (
+              <MonthGrid
+                weeks={monthWeeks(anchor)}
+                month={month}
+                byDay={byDay}
+                today={today}
+                now={now}
+                weekHref={(date) => href({ view: 'week', date })}
+                sessionHref={(s) => `/t/classes/${s.classId}`}
+              />
+            )}
+          </NavContent>
+        </section>
+      </NavTransition>
 
       <aside className={`${ui.cardTip} flex items-center gap-4 p-4 md:px-6`}>
         {sessions.length ? <Mochi className="w-14 flex-none" /> : null}
