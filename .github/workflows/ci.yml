@@ -1,9 +1,12 @@
 name: CI
 
-# OD-17: lint, typecheck, unit (multi-TZ), pgTAP, gitleaks on every push;
-# Playwright smoke + client-bundle secret check additionally on PRs to main.
+# OD-17: lint, typecheck, unit (multi-TZ), pgTAP, gitleaks on every PR to main and
+# on every push to main; Playwright smoke + client-bundle secret check additionally
+# on PRs. Feature-branch pushes are covered by their PR run (a push trigger on every
+# branch ran each commit twice and burned the private-repo Actions minutes, 13-Dec-2026).
 on:
   push:
+    branches: [main]
   pull_request:
     branches: [main]
 
