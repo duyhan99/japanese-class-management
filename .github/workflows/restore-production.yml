@@ -84,7 +84,7 @@ jobs:
           echo "FILES_RUN_ID=$FILES_RUN_ID" >> "$GITHUB_ENV"
           echo "Database from run $RUN_ID; files from run ${FILES_RUN_ID:-none}"
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v7

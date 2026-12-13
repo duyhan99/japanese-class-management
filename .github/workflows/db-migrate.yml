@@ -64,7 +64,7 @@ jobs:
             [ -n "$BACKUP_PASSPHRASE" ] || fail "Secret PROD_BACKUP_PASSPHRASE is not set (the pre-migration dump is mandatory, OPS-04)."
           fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}

@@ -48,7 +48,7 @@ jobs:
           [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::No backup run with an artifact found. Run \"Backup (production)\" first."; exit 1; }
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v7
