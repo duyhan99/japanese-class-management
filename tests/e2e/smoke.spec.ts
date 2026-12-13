@@ -105,6 +105,16 @@ test('student requests a class and the teacher approves it', async ({ browser },
   const upcoming = student.getByRole('region', { name: 'Sắp tới' });
   await expect(upcoming.getByText('18:00–19:30').first()).toBeVisible();
   await expect(upcoming.getByText(/Phòng học Lê Lợi/).first()).toBeVisible();
+
+  // 13-Dec-2026: the same sessions as a month and as a week.
+  const views = student.getByRole('group', { name: 'Cách xem lịch' });
+  await views.getByRole('link', { name: 'Tháng' }).click();
+  await expect(student.getByRole('heading', { name: /^Tháng \d+ năm \d{4}$/ })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Chi tiết các buổi học' })).toBeVisible();
+  await views.getByRole('link', { name: 'Tuần' }).click();
+  await expect(student.getByRole('heading', { name: 'Chi tiết các buổi học' })).toBeVisible();
+  await views.getByRole('link', { name: 'Danh sách' }).click();
+  await expect(student.getByRole('region', { name: 'Sắp tới' })).toBeVisible();
 });
 
 // Smoke journey 4 (DEVELOPMENT-PLAN §3.3, OD-38): the teacher creates the month's

@@ -16,13 +16,32 @@ import { ROWS_PER_HOUR, dayTotals, hourRange, rowOf, rowSpan } from '../calendar
 import { minutesOf, sessionState } from '../logic';
 import type { SessionItem } from '../queries';
 
+/** What the grids need of a session: the teacher's `SessionItem` and the student's `MySession` both fit. */
+export type CalendarSession = Pick<
+  SessionItem,
+  | 'id'
+  | 'classId'
+  | 'classCode'
+  | 'className'
+  | 'startAt'
+  | 'endAt'
+  | 'originalStartAt'
+  | 'cancelReason'
+  | 'topic'
+  | 'locationName'
+  | 'status'
+>;
+
 const t = vi.schedule.teacher;
 
 const minutesAt = (iso: string) => minutesOf(formatTime(iso)) ?? 0;
-const span = (s: SessionItem) => ({ startMin: minutesAt(s.startAt), endMin: minutesAt(s.endAt) });
+const span = (s: CalendarSession) => ({
+  startMin: minutesAt(s.startAt),
+  endMin: minutesAt(s.endAt),
+});
 const dayNumber = (day: string) => parseLocalDate(day).day;
 
-const blockClass = (s: SessionItem, cancelled: boolean) =>
+const blockClass = (s: CalendarSession, cancelled: boolean) =>
   cancelled
     ? 'border border-dashed border-neutral bg-card text-neutral'
     : classToneBlock[classTone(s.classCode)];
@@ -38,11 +57,13 @@ export function WeekGrid({
   byDay,
   today,
   now,
+  sessionHref,
 }: {
   days: string[];
-  byDay: Map<string, SessionItem[]>;
+  byDay: Map<string, CalendarSession[]>;
   today: string;
   now: number;
+  sessionHref: (s: CalendarSession) => string;
 }) {
   const all = days.flatMap((d) => byDay.get(d) ?? []);
   const { startHour, endHour } = hourRange(all.map(span));
@@ -54,7 +75,7 @@ export function WeekGrid({
   return (
     // relative: keeps absolutely positioned screen-reader text inside the scroll box.
     <div className="relative overflow-x-auto rounded-row border border-border">
-      <div className="min-w-[820px]">
+      <div className="min-w-[720px]">
         <div className={`${cols} border-b border-border bg-card`}>
           <div />
           {days.map((day) => {
@@ -125,7 +146,7 @@ export function WeekGrid({
               return (
                 <Link
                   key={s.id}
-                  href={`/t/classes/${s.classId}`}
+                  href={sessionHref(s)}
                   className={`col-start-${i + 2} row-start-${rowOf(startMin, startHour)} row-span-${rows} z-10 m-px flex min-w-0 flex-col gap-0.5 overflow-hidden rounded-control p-1.5 text-[12px] leading-tight no-underline ${blockClass(s, cancelled)}`}
                 >
                   <b className={cancelled ? 'line-through' : ''}>
@@ -175,13 +196,15 @@ export function MonthGrid({
   today,
   now,
   weekHref,
+  sessionHref,
 }: {
   weeks: string[][];
   month: number;
-  byDay: Map<string, SessionItem[]>;
+  byDay: Map<string, CalendarSession[]>;
   today: string;
   now: number;
   weekHref: (date: string) => string;
+  sessionHref: (s: CalendarSession) => string;
 }) {
   return (
     <div className="relative overflow-x-auto rounded-row border border-border">
@@ -228,7 +251,7 @@ export function MonthGrid({
                     return (
                       <Link
                         key={s.id}
-                        href={`/t/classes/${s.classId}`}
+                        href={sessionHref(s)}
                         title={`${formatTime(s.startAt)} ${s.className}`}
                         className={`flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight no-underline ${blockClass(s, cancelled)}`}
                       >
