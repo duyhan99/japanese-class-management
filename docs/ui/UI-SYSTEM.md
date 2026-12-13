@@ -49,6 +49,7 @@ Chỉ `transform`/`opacity`, 150–300ms, tắt hết khi `prefers-reduced-motio
 - `rise`: nội dung trang xuất hiện lần lượt (`.page-stack > *`, `.stagger > *`, cách nhau 40ms).
 - `bob`/`drift` (Mochi, mây), `shimmer` (skeleton), `drop`, `stamp` (dấu đã đóng), `draw`, `wave` (Mochi vẫy tay), thanh tiến độ chạy đầy.
 - Ô mật khẩu: Mochi che mắt khi focus.
+- Chuyển cảnh lịch (Danh sách/Tuần/Tháng, trước/sau): xem `NavTransition` bên dưới.
 
 ### Khả năng truy cập
 Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu primary. Có skip-link, nhãn `aria-*` cho form (`Field`). CSP có nonce, nên **không dùng style inline**: hoạt hình và thanh tiến độ dựa vào class/SVG.
@@ -80,6 +81,25 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `Mochi` / `Scene` / `BrandLogo` | Linh vật (biến thể vẫy tay, đang xem…), phong cảnh SVG, logo Haku. |
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
+
+### Chế độ sáng / tối (13-Dec-2026)
+
+- Lựa chọn **Sáng / Tối / Tự động** nằm trong menu avatar (cô và học viên), ngay trên "Đăng xuất". "Tự động" (mặc định) theo thiết bị (`prefers-color-scheme`).
+- Lưu bằng cookie `haku-theme` (`light` | `dark`; không có cookie = tự động). Root layout đọc cookie và đặt `data-theme` trên `<html>` ngay từ máy chủ: không script, không nháy màu khi tải trang, không cần đổi CSP. Logic ở `src/lib/theme.ts` (`parseTheme`, `applyTheme`).
+- Mọi màu là token trong `globals.css`. Bộ token tối nằm **hai lần**: `:root[data-theme='dark']` và `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }`; hai khối phải giống hệt nhau.
+- Nền `#0f1118`, thẻ `#181b26`, chữ `#ebedf5`; màu chính tím sáng `#8a91ff` với chữ tối `#0d1033` (nút và liên kết đều dùng token nên tự đảo). Màu trạng thái (thành công, cảnh báo, nguy hiểm, trung tính) và màu lớp có bản tối riêng, vẫn dùng chữ sáng trên nền tối.
+- Màu từng là hằng số được đổi thành token: kính mờ của banner (`--glass`), vệt sáng skeleton (`--shimmer`), dải trên màn đăng nhập điện thoại (`--auth-top-*`), màu bóng đổ (`--sh-a`, `--sh-b`: bóng đen trong chế độ tối), viền "sticker" (`--card`).
+- Cảnh trang trí (banner bốn mùa, trang đăng nhập) tối đi bằng `filter: var(--scene-filter)` (`brightness(.5)`) thay vì vẽ lại.
+- Mã QR học phí giữ nền **trắng** (bắt buộc để ứng dụng ngân hàng quét được). Huy hiệu số thông báo dùng `text-card` chứ không `text-white`.
+
+### Chuyển cảnh lịch (`NavTransition`, `src/components/shared/nav-transition.tsx`)
+
+Đổi **Danh sách / Tuần / Tháng** và bấm mũi tên trước/sau là điều hướng máy chủ mất vài trăm mili giây (Singapore). Để không bị "giật":
+
+- `NavTransition` (không render phần tử nào, nên không đổi bố cục) bọc nút chuyển và vùng nội dung; `NavLink` điều hướng trong `startTransition`.
+- `SegmentedNav`: viên thuốc màu chính trượt sang mục vừa bấm **ngay lập tức** (200 ms), trước khi trang tải xong.
+- `NavContent viewKey=…`: trong lúc tải, nội dung cũ mờ còn 60% và `aria-busy`; khi tới nơi, `viewKey` mới tạo phần tử mới và chạy hiệu ứng vào: hiện dần + nhích lên (`rise`), còn mũi tên sau/trước thì trượt vào từ bên phải/trái (`slide-next` / `slide-prev`, 20 px). Chỉ dùng transform/opacity; tắt khi `prefers-reduced-motion`.
+- Dùng ở lịch của cô (`/t/schedule`) và của học viên (`/s/schedule`).
 
 ### Chọn ngày và giờ (`DateInput`, `TimeInput`)
 
@@ -125,7 +145,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 | Đường dẫn | Nội dung chính |
 |---|---|
 | `/s` Trang chủ | `StudentHeader` (lời chào Nhật theo buổi + tên, chuông, avatar mở menu). Thẻ **buổi học tiếp theo** (chip "Buổi học tiếp theo" + "Còn N ngày", giờ lớn, ngày, lớp, nơi/bản đồ, "Xem lịch học" và "Vào lớp online" khi sắp tới hoặc "Xem lớp học"); từ `lg` cảnh phong cảnh nằm bên phải, dưới `lg` là dải ở đáy thẻ. Thẻ **Các buổi sau** (4 buổi, mỗi dòng bấm được, chip chủ đề từ `sm`). Cột phải: thẻ **Lớp học đang tham gia** (lưới 2 cột, mỗi lớp có thanh "Đã học x/y buổi" tính từ các buổi không bị huỷ trong ±180 ngày và trong thời gian ghi danh) và thẻ **Bài tập & Tài liệu** (số bài cần nộp + hạn gần nhất, số tài liệu + tài liệu mới nhất). |
-| `/s/schedule` | Danh sách buổi học sắp tới theo ngày (2 cột ở `lg`); buổi huỷ/đổi giờ có huy hiệu; `details` cho các buổi đã qua; EmptyState nếu trống. |
+| `/s/schedule` | Nút **Danh sách / Tuần / Tháng** (`?view=list\|week\|month&date=`). Danh sách: buổi sắp tới theo ngày (2 cột ở `lg`), `details` cho các buổi đã qua. Tuần: `WeekGrid` (chỉ từ `md` trở lên; điện thoại dùng các thẻ ngày) và tháng: `MonthGrid`, dùng chung với lịch của cô; bấm buổi trong tháng mở tuần của ngày đó, bấm buổi trong tuần cuộn tới thẻ chi tiết. Dưới lịch luôn có **Chi tiết các buổi học** (địa điểm, bản đồ, link online, lý do huỷ). EmptyState nếu trống. |
 | `/s/classes` | Hai nhóm: **Lớp của em** (`StudentClassCard`, lịch cố định, link học online, địa điểm) và **Danh mục lớp** để gửi yêu cầu vào lớp (`RequestClassForm`, trạng thái chờ/đã từ chối). EmptyState cho mỗi nhóm. |
 | `/s/materials` | Lưới thẻ tài liệu theo lớp (icon file/video/link, tên, mô tả, nút mở). |
 | `/s/assignments` | Nhóm bài theo trạng thái (cần làm, đã nộp, đã chấm…) mỗi nhóm có `h2` + lưới 2 cột; thẻ bài có tên, lớp, hạn, huy hiệu trạng thái, điểm khi đã chấm. |
@@ -144,7 +164,7 @@ Chú thích: **[Cô]** = giáo viên, **[HV]** = học viên.
 | `/t/classes` | Chip lọc trạng thái, nút "Tạo lớp", xuất CSV; lưới `ClassCard` (tên, cấp độ, sĩ số/sức chứa, lịch, huy hiệu: nháp/mở/đóng). |
 | `/t/classes/new` | `ClassForm` + Mochi. |
 | `/t/classes/[id]` | Đầu trang theo màu lớp; nhiều thẻ: thông tin lớp (sửa), **trạng thái** (nháp → mở → đóng, xoá nháp), **lịch cố định** và buổi học (`ClassSchedule`, tạo buổi, sinh buổi), **học viên trong lớp** (ghi danh, rút, thêm trực tiếp), link học online. |
-| `/t/schedule` | Lịch **tuần** có trục giờ bên trái (lưới 15 phút/hàng, 07–22h, `WeekGrid`, `min-w-820px`, cuộn ngang trên điện thoại; khối buổi đặt bằng class `col-start-*`/`row-start-*`/`row-span-*` safelist trong `globals.css`; đường "bây giờ" đỏ) và lịch **tháng** (`MonthGrid`, tối đa 3 chip/ngày + "+N nữa"). Nút Tháng/Tuần, trước/sau/"Hôm nay", lọc lớp + ẩn buổi huỷ, chú thích. Khung **huỷ hàng loạt** và Mochi giữ nguyên. |
+| `/t/schedule` | Lịch **tuần** có trục giờ bên trái (lưới 15 phút/hàng, 07–22h, `WeekGrid`, `min-w-720px`, cuộn ngang trên điện thoại; khối buổi đặt bằng class `col-start-*`/`row-start-*`/`row-span-*` safelist trong `globals.css`; đường "bây giờ" đỏ) và lịch **tháng** (`MonthGrid`, tối đa 3 chip/ngày + "+N nữa"). Nút Tháng/Tuần, trước/sau/"Hôm nay", lọc lớp + ẩn buổi huỷ, chú thích. Khung **huỷ hàng loạt** và Mochi giữ nguyên. |
 | `/t/assignments` | Thẻ lọc (Lớp / Trạng thái / Tag → "Lọc", "Bỏ lọc"); lưới thẻ bài (tên, huy hiệu trạng thái, tag, lớp, sách, ngày giao, hạn, đã nộp/đã chấm, nút "Xem bài", bài nháp có "Xoá bài tập"). |
 | `/t/assignments/new` | Form tạo bài (`AssignmentForm`): chọn **nhiều lớp** bằng ô tích, tên, hướng dẫn, sách, tag, hạn, điểm tối đa/chỉ nhận xét, file/link đề. |
 | `/t/assignments/[id]` | Đầu trang + huy hiệu; khối chính: sửa bài, file đính kèm (`AttachmentManager`), trạng thái (nháp/mở/đóng), xoá nháp; danh sách **bài nộp** từng học viên với `GradeForm` (điểm + nhận xét), nút **Chấm xong** (`ReleaseForm`) và **Cho nộp lại**. |

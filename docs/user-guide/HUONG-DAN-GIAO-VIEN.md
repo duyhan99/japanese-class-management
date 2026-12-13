@@ -362,7 +362,7 @@ Tên, email, số điện thoại, ngày sinh, ghi chú, ảnh, bài tập đã 
 
 ## 14. Tài khoản của cô
 
-- Bấm vào **ảnh đại diện** (góc dưới thanh menu trên máy tính, góc trên bên phải trên điện thoại) → hiện menu có **Tài khoản**, **Đổi mật khẩu** và **Đăng xuất**.
+- Bấm vào **ảnh đại diện** (góc dưới thanh menu trên máy tính, góc trên bên phải trên điện thoại) → hiện menu có **Tài khoản**, **Đổi mật khẩu**, mục **Giao diện** (chọn **Sáng**, **Tối** hoặc **Tự động** theo thiết bị; lựa chọn được nhớ cho lần sau trên cùng trình duyệt) và **Đăng xuất**. Mã QR học phí vẫn hiện nền trắng ở chế độ tối để ứng dụng ngân hàng quét được.
 - Vào **Tài khoản** để đổi **tên hiển thị** (ví dụ "Cô Huế"); tên này hiện trên thanh menu và lời chào.
 - Cũng ở **Tài khoản**, mục **Ảnh đại diện**: bấm **Chọn ảnh** (JPG, PNG hoặc WebP, tối đa 2 MB) để đổi ảnh, bấm **Xoá ảnh** để quay về chữ cái đầu. Ảnh hiện ngay ở menu và trang Tài khoản; học viên không thấy ảnh của cô.
 

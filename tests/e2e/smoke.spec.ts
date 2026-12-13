@@ -109,6 +109,16 @@ test('student requests a class and the teacher approves it', async ({ browser },
   const upcoming = student.getByRole('region', { name: 'Sắp tới' });
   await expect(upcoming.getByText('18:00–19:30').first()).toBeVisible();
   await expect(upcoming.getByText(/Phòng học Lê Lợi/).first()).toBeVisible();
+
+  // 13-Dec-2026: the same sessions as a month and as a week.
+  const views = student.getByRole('group', { name: 'Cách xem lịch' });
+  await views.getByRole('link', { name: 'Tháng' }).click();
+  await expect(student.getByRole('heading', { name: /^Tháng \d+ năm \d{4}$/ })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Chi tiết các buổi học' })).toBeVisible();
+  await views.getByRole('link', { name: 'Tuần' }).click();
+  await expect(student.getByRole('heading', { name: 'Chi tiết các buổi học' })).toBeVisible();
+  await views.getByRole('link', { name: 'Danh sách' }).click();
+  await expect(student.getByRole('region', { name: 'Sắp tới' })).toBeVisible();
 });
 
 // Smoke journey 4 (DEVELOPMENT-PLAN §3.3, OD-38): the teacher creates the month's
@@ -150,6 +160,33 @@ test('signing out from the avatar menu returns to sign-in', async ({ page }) => 
 
 // "Add" forms open as a dialog over the list (intercepting route, @modal slot); the
 // URL still works as a full page.
+// 13-Dec-2026: light / dark / follow the device, remembered in a cookie the layout reads.
+test('the avatar menu switches to dark mode and it survives a reload', async ({ page }) => {
+  await signIn(page, STUDENT);
+  await expect(page).toHaveURL(/\/s$/);
+  await page.waitForLoadState('networkidle');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-theme', /.+/);
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Tối' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('menuitemradio', { name: 'Tối' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+    'rgb(15, 17, 24)',
+  );
+  // Back to "Tự động": the attribute and the cookie go away.
+  await page.getByRole('button', { name: /Menu tài khoản/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Tự động' }).click();
+  await expect(html).not.toHaveAttribute('data-theme', /.+/);
+});
+
 test('the add-student form opens as a dialog and closes with Esc', async ({ page }) => {
   await signIn(page, TEACHER);
   await expect(page).toHaveURL(/\/t$/);
