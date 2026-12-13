@@ -5,6 +5,7 @@ import { useActionState, useId } from 'react';
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
 import { DateInput } from '@/components/ui/date-picker';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -27,14 +28,7 @@ export function BulkCancelForm({
   const err = state.fieldErrors ?? {};
   const val = (k: string, d = '') => state.values?.[k] ?? d;
   return (
-    <form
-      action={action}
-      noValidate
-      onSubmit={(ev) => {
-        if (!window.confirm(t.confirm)) ev.preventDefault();
-      }}
-      className="flex flex-col gap-3"
-    >
+    <ConfirmForm message={t.confirm} action={action} noValidate className="flex flex-col gap-3">
       <Field idPrefix={uid} name="classId" label={t.class} error={err.classId}>
         {(a) => (
           <select {...a} defaultValue={val('classId')} className={ui.input}>
@@ -71,6 +65,6 @@ export function BulkCancelForm({
         {pending ? t.submitting : t.submit}
       </button>
       <FormMessage state={state} />
-    </form>
+    </ConfirmForm>
   );
 }

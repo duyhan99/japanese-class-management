@@ -5,6 +5,7 @@ import { useActionState, useId } from 'react';
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
 import { DateInput, TimeInput } from '@/components/ui/date-picker';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -111,11 +112,10 @@ export function AddSlotForm({
 export function EndSlotButton({ slotId, label }: { slotId: string; label: string }) {
   const [state, action, pending] = useActionState(endSlot, initialFormState);
   return (
-    <form
+    <ConfirmForm
+      message={t.endConfirm}
+
       action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(t.endConfirm)) ev.preventDefault();
-      }}
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="slotId" value={slotId} />
@@ -128,6 +128,6 @@ export function EndSlotButton({ slotId, label }: { slotId: string; label: string
         {t.end}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
-    </form>
+    </ConfirmForm>
   );
 }

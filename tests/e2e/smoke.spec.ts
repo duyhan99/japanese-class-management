@@ -80,8 +80,12 @@ test('student requests a class and the teacher approves it', async ({ browser },
   const card = student.getByRole('article').filter({ hasText: 'N5-2027-01' });
   await expect(card.getByText('Đang chờ cô duyệt')).toBeVisible();
   await expect(card.getByText('₫')).toHaveCount(0); // no fee for students (OD-36)
-  student.once('dialog', (d) => d.accept());
   await card.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
+  // Our own confirmation dialog, not the browser's confirm().
+  await student
+    .getByRole('dialog', { name: 'Xác nhận' })
+    .getByRole('button', { name: 'Đồng ý' })
+    .click();
   await card.getByText('Xin vào lớp').click();
   await card.getByLabel('Lời nhắn cho cô (không bắt buộc)').fill('Em học buổi tối');
   await card.getByRole('button', { name: 'Gửi yêu cầu' }).click();

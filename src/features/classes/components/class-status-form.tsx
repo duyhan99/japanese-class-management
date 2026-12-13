@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -28,12 +29,10 @@ export function ClassStatusForm({ classId, status }: { classId: string; status: 
       {next.length ? (
         <div className="flex flex-wrap gap-2">
           {next.map((to) => (
-            <form
+            <ConfirmForm
+              message={needsConfirmation(to) ? lc.confirm[to] : undefined}
               key={to}
               action={action}
-              onSubmit={(ev) => {
-                if (needsConfirmation(to) && !window.confirm(lc.confirm[to])) ev.preventDefault();
-              }}
             >
               <input type="hidden" name="classId" value={classId} />
               <input type="hidden" name="from" value={status} />
@@ -45,20 +44,15 @@ export function ClassStatusForm({ classId, status }: { classId: string; status: 
               >
                 {actionLabel(status, to)}
               </button>
-            </form>
+            </ConfirmForm>
           ))}
           {canDelete(status) ? (
-            <form
-              action={delAction}
-              onSubmit={(ev) => {
-                if (!window.confirm(lc.confirm.delete)) ev.preventDefault();
-              }}
-            >
+            <ConfirmForm message={lc.confirm.delete} action={delAction}>
               <input type="hidden" name="classId" value={classId} />
               <button type="submit" disabled={pending || delPending} className={`${ui.btnDanger}`}>
                 {lc.delete}
               </button>
-            </form>
+            </ConfirmForm>
           ) : null}
         </div>
       ) : null}

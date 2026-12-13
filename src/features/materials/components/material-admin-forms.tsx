@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -42,19 +43,13 @@ export function MaterialPublishForm({
 export function MaterialDeleteForm({ materialId }: { materialId: string }) {
   const [state, action, pending] = useActionState(deleteMaterial, initialFormState);
   return (
-    <form
-      action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(r.confirm)) ev.preventDefault();
-      }}
-      className="flex flex-col gap-3"
-    >
+    <ConfirmForm message={r.confirm} action={action} className="flex flex-col gap-3">
       <p className="text-muted-foreground">{r.intro}</p>
       <input type="hidden" name="materialId" value={materialId} />
       <button type="submit" disabled={pending} className={`${ui.btnDanger} self-start`}>
         {pending ? r.deleting : r.submit}
       </button>
       <FormMessage state={state} />
-    </form>
+    </ConfirmForm>
   );
 }
