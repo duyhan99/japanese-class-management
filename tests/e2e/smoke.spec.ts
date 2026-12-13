@@ -160,20 +160,19 @@ test('signing out from the avatar menu returns to sign-in', async ({ page }) => 
 
 // "Add" forms open as a dialog over the list (intercepting route, @modal slot); the
 // URL still works as a full page.
-// 13-Dec-2026: light / dark / follow the device, remembered in a cookie the layout reads.
-test('the avatar menu switches to dark mode and it survives a reload', async ({ page }) => {
+// 13-Dec-2026: dark mode is an iOS-style switch in the avatar menu, remembered in a cookie the layout reads.
+test('the avatar menu switch turns dark mode on and it survives a reload', async ({ page }) => {
   await signIn(page, STUDENT);
   await expect(page).toHaveURL(/\/s$/);
   await page.waitForLoadState('networkidle');
   const html = page.locator('html');
   await expect(html).not.toHaveAttribute('data-theme', /.+/);
   await page.getByRole('button', { name: /Menu tài khoản/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Tối' }).click();
+  const dark = page.getByRole('menuitemcheckbox', { name: 'Chế độ tối' });
+  await expect(dark).toHaveAttribute('aria-checked', 'false');
+  await dark.click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('menuitemradio', { name: 'Tối' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(dark).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');
   await page.reload();
   await page.waitForLoadState('networkidle');
@@ -181,10 +180,11 @@ test('the avatar menu switches to dark mode and it survives a reload', async ({ 
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
     'rgb(15, 17, 24)',
   );
-  // Back to "Tự động": the attribute and the cookie go away.
+  // "Theo thiết bị": the stored choice (attribute and cookie) goes away.
   await page.getByRole('button', { name: /Menu tài khoản/ }).click();
-  await page.getByRole('menuitemradio', { name: 'Tự động' }).click();
+  await page.getByRole('menuitem', { name: 'Theo thiết bị' }).click();
   await expect(html).not.toHaveAttribute('data-theme', /.+/);
+  await expect(page.getByText('Đang theo thiết bị của bạn')).toBeVisible();
 });
 
 test('the add-student form opens as a dialog and closes with Esc', async ({ page }) => {

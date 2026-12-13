@@ -189,55 +189,65 @@ export function AccountMenu({
   );
 }
 
-const THEME_OPTIONS: readonly { value: Theme; label: string; icon: 'sun' | 'moon' | 'monitor' }[] =
-  [
-    { value: 'light', label: vi.accountMenu.themeLight, icon: 'sun' },
-    { value: 'dark', label: vi.accountMenu.themeDark, icon: 'moon' },
-    { value: 'system', label: vi.accountMenu.themeSystem, icon: 'monitor' },
-  ];
-
 /**
- * Light / dark / follow the device. Applies at once (data-theme on <html>) and
- * is remembered in a cookie that the root layout reads (src/lib/theme.ts).
- * Rendered only while the menu is open, i.e. on the client, so it may read the
- * document. Choosing keeps the menu open so the change is seen.
+ * Dark mode as an iOS-style switch. It shows the theme in effect (the device's
+ * when nothing was chosen) and turning it sets an explicit light / dark choice,
+ * applied at once (data-theme on <html>) and kept in a cookie that the root
+ * layout reads (src/lib/theme.ts). While a choice is stored, "Theo thiết bị"
+ * goes back to following the device. Rendered only while the menu is open,
+ * i.e. on the client, so it may read the document and matchMedia. Choosing
+ * keeps the menu open so the change is seen.
  */
 function ThemeSwitch() {
   const [theme, setTheme] = useState<Theme>(() =>
     parseTheme(document.documentElement.dataset.theme),
   );
+  const dark =
+    theme === 'system'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : theme === 'dark';
   function choose(next: Theme) {
     applyTheme(next);
     setTheme(next);
   }
   return (
-    <div
-      role="group"
-      aria-label={vi.accountMenu.theme}
-      className="flex flex-col gap-1.5 px-1.5 py-1"
-    >
-      <span className="px-1.5 text-xs font-semibold text-muted-foreground">
-        {vi.accountMenu.theme}
-      </span>
-      <div className="grid grid-cols-3 gap-1 rounded-control bg-background p-1">
-        {THEME_OPTIONS.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="menuitemradio"
-            aria-checked={theme === o.value}
-            onClick={() => choose(o.value)}
-            className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[9px] text-xs font-semibold transition-colors duration-150 ${
-              theme === o.value
-                ? 'bg-card text-primary shadow-soft-sm'
-                : 'text-muted-foreground hover:text-foreground'
+    <div className="flex flex-col">
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked={dark}
+        onClick={() => choose(dark ? 'light' : 'dark')}
+        className={`${itemClass} justify-between`}
+      >
+        <span className="flex items-center gap-3">
+          <Icon name={dark ? 'moon' : 'sun'} size={18} />
+          {vi.accountMenu.themeDark}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`relative h-[31px] w-[51px] flex-none rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+            dark ? 'bg-primary' : 'bg-input'
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 left-0.5 size-[27px] rounded-full bg-knob shadow-soft-sm transition-transform duration-200 ease-out motion-reduce:transition-none ${
+              dark ? 'translate-x-5' : 'translate-x-0'
             }`}
-          >
-            <Icon name={o.icon} size={18} />
-            {o.label}
-          </button>
-        ))}
-      </div>
+          />
+        </span>
+      </button>
+      {theme === 'system' ? (
+        <p className="px-3 pb-1 text-xs text-muted-foreground">{vi.accountMenu.themeFollowing}</p>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => choose('system')}
+          className="mx-1.5 mb-1 min-h-9 self-start rounded-[8px] px-1.5 text-left text-xs font-semibold text-primary hover:bg-brand-soft"
+        >
+          {vi.accountMenu.themeUseDevice}
+        </button>
+      )}
     </div>
   );
 }

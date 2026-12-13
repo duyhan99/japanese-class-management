@@ -705,10 +705,9 @@ export const vi = {
     account: 'Tài khoản',
     changePassword: 'Đổi mật khẩu',
     signOut: 'Đăng xuất',
-    theme: 'Giao diện',
-    themeLight: 'Sáng',
-    themeDark: 'Tối',
-    themeSystem: 'Tự động',
+    themeDark: 'Chế độ tối',
+    themeFollowing: 'Đang theo thiết bị của bạn',
+    themeUseDevice: 'Theo thiết bị',
   },
   notifications: {
     title: 'Thông báo',

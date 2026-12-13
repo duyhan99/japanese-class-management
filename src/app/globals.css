@@ -45,6 +45,7 @@
   --avatar-sky: #1e5f86;
   --avatar-pink-bg: #f3c9d1;
   --avatar-pink: #6b2b38;
+  --knob: #ffffff; /* thumb of the switch */
 
   /* Pieces that were hard-coded colours (13-Dec-2026, dark mode). */
   --glass: rgb(255 255 255 / 0.7); /* frosted panel on the banner scene */
@@ -97,6 +98,7 @@
   --color-avatar-sky: var(--avatar-sky);
   --color-avatar-pink-bg: var(--avatar-pink-bg);
   --color-avatar-pink: var(--avatar-pink);
+  --color-knob: var(--knob);
   --radius-md: var(--radius);
   --radius-control: 12px;
   --radius-row: 14px;
@@ -166,6 +168,7 @@
   --avatar-sky: #9ad4f0;
   --avatar-pink-bg: #4b2331;
   --avatar-pink: #f6b9c9;
+  --knob: #f4f5fb;
 
   --glass: rgb(24 27 38 / 0.72);
   --glass-border: rgb(255 255 255 / 0.1);
@@ -212,6 +215,7 @@
     --avatar-sky: #9ad4f0;
     --avatar-pink-bg: #4b2331;
     --avatar-pink: #f6b9c9;
+    --knob: #f4f5fb;
 
     --glass: rgb(24 27 38 / 0.72);
     --glass-border: rgb(255 255 255 / 0.1);

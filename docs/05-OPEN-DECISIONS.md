@@ -246,7 +246,7 @@ These items have not been fully specified and should be reviewed during Phase 0.
 - The teacher's banner is **dynamic** and never repeats the "Hôm nay" card: it greets by time of day, says one sentence about the day (in a lesson, N lessons left, weekend, late night), one about what waits (join requests first, then unpaid tuition) and offers **one action** (review requests, see tuition, open the schedule, create an assignment). Logic: `src/features/dashboard/logic.ts`.
 - The avatar menu holds Account, Change password and Sign out (no separate sign-out button).
 - "Add" forms open as dialogs (scale 95 → 100 %, fading backdrop, 150–250 ms); the full pages stay for direct URLs.
-- **Dark mode (13-Dec-2026, owner):** a Light / Dark / Automatic switch in the avatar menu (Teacher and Student). Automatic (default) follows the device. The choice is a display preference kept in a cookie (`haku-theme`), not in the database, and is read by the server so there is no flash. The bank-QR image stays on a white background so banking apps can scan it.
+- **Dark mode (13-Dec-2026, owner):** an iOS-style **Dark mode** switch in the avatar menu (Teacher and Student; amended the same day from a three-way Light/Dark/Automatic control). With no stored choice the app follows the device and the switch shows the theme in effect; turning it stores an explicit choice, and "Theo thiết bị" returns to following the device. The choice is a display preference kept in a cookie (`haku-theme`), not in the database, and is read by the server so there is no flash. The bank-QR image stays on a white background so banking apps can scan it.
 
 ### OD-45 — Teacher Avatar
 
