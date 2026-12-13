@@ -230,6 +230,34 @@
     animation-delay: 200ms;
   }
 
+  /* Calendar views (list / week / month): a new view fades up; previous / next
+     slide in from the side they point to. */
+  @keyframes slide-next {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+  }
+  @keyframes slide-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+  }
+  .cal-enter,
+  .page-stack > .cal-enter {
+    animation: rise var(--dur-base) var(--ease-out) both;
+    animation-delay: 0ms;
+  }
+  .cal-enter[data-dir='1'],
+  .page-stack > .cal-enter[data-dir='1'] {
+    animation-name: slide-next;
+  }
+  .cal-enter[data-dir='-1'],
+  .page-stack > .cal-enter[data-dir='-1'] {
+    animation-name: slide-prev;
+  }
+
   /* Loading skeleton: a soft light sweeping across grey blocks. */
   @keyframes shimmer {
     from {
@@ -578,6 +606,8 @@
     .dialog::backdrop,
     .page-stack > *,
     .stagger > *,
+    .cal-enter,
+    .page-stack > .cal-enter,
     .skeleton,
     .anim-drop,
     .anim-stamp,

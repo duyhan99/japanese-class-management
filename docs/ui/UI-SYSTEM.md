@@ -49,6 +49,7 @@ Chỉ `transform`/`opacity`, 150–300ms, tắt hết khi `prefers-reduced-motio
 - `rise`: nội dung trang xuất hiện lần lượt (`.page-stack > *`, `.stagger > *`, cách nhau 40ms).
 - `bob`/`drift` (Mochi, mây), `shimmer` (skeleton), `drop`, `stamp` (dấu đã đóng), `draw`, `wave` (Mochi vẫy tay), thanh tiến độ chạy đầy.
 - Ô mật khẩu: Mochi che mắt khi focus.
+- Chuyển cảnh lịch (Danh sách/Tuần/Tháng, trước/sau): xem `NavTransition` bên dưới.
 
 ### Khả năng truy cập
 Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu primary. Có skip-link, nhãn `aria-*` cho form (`Field`). CSP có nonce, nên **không dùng style inline**: hoạt hình và thanh tiến độ dựa vào class/SVG.
@@ -80,6 +81,15 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 | `Mochi` / `Scene` / `BrandLogo` | Linh vật (biến thể vẫy tay, đang xem…), phong cảnh SVG, logo Haku. |
 | `PageSkeleton` | Khung chờ shimmer. |
 | `NotificationBell` | Chuông + số đỏ; bấm mở panel nổi (`w-96`, portal, kiểu Facebook) 8 thông báo mới nhất, có "Xem tất cả". |
+
+### Chuyển cảnh lịch (`NavTransition`, `src/components/shared/nav-transition.tsx`)
+
+Đổi **Danh sách / Tuần / Tháng** và bấm mũi tên trước/sau là điều hướng máy chủ mất vài trăm mili giây (Singapore). Để không bị "giật":
+
+- `NavTransition` (không render phần tử nào, nên không đổi bố cục) bọc nút chuyển và vùng nội dung; `NavLink` điều hướng trong `startTransition`.
+- `SegmentedNav`: viên thuốc màu chính trượt sang mục vừa bấm **ngay lập tức** (200 ms), trước khi trang tải xong.
+- `NavContent viewKey=…`: trong lúc tải, nội dung cũ mờ còn 60% và `aria-busy`; khi tới nơi, `viewKey` mới tạo phần tử mới và chạy hiệu ứng vào: hiện dần + nhích lên (`rise`), còn mũi tên sau/trước thì trượt vào từ bên phải/trái (`slide-next` / `slide-prev`, 20 px). Chỉ dùng transform/opacity; tắt khi `prefers-reduced-motion`.
+- Dùng ở lịch của cô (`/t/schedule`) và của học viên (`/s/schedule`).
 
 ### Chọn ngày và giờ (`DateInput`, `TimeInput`)
 
