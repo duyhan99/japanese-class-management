@@ -109,6 +109,12 @@ Vùng chạm tối thiểu 44px (nút, chip, ô nhập). Focus rõ 2px màu prim
 - **Giờ:** lưới 24 giờ và lưới phút (bước theo `step`, mặc định 5 phút), phút chỉ chọn được sau khi chọn giờ.
 - Lịch dạy, ngày sinh, hạn nộp, ngày đóng học phí… đều dùng bộ này. Chỗ còn `type="month"` (nếu có) chưa đổi.
 
+### Xác nhận (`ConfirmForm`)
+
+- Thay cho hộp `confirm()` mặc định của trình duyệt (12/12/2026). `<ConfirmForm message="…">` là một `<form>`: bấm gửi thì mở hộp thoại **Xác nhận** (tiêu đề, nội dung, nút **Huỷ** và **Đồng ý**), bấm Đồng ý mới gửi form, đúng nút đã bấm. Không có `message` thì là form thường.
+- Nút Đồng ý đỏ (`tone="danger"`, mặc định) cho thao tác xoá/huỷ/không hoàn tác; `tone="neutral"` (tím) cho việc không phá huỷ (đóng bài tập, công bố điểm, cho nộp lại). Focus mở đầu ở **Huỷ**; Esc hoặc bấm ra ngoài là huỷ và chỉ đóng hộp xác nhận.
+- ESLint chặn `window.confirm/alert/prompt`.
+
 ### Hộp thoại (modal)
 
 - Thành phần `Dialog` / `DialogButton` (`src/components/ui/dialog.tsx`) dùng thẻ `<dialog>` của trình duyệt (tự giữ focus, Esc, khoá nền).

@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Badge } from '@/components/shared/badge';
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -23,17 +24,12 @@ export function RequestClassForm({ classId, view }: { classId: string; view: MyR
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="warning" mark="…" label={t.pending} />
-          <form
-            action={canAction}
-            onSubmit={(ev) => {
-              if (!window.confirm(t.cancelConfirm)) ev.preventDefault();
-            }}
-          >
+          <ConfirmForm message={t.cancelConfirm} action={canAction}>
             <input type="hidden" name="requestId" value={view.requestId} />
             <button type="submit" disabled={canPending} className={`${ui.btnSecondary}`}>
               {canPending ? t.cancelling : t.cancel}
             </button>
-          </form>
+          </ConfirmForm>
         </div>
         {req.ok ? <FormMessage state={req} /> : null}
         {can.ok ? null : <FormMessage state={can} />}

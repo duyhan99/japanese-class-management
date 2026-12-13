@@ -4,6 +4,7 @@ Trang web quản lý lớp tiếng Nhật **Haku**: học viên, lớp học, l�
 
 - **Địa chỉ:** do chủ dự án gửi (dạng `https://haku.….workers.dev`). Nên lưu vào dấu trang, hoặc trên điện thoại chọn "Thêm vào màn hình chính".
 - **Ngày giờ:** luôn theo giờ Việt Nam. Ngày ghi dạng ngày/tháng/năm, giờ dạng 24 giờ, tiền bằng đồng (₫).
+- **Hỏi lại trước khi xoá hoặc huỷ:** các thao tác khó hoàn tác (xoá, đóng lớp, huỷ nhiều buổi…) mở một cửa sổ **Xác nhận**. Bấm **Đồng ý** để làm, **Huỷ** (hoặc Esc) để quay lại.
 - **Chọn ngày và giờ:** bấm vào ô ngày hoặc giờ, một bảng nhỏ hiện ra (trên điện thoại trượt từ đáy màn hình). Ngày: chọn tháng bằng hai mũi tên rồi bấm ngày. Giờ: chọn giờ, rồi chọn phút (cách 5 phút). Bấm **Xong** để đóng; **Xoá** để bỏ trống ô không bắt buộc. Phím **Esc** đóng bảng mà không đóng form đang mở.
 - **Học viên không bao giờ thấy:** học phí, ghi chú của cô, và học viên khác trong lớp.
 

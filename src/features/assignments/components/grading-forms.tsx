@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { ConfirmForm } from '@/components/ui/confirm';
 import { ui } from '@/components/ui/styles';
 import { initialFormState, type FormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -135,19 +136,14 @@ function ReopenForm({
 }) {
   const [state, action, pending] = useActionState(reopenSubmission, initialFormState);
   return (
-    <form
-      action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(g.reopenConfirm)) ev.preventDefault();
-      }}
-    >
+    <ConfirmForm message={g.reopenConfirm} tone="neutral" action={action}>
       <input type="hidden" name="assignmentId" value={assignmentId} />
       <input type="hidden" name="submissionId" value={submissionId} />
       <button type="submit" disabled={pending} className={ui.btnSecondary}>
         {g.reopen}
       </button>
       {state.ok ? null : <FormMessage state={state} />}
-    </form>
+    </ConfirmForm>
   );
 }
 
@@ -169,19 +165,13 @@ export function ReleaseForm({
     );
   }
   return (
-    <form
-      action={action}
-      onSubmit={(ev) => {
-        if (!window.confirm(r.confirm)) ev.preventDefault();
-      }}
-      className="flex flex-col gap-3"
-    >
+    <ConfirmForm message={r.confirm} tone="neutral" action={action} className="flex flex-col gap-3">
       <p className={ui.hint}>{r.pending}</p>
       <input type="hidden" name="assignmentId" value={assignmentId} />
       <button type="submit" disabled={pending} className={`${ui.btnPrimary} self-start`}>
         {r.submit}
       </button>
       <FormMessage state={state} />
-    </form>
+    </ConfirmForm>
   );
 }

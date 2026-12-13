@@ -18,6 +18,7 @@ export const ui = {
   btnSecondary: `${BTN} border border-input bg-card text-foreground shadow-soft-sm hover:bg-brand-soft`,
   btnSoft: `${BTN} border border-transparent bg-brand-soft text-primary hover:bg-brand`,
   btnDanger: `${BTN} border border-danger-border bg-card text-danger shadow-soft-sm hover:bg-danger-bg`,
+  btnDangerSolid: `${BTN} border border-transparent bg-danger text-primary-foreground shadow-soft-sm hover:opacity-90`,
   /** Square icon-only button (needs aria-label). */
   btnIcon:
     'inline-flex size-11 flex-none items-center justify-center rounded-control border border-input bg-card text-foreground shadow-soft-sm no-underline transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-soft motion-safe:active:scale-[0.94]',

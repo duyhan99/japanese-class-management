@@ -25,6 +25,12 @@ export default defineConfig([
           message: 'Do not hard-code the +07:00 offset. Use @/lib/time (BUSINESS_TZ).',
         },
         {
+          // 12-Dec-2026: confirmations are our own dialog, never the browser's.
+          selector:
+            "CallExpression[callee.object.name='window'][callee.property.name=/^(confirm|alert|prompt)$/], CallExpression[callee.name=/^(confirm|alert|prompt)$/]",
+          message: 'Use <ConfirmForm> (src/components/ui/confirm.tsx), not the browser dialogs.',
+        },
+        {
           // ADR-002: the secret key is read only by src/lib/supabase/admin.ts.
           selector:
             "MemberExpression[object.property.name='env'][property.name=/SECRET|SERVICE_ROLE/]",

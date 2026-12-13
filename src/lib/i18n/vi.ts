@@ -672,6 +672,8 @@ export const vi = {
     },
   },
   dialog: { close: 'Đóng' },
+  /** Confirmation dialog (components/ui/confirm.tsx), replaces the browser's confirm(). */
+  confirmDialog: { title: 'Xác nhận', cancel: 'Huỷ', ok: 'Đồng ý' },
   /** Date and time pickers (components/ui/date-picker.tsx). */
   picker: {
     pickDate: 'Chọn ngày',
