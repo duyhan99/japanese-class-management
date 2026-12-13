@@ -317,6 +317,56 @@
   .dialog[data-closing]::backdrop {
     animation: backdrop-out var(--dur-fast) ease-in forwards;
   }
+  /* Date / time picker sheet (components/ui/date-picker.tsx): a small centred
+     card, a bottom sheet on phones. Same timing as the dialogs. */
+  @keyframes sheet-in {
+    from {
+      opacity: 0.6;
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      opacity: 0.6;
+      transform: translateY(100%);
+    }
+  }
+  .sheet {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(100% - 2rem, 23rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border-radius: var(--radius-hero, 24px);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-form);
+    animation: dialog-in var(--dur-base) var(--ease-out);
+  }
+  .sheet::backdrop {
+    background: rgb(8 30 48 / 0.45);
+    animation: backdrop-in var(--dur-base) ease-out;
+  }
+  .sheet[data-closing] {
+    animation: dialog-out var(--dur-fast) ease-in forwards;
+  }
+  .sheet[data-closing]::backdrop {
+    animation: backdrop-out var(--dur-fast) ease-in forwards;
+  }
+  @media (max-width: 639px) {
+    .sheet {
+      margin: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      border-radius: 24px 24px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: sheet-in var(--dur-base) var(--ease-out);
+    }
+    .sheet[data-closing] {
+      animation: sheet-out var(--dur-fast) ease-in forwards;
+    }
+  }
   /* The page behind a modal does not scroll. */
   html:has(dialog[open]) {
     overflow: hidden;

@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 import { Badge } from '@/components/shared/badge';
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { initialFormState } from '@/lib/forms';
 import { vi } from '@/lib/i18n/vi';
@@ -115,12 +116,7 @@ export function ClassFees({
               error={err.effectiveFrom}
             >
               {(a) => (
-                <input
-                  {...a}
-                  type="date"
-                  defaultValue={val('effectiveFrom', today)}
-                  className={ui.input}
-                />
+                <DateInput {...a} defaultValue={val('effectiveFrom', today)} className={ui.input} />
               )}
             </Field>
           </div>

@@ -672,6 +672,22 @@ export const vi = {
     },
   },
   dialog: { close: 'Đóng' },
+  /** Date and time pickers (components/ui/date-picker.tsx). */
+  picker: {
+    pickDate: 'Chọn ngày',
+    pickTime: 'Chọn giờ',
+    dateTitle: 'Chọn ngày',
+    timeTitle: 'Chọn giờ',
+    done: 'Xong',
+    clear: 'Xoá',
+    today: 'Hôm nay',
+    hour: 'Giờ',
+    minute: 'Phút',
+    prevMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    monthTitle: (month: number, year: number) => `Tháng ${month} năm ${year}`,
+    dayLabel: (weekday: string, date: string) => `${weekday}, ${date}`,
+  },
   /** Avatar menu (teacher sidebar / top bar, student header). */
   accountMenu: {
     open: (name: string) => `Menu tài khoản của ${name}`,

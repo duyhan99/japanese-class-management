@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 
 import { Icon } from '@/components/shared/icon';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { TempPasswordNotice } from '@/features/accounts/components/temp-password-notice';
 import { vi } from '@/lib/i18n/vi';
@@ -116,9 +117,8 @@ export function StudentForm({
         </Field>
         <Field name="dateOfBirth" label={f.dateOfBirth} error={err.dateOfBirth}>
           {(a) => (
-            <input
+            <DateInput
               {...a}
-              type="date"
               defaultValue={val('dateOfBirth', defaults.dateOfBirth)}
               className={ui.input}
             />

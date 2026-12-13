@@ -5,6 +5,7 @@ import { useActionState, useId } from 'react';
 import { Badge } from '@/components/shared/badge';
 import { Field } from '@/components/shared/field';
 import { FormMessage } from '@/components/shared/form-message';
+import { DateInput } from '@/components/ui/date-picker';
 import { ui } from '@/components/ui/styles';
 import { vi } from '@/lib/i18n/vi';
 
@@ -37,9 +38,8 @@ export function GenerateForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <Field idPrefix={uid} name="from" label={t.from} error={err.from}>
             {(a) => (
-              <input
+              <DateInput
                 {...a}
-                type="date"
                 defaultValue={state.values?.from ?? defaultFrom}
                 className={ui.input}
               />
@@ -47,12 +47,7 @@ export function GenerateForm({
           </Field>
           <Field idPrefix={uid} name="to" label={t.to} error={err.to}>
             {(a) => (
-              <input
-                {...a}
-                type="date"
-                defaultValue={state.values?.to ?? defaultTo}
-                className={ui.input}
-              />
+              <DateInput {...a} defaultValue={state.values?.to ?? defaultTo} className={ui.input} />
             )}
           </Field>
         </div>
