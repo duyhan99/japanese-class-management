@@ -17,7 +17,7 @@
   --muted-foreground: #55606a;
   --card: #ffffff;
   --border: #e2dfd6;
-  --input: #c9d3d6;
+  --input: #7f8c96; /* 3.4:1 on the card (WCAG 1.4.11) */
 
   --brand: #b9c4f8; /* light periwinkle — surfaces, highlights */
   --brand-ink: #1f2466; /* text on the light periwinkle */
@@ -36,7 +36,7 @@
   --neutral: #3b4852;
 
   /* design.md (Aqua Splash × Sticker, 06-Dec-2026) */
-  --accent-torii: #d2452f; /* decoration only: hanko logo, Japanese eyebrow, torii */
+  --accent-torii: #b83a25; /* hanko logo, Japanese eyebrow (5.3:1 on the page), torii */
   --danger-border: #e8b4aa;
   --tip-bg: #fffbf2;
   --tip-border: #f1e3be;
@@ -141,7 +141,7 @@
   --muted-foreground: #b3bbd9;
   --card: #192039;
   --border: #353e66;
-  --input: #4f5a8e;
+  --input: #6874b0;
 
   --brand: #434ccc;
   --brand-ink: #e9ecff;
@@ -188,7 +188,7 @@
     --muted-foreground: #b3bbd9;
     --card: #192039;
     --border: #353e66;
-    --input: #4f5a8e;
+    --input: #6874b0;
 
     --brand: #434ccc;
     --brand-ink: #e9ecff;
