@@ -25,12 +25,12 @@ export const ui = {
   input:
     'h-11 w-full rounded-control border border-input bg-card px-3.5 text-base text-foreground shadow-inset placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-primary/15',
   label: 'flex flex-col gap-1.5 text-sm font-semibold',
-  card: 'rounded-card border border-border bg-card shadow-soft',
+  card: 'rounded-card border border-card-edge bg-card shadow-soft',
   /** Card padding + vertical rhythm used by most cards. */
   cardBody: 'flex flex-col gap-3.5 p-5 md:p-6',
   /** Clickable card: lifts on hover. */
   cardLink:
-    'rounded-card border border-border bg-card text-foreground no-underline shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift',
+    'rounded-card border border-card-edge bg-card text-foreground no-underline shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift',
   cardTip: 'rounded-card border border-tip-border bg-tip-bg',
   cardBrand: 'rounded-card bg-brand-soft text-brand-ink',
   cardDashed: 'rounded-card border-2 border-dashed border-input',

@@ -17,6 +17,7 @@
   --muted-foreground: #55606a;
   --card: #ffffff;
   --border: #e2dfd6;
+  --card-edge: #eeebe4; /* edge of a plain card: the soft shadow does the separating */
   --input: #c9d3d6;
 
   --brand: #b9c4f8; /* light periwinkle — surfaces, highlights */
@@ -74,6 +75,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-card: var(--card);
   --color-border: var(--border);
+  --color-card-edge: var(--card-edge);
   --color-input: var(--input);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
@@ -141,6 +143,7 @@
   --muted-foreground: #b3bbd9;
   --card: #192039;
   --border: #353e66;
+  --card-edge: #353e66;
   --input: #4f5a8e;
 
   --brand: #434ccc;
@@ -188,6 +191,7 @@
     --muted-foreground: #b3bbd9;
     --card: #192039;
     --border: #353e66;
+    --card-edge: #353e66;
     --input: #4f5a8e;
 
     --brand: #434ccc;
