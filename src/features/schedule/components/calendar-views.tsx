@@ -91,10 +91,7 @@ export function WeekGrid({
                   {weekdayVi(day)}, {formatLocalDate(day)}
                   {isToday ? `, ${t.today}` : ''}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="text-[11px] font-semibold text-muted-foreground"
-                >
+                <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
                   {vi.schedule.weekdaysShort[isoWeekday(day)]}
                 </span>
                 <b
@@ -105,7 +102,7 @@ export function WeekGrid({
                 >
                   {dayNumber(day)}
                 </b>
-                <span aria-hidden="true" className="text-[11px] text-muted-foreground">
+                <span aria-hidden="true" className="text-xs text-muted-foreground">
                   {t.dayTotal(totals.count, totals.hours)}
                 </span>
               </div>
@@ -117,7 +114,7 @@ export function WeekGrid({
           {hours.map((h) => (
             <div
               key={h}
-              className={`col-start-1 row-start-${rowOf(h * 60, startHour)} row-span-${ROWS_PER_HOUR} pr-2 text-right text-[11px] text-muted-foreground tabular-nums`}
+              className={`col-start-1 row-start-${rowOf(h * 60, startHour)} row-span-${ROWS_PER_HOUR} pr-2 text-right text-xs text-muted-foreground tabular-nums`}
             >
               {t.hour(h)}
             </div>
@@ -155,7 +152,7 @@ export function WeekGrid({
                   </b>
                   <span className="truncate font-medium">{s.className}</span>
                   {rows >= 5 ? (
-                    <span className="line-clamp-2 text-[11px]">
+                    <span className="line-clamp-2 text-xs">
                       {cancelled
                         ? s.cancelReason
                           ? vi.schedule.cancelledBecause(s.cancelReason)
@@ -213,7 +210,7 @@ export function MonthGrid({
           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
             <li
               key={d}
-              className="py-2 text-center text-[11px] font-semibold text-muted-foreground uppercase"
+              className="py-2 text-center text-xs font-semibold text-muted-foreground uppercase"
             >
               {vi.schedule.weekdaysShort[d]}
             </li>
@@ -253,7 +250,7 @@ export function MonthGrid({
                         key={s.id}
                         href={sessionHref(s)}
                         title={`${formatTime(s.startAt)} ${s.className}`}
-                        className={`flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight no-underline ${blockClass(s, cancelled)}`}
+                        className={`flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-xs leading-tight no-underline ${blockClass(s, cancelled)}`}
                       >
                         <b className={`flex-none tabular-nums ${cancelled ? 'line-through' : ''}`}>
                           {formatTime(s.startAt)}
@@ -265,7 +262,7 @@ export function MonthGrid({
                   {list.length > MAX_CHIPS ? (
                     <Link
                       href={weekHref(day)}
-                      className="px-1 text-[11px] font-semibold text-primary no-underline"
+                      className="px-1 text-xs font-semibold text-primary no-underline"
                     >
                       {t.more(list.length - MAX_CHIPS)}
                     </Link>
