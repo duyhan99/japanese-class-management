@@ -36,7 +36,7 @@ Not included, by decision:
 | Web app | Cloudflare Workers, Worker `haku`, Free plan (ADR-013) | URL `https://haku.<account-subdomain>.workers.dev`. Upgrade to Workers Paid ($5/month) if CPU-limit errors (1102) appear in Observability. |
 | Database, auth, files | Supabase Free, Singapore (OD-35) | Kept awake by "Keep-alive" and the daily backup. |
 | Code, CI, operations | GitHub `duyhan99/japanese-class-management` | All operations are manual GitHub Actions workflows. |
-| Fallback | Netlify (`netlify.toml`) | Remove after 1–2 stable weeks on Cloudflare (see §6). |
+| Fallback | none | Netlify config removed 13-Dec-2026; the owner still turns off the Netlify GitHub app. |
 
 ## 3. Documents
 
@@ -79,9 +79,7 @@ Skipping step 3 breaks pages: on 07/12/2026 the students list was empty until th
   - branch protection;
   - UAT with the teacher on a real iPhone and a real Android phone, then sign-off.
 - [ ] Enter real students and classes. If there are many, ask for a one-off import.
-- [ ] After 1–2 stable weeks on Cloudflare:
-  - a clean-up PR removes `netlify.toml` and `scripts/netlify-ignore.sh`;
-  - the owner deletes the Netlify site.
+- [ ] Owner: delete the Netlify site and turn off the Netlify GitHub app (the repo config is already removed).
 - [ ] Watch Cloudflare Observability for 1102 errors. If they appear, move to Workers Paid.
 - [ ] Bank QR: enter the bank account (Học phí → Tài khoản nhận học phí) and scan the test QR with 2–3 real banking apps (AC10.1).
 - [ ] Look at the lavender palette and the seasonal banner on real phones (iPhone and Android).

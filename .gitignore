@@ -27,7 +27,6 @@ supabase/.branches/
 .DS_Store
 *.pem
 npm-debug.log*
-.netlify/
 
 # Cloudflare Workers build output and local state (ADR-013)
 .open-next/

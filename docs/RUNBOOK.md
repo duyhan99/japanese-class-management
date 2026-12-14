@@ -3,7 +3,7 @@
 The owner works only in the browser (GitHub, Cloudflare, Supabase dashboards). Every procedure here is a numbered list of dashboard steps. If something isn't covered, open a Claude Code cloud session and ask; don't improvise on production.
 
 **Where things live**
-- App: Cloudflare Worker `haku` (`haku.<account>.workers.dev`, ADR-013). The old Netlify site stays as a fallback until it is removed.
+- App: Cloudflare Worker `haku` (`haku.<account>.workers.dev`, ADR-013). The old Netlify site was removed on 13-Dec-2026.
 - Database, auth and files: Supabase Free (Singapore, OD-35).
 - Backups: GitHub Actions artifacts.
 - Secrets: GitHub → Settings → Secrets and variables → Actions, and Cloudflare → Workers & Pages → `haku` → Settings → Variables and Secrets (`SUPABASE_SECRET_KEY`). Production secrets never go into a chat or a Claude session.
