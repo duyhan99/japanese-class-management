@@ -323,6 +323,7 @@ Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp 
 
 ### Đóng, mở lại, sửa, xoá
 
+- **Trang bài tập chia ba tab:** **Bài nộp** (chấm bài, nút Chấm xong), **Đề bài** (sửa đề, file và link đề) và **Cài đặt** (đóng/mở bài, xoá bài nháp). Bài đã giao mở ở tab Bài nộp, bài nháp mở ở tab Đề bài. Đường dẫn giữ đúng tab nên gửi link vẫn mở đúng chỗ.
 - **Đóng bài:** học viên không nộp được nữa nhưng vẫn xem được bài đã nộp. Bấm **Mở lại** nếu muốn nhận tiếp.
 - **Sửa** tên, sách/giáo trình, tag, yêu cầu, ngày hạn nộp, cách chấm bất cứ lúc nào. Lớp thì không đổi được.
 - **Xoá** chỉ được với bài tập còn **Nháp** (trên thẻ trong danh sách, hoặc trong trang bài tập). Bài đã giao thì đóng lại, không xoá, để giữ bài nộp.
@@ -335,7 +336,7 @@ Mở bài tập: phần **Bài nộp** liệt kê mọi học viên của lớp 
 2. **Bài có điểm:** nhập điểm từ 0 đến điểm tối đa, có thể có số lẻ như **8,5**. Nhận xét không bắt buộc. **Bài chỉ nhận xét:** viết nhận xét, không có điểm.
 3. Bấm **Lưu điểm** (hoặc **Lưu nhận xét**). Bài hiện "Điểm: 8,5/10" kèm nút **Sửa** và **Cho nộp lại**.
 4. Chấm dần từng người. Học viên **chưa thấy gì** cho đến khi cô bấm **Chấm xong**.
-5. Chấm xong cả lớp thì bấm **Chấm xong** (khung bên phải, bấm một lần cho cả bài). Từ lúc này học viên thấy điểm và nhận xét của mình. Bài chấm thêm hoặc sửa điểm sau đó, học viên thấy **ngay**.
+5. Chấm xong cả lớp thì bấm **Chấm xong** (khung ở đầu tab **Bài nộp**, bấm một lần cho cả bài). Từ lúc này học viên thấy điểm và nhận xét của mình. Bài chấm thêm hoặc sửa điểm sau đó, học viên thấy **ngay**.
 
 Thêm vài điều cần biết:
 - Bài **đã chấm** thì học viên không nộp lại được. Muốn cho học viên làm lại, bấm **Cho nộp lại**: điểm bị xoá, nhận xét vẫn giữ để học viên sửa theo. Học viên nộp lại xong thì cô chấm lại.
