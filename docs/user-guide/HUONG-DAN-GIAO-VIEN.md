@@ -75,6 +75,8 @@ Menu **Địa điểm** → **Thêm địa điểm**.
 
 ## 5. Học viên và tài khoản
 
+Hồ sơ của mỗi học viên chia ba tab: **Hồ sơ** (thông tin cá nhân, ghi chú, ngừng học hoặc học lại; mở sẵn), **Lớp học** (các lớp đang và đã học) và **Tài khoản** (cấp tài khoản đăng nhập, đặt lại mật khẩu, khoá, xoá dữ liệu cá nhân ở cuối). Học viên đã bị xoá dữ liệu chỉ còn xem được lịch sử lớp. Đường dẫn giữ đúng tab nên gửi link vẫn mở đúng chỗ.
+
 ### Thêm học viên
 
 Menu **Học viên** → **Thêm học viên**.

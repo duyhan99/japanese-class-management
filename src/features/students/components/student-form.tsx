@@ -188,7 +188,7 @@ export function StudentForm({
       <FormMessage state={state} />
       {!state.ok && state.studentId ? (
         <Link
-          href={`/t/students/${state.studentId}`}
+          href={`/t/students/${state.studentId}?tab=account`}
           className={`${ui.btnSecondary} self-start no-underline`}
         >
           {f.openProfile}
