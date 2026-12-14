@@ -14,7 +14,7 @@ import { DialogButton } from '@/components/ui/dialog';
 import { classToneBg, ui } from '@/components/ui/styles';
 import { classTone, isLocalDate, type ClassStatus } from '@/features/classes/logic';
 import { listClasses } from '@/features/classes/queries';
-import { MonthGrid, WeekGrid } from '@/features/schedule/components/calendar-views';
+import { MonthGrid, WeekDayList, WeekGrid } from '@/features/schedule/components/calendar-views';
 import { BulkCancelForm } from '@/features/schedule/components/bulk-cancel-form';
 import {
   monthWeeks,
@@ -101,6 +101,7 @@ export default async function SchedulePage({
     view === 'month'
       ? t.monthTitle(month, year)
       : t.weekRange(formatLocalDate(from).slice(0, 5), formatLocalDate(to));
+  const weekDays = Array.from({ length: 7 }, (_, i) => addLocalDays(from, i));
   const onToday =
     view === 'week'
       ? from === viewRange('week', today).from
@@ -216,13 +217,27 @@ export default async function SchedulePage({
             {sessions.length === 0 ? <EmptyState compact text={t.empty} /> : null}
 
             {view === 'week' ? (
-              <WeekGrid
-                days={Array.from({ length: 7 }, (_, i) => addLocalDays(from, i))}
-                byDay={byDay}
-                today={today}
-                now={now}
-                sessionHref={(s) => `/t/classes/${s.classId}`}
-              />
+              <>
+                {/* The time-axis grid needs width; phones get one card per day. */}
+                <div className="hidden md:block">
+                  <WeekGrid
+                    days={weekDays}
+                    byDay={byDay}
+                    today={today}
+                    now={now}
+                    sessionHref={(s) => `/t/classes/${s.classId}`}
+                  />
+                </div>
+                <div className="md:hidden">
+                  <WeekDayList
+                    days={weekDays}
+                    byDay={byDay}
+                    today={today}
+                    now={now}
+                    sessionHref={(s) => `/t/classes/${s.classId}`}
+                  />
+                </div>
+              </>
             ) : (
               <MonthGrid
                 weeks={monthWeeks(anchor)}
