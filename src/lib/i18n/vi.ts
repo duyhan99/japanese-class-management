@@ -94,6 +94,14 @@ export const vi = {
     footnote: 'Đừng chia sẻ mật khẩu với ai. Nếu quên, cô sẽ đặt lại cho bạn.',
   },
   teacher: {
+    tabs: {
+      assignment: {
+        label: 'Các phần của bài tập',
+        submissions: 'Bài nộp',
+        brief: 'Đề bài',
+        settings: 'Cài đặt',
+      },
+    },
     nav: {
       label: 'Menu giáo viên',
       groups: { teaching: 'Giảng dạy', students: 'Học vụ', money: 'Tài chính' },

@@ -51,6 +51,12 @@ export function NavTransition({ children }: { children: ReactNode }) {
   return <NavContext value={{ pending, target, dir, go }}>{children}</NavContext>;
 }
 
+/** The key to show as current: the one just clicked while its page loads, else the real one. */
+export function useShownKey(current: string): string {
+  const nav = useContext(NavContext);
+  return nav.pending && nav.target ? nav.target : current;
+}
+
 /** A link that navigates inside the transition; ctrl/cmd/middle click behave as usual. */
 export function NavLink({
   href,
