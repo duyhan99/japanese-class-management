@@ -123,6 +123,8 @@ Trong hồ sơ học viên:
 
 ## 6. Lớp học
 
+Trang của mỗi lớp chia ba tab: **Học viên** (danh sách, ghi danh, yêu cầu chờ; mở sẵn), **Lịch học** (lịch cố định, buổi lẻ, tạo buổi) và **Thông tin** (sửa lớp, trạng thái lớp, học phí). Thẻ đầu trang (mã lớp, sĩ số, các bước trạng thái) luôn hiện ở mọi tab. Đường dẫn giữ đúng tab nên gửi link vẫn mở đúng chỗ.
+
 ### Mở lớp
 
 Menu **Lớp học** → **Mở lớp mới**: mã lớp, tên lớp, trình độ, địa điểm, ngày bắt đầu và kết thúc, **sĩ số tối đa** (để trống nếu không giới hạn). Lớp 1 kèm 1 là lớp có sĩ số tối đa bằng 1.
