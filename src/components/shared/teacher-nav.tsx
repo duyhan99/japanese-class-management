@@ -9,65 +9,45 @@ import { vi } from '@/lib/i18n/vi';
 
 import { Icon, type IconName } from './icon';
 
-const items: { href: string; label: string; ja: string; icon: IconName; exact: boolean }[] = [
-  { href: '/t', label: vi.teacher.nav.dashboard, ja: vi.ja.dashboard, icon: 'home', exact: true },
+type NavItem = { href: string; label: string; ja: string; icon: IconName; exact: boolean };
+
+const item = (href: string, label: string, ja: string, icon: IconName, exact = false): NavItem => ({
+  href,
+  label,
+  ja,
+  icon,
+  exact,
+});
+
+// Dashboard on its own, then three groups (labels in vi.ts). Routes are unchanged.
+const home = item('/t', vi.teacher.nav.dashboard, vi.ja.dashboard, 'home', true);
+const groups: { id: string; label: string; items: NavItem[] }[] = [
   {
-    href: '/t/students',
-    label: vi.teacher.nav.students,
-    ja: vi.ja.students,
-    icon: 'students',
-    exact: false,
+    id: 'teaching',
+    label: vi.teacher.nav.groups.teaching,
+    items: [
+      item('/t/schedule', vi.teacher.nav.schedule, vi.ja.schedule, 'calendar'),
+      item('/t/classes', vi.teacher.nav.classes, vi.ja.classes, 'book'),
+      item('/t/assignments', vi.teacher.nav.assignments, vi.ja.assignments, 'pencil'),
+      item('/t/materials', vi.teacher.nav.materials, vi.ja.materials, 'file'),
+    ],
   },
   {
-    href: '/t/schedule',
-    label: vi.teacher.nav.schedule,
-    ja: vi.ja.schedule,
-    icon: 'calendar',
-    exact: false,
+    id: 'students',
+    label: vi.teacher.nav.groups.students,
+    items: [
+      item('/t/students', vi.teacher.nav.students, vi.ja.students, 'students'),
+      item('/t/requests', vi.teacher.nav.requests, vi.ja.requests, 'inbox'),
+      item('/t/locations', vi.teacher.nav.locations, vi.ja.locations, 'pin'),
+    ],
   },
   {
-    href: '/t/classes',
-    label: vi.teacher.nav.classes,
-    ja: vi.ja.classes,
-    icon: 'book',
-    exact: false,
-  },
-  {
-    href: '/t/materials',
-    label: vi.teacher.nav.materials,
-    ja: vi.ja.materials,
-    icon: 'file',
-    exact: false,
-  },
-  {
-    href: '/t/assignments',
-    label: vi.teacher.nav.assignments,
-    ja: vi.ja.assignments,
-    icon: 'pencil',
-    exact: false,
-  },
-  {
-    href: '/t/tuition',
-    label: vi.teacher.nav.tuition,
-    ja: vi.ja.tuition,
-    icon: 'wallet',
-    exact: false,
-  },
-  {
-    href: '/t/requests',
-    label: vi.teacher.nav.requests,
-    ja: vi.ja.requests,
-    icon: 'inbox',
-    exact: false,
-  },
-  {
-    href: '/t/locations',
-    label: vi.teacher.nav.locations,
-    ja: vi.ja.locations,
-    icon: 'pin',
-    exact: false,
+    id: 'money',
+    label: vi.teacher.nav.groups.money,
+    items: [item('/t/tuition', vi.teacher.nav.tuition, vi.ja.tuition, 'wallet')],
   },
 ];
+const items: NavItem[] = [home, ...groups.flatMap((g) => g.items)];
 
 /**
  * Sidebar menu (design.md 3.1 nav-item). On phones the list collapses behind a
@@ -86,11 +66,40 @@ export function TeacherNav({
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
   const listId = useId();
-  const isActive = (item: (typeof items)[number]) =>
+  const isActive = (item: NavItem) =>
     item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
   const current = items.find(isActive);
+  const renderItem = (item: NavItem) => {
+    const active = isActive(item);
+    return (
+      <li key={item.href} className="min-w-0">
+        <Link
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => setOpenAt(null)}
+          className={`flex h-11 items-center gap-3 rounded-row px-3 text-[15px] no-underline ${
+            active
+              ? 'bg-brand-soft font-bold text-primary'
+              : 'font-medium text-foreground hover:bg-background'
+          }`}
+        >
+          <Icon name={item.icon} />
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          <span
+            lang="ja"
+            aria-hidden="true"
+            className={`font-jp hidden text-xs font-medium md:inline ${
+              active ? 'text-primary' : 'text-muted-foreground'
+            }`}
+          >
+            {item.ja}
+          </span>
+        </Link>
+      </li>
+    );
+  };
   return (
     <div
       className="flex flex-col gap-3 md:gap-6"
@@ -123,40 +132,27 @@ export function TeacherNav({
           <div className="md:hidden">{account}</div>
         </div>
       </div>
-      <ul
-        id={listId}
-        className={`${open ? 'anim-drop grid' : 'hidden'} grid-cols-2 gap-1 md:flex md:flex-col`}
-      >
-        {items.map((item) => {
-          const active = isActive(item);
-          return (
-            <li key={item.href} className="min-w-0">
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => setOpenAt(null)}
-                className={`flex h-11 items-center gap-3 rounded-row px-3 text-[15px] no-underline ${
-                  active
-                    ? 'bg-brand-soft font-bold text-primary'
-                    : 'font-medium text-foreground hover:bg-background'
-                }`}
-              >
-                <Icon name={item.icon} />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                <span
-                  lang="ja"
-                  aria-hidden="true"
-                  className={`font-jp hidden text-xs font-medium md:inline ${
-                    active ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                >
-                  {item.ja}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div id={listId} className={`${open ? 'anim-drop flex' : 'hidden'} flex-col gap-3 md:flex`}>
+        <ul className="grid grid-cols-2 gap-1 md:flex md:flex-col">{renderItem(home)}</ul>
+        {groups.map((g) => (
+          <div
+            key={g.id}
+            role="group"
+            aria-labelledby={`${listId}-${g.id}`}
+            className="flex flex-col gap-1"
+          >
+            <p
+              id={`${listId}-${g.id}`}
+              className="px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+              {g.label}
+            </p>
+            <ul className="grid grid-cols-2 gap-1 md:flex md:flex-col">
+              {g.items.map(renderItem)}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
