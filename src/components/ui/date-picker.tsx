@@ -304,7 +304,7 @@ function DatePanel({
               {Number(d.slice(8))}
               {isToday ? (
                 <span
-                  className={`mt-0.5 text-[9px] font-bold whitespace-nowrap uppercase ${selected ? '' : 'text-primary'}`}
+                  className={`mt-0.5 text-xs leading-none font-bold whitespace-nowrap ${selected ? '' : 'text-primary'}`}
                 >
                   {p.today}
                 </span>

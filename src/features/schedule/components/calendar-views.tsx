@@ -91,10 +91,7 @@ export function WeekGrid({
                   {weekdayVi(day)}, {formatLocalDate(day)}
                   {isToday ? `, ${t.today}` : ''}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="text-[11px] font-semibold text-muted-foreground"
-                >
+                <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
                   {vi.schedule.weekdaysShort[isoWeekday(day)]}
                 </span>
                 <b
@@ -105,7 +102,7 @@ export function WeekGrid({
                 >
                   {dayNumber(day)}
                 </b>
-                <span aria-hidden="true" className="text-[11px] text-muted-foreground">
+                <span aria-hidden="true" className="text-xs text-muted-foreground">
                   {t.dayTotal(totals.count, totals.hours)}
                 </span>
               </div>
@@ -117,7 +114,7 @@ export function WeekGrid({
           {hours.map((h) => (
             <div
               key={h}
-              className={`col-start-1 row-start-${rowOf(h * 60, startHour)} row-span-${ROWS_PER_HOUR} pr-2 text-right text-[11px] text-muted-foreground tabular-nums`}
+              className={`col-start-1 row-start-${rowOf(h * 60, startHour)} row-span-${ROWS_PER_HOUR} pr-2 text-right text-xs text-muted-foreground tabular-nums`}
             >
               {t.hour(h)}
             </div>
@@ -155,7 +152,7 @@ export function WeekGrid({
                   </b>
                   <span className="truncate font-medium">{s.className}</span>
                   {rows >= 5 ? (
-                    <span className="line-clamp-2 text-[11px]">
+                    <span className="line-clamp-2 text-xs">
                       {cancelled
                         ? s.cancelReason
                           ? vi.schedule.cancelledBecause(s.cancelReason)
@@ -213,7 +210,7 @@ export function MonthGrid({
           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
             <li
               key={d}
-              className="py-2 text-center text-[11px] font-semibold text-muted-foreground uppercase"
+              className="py-2 text-center text-xs font-semibold text-muted-foreground uppercase"
             >
               {vi.schedule.weekdaysShort[d]}
             </li>
@@ -253,7 +250,7 @@ export function MonthGrid({
                         key={s.id}
                         href={sessionHref(s)}
                         title={`${formatTime(s.startAt)} ${s.className}`}
-                        className={`flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-tight no-underline ${blockClass(s, cancelled)}`}
+                        className={`flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-xs leading-tight no-underline ${blockClass(s, cancelled)}`}
                       >
                         <b className={`flex-none tabular-nums ${cancelled ? 'line-through' : ''}`}>
                           {formatTime(s.startAt)}
@@ -265,7 +262,7 @@ export function MonthGrid({
                   {list.length > MAX_CHIPS ? (
                     <Link
                       href={weekHref(day)}
-                      className="px-1 text-[11px] font-semibold text-primary no-underline"
+                      className="px-1 text-xs font-semibold text-primary no-underline"
                     >
                       {t.more(list.length - MAX_CHIPS)}
                     </Link>
@@ -277,5 +274,93 @@ export function MonthGrid({
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * The week as one card per day with sessions, for phones: the time-axis grid is
+ * 720px wide, so below `md` the teacher gets this list instead (the student
+ * schedule does the same). Each row opens the class, like a block in the grid.
+ */
+export function WeekDayList({
+  days,
+  byDay,
+  today,
+  now,
+  sessionHref,
+}: {
+  days: string[];
+  byDay: Map<string, CalendarSession[]>;
+  today: string;
+  now: number;
+  sessionHref: (s: CalendarSession) => string;
+}) {
+  const withSessions = days.filter((d) => (byDay.get(d) ?? []).length > 0);
+  if (withSessions.length === 0) return null;
+  return (
+    <ol className="flex flex-col gap-3">
+      {withSessions.map((day) => {
+        const list = byDay.get(day) ?? [];
+        const totals = dayTotals(list.map(span));
+        const isToday = day === today;
+        return (
+          <li key={day} className="rounded-card border border-border bg-card p-3">
+            <div className="flex items-center gap-3 px-1 pb-2">
+              <span
+                aria-hidden="true"
+                className={`flex w-12 flex-none flex-col items-center rounded-control py-1.5 ${
+                  isToday ? 'bg-primary text-primary-foreground' : 'bg-brand-soft text-brand-ink'
+                }`}
+              >
+                <b className="text-lg leading-none">{dayNumber(day)}</b>
+                <span className="text-xs">{vi.schedule.weekdaysShort[isoWeekday(day)]}</span>
+              </span>
+              <div className="min-w-0">
+                <h3 className={`font-bold ${isToday ? 'text-primary' : ''}`}>
+                  {weekdayVi(day)}, {formatLocalDate(day)}
+                  {isToday ? ` · ${t.today}` : ''}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {t.dayTotal(totals.count, totals.hours)}
+                </p>
+              </div>
+            </div>
+            <ul className="flex flex-col gap-1.5">
+              {list.map((s) => {
+                const cancelled = sessionState(s, now) === 'cancelled';
+                const note = cancelled
+                  ? s.cancelReason
+                    ? vi.schedule.cancelledBecause(s.cancelReason)
+                    : vi.schedule.state.cancelled
+                  : [
+                      s.topic,
+                      s.originalStartAt
+                        ? vi.schedule.rescheduledFrom(formatDateTime(s.originalStartAt))
+                        : null,
+                      s.locationName,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ');
+                return (
+                  <li key={s.id}>
+                    <Link
+                      href={sessionHref(s)}
+                      className={`flex min-h-11 flex-col gap-0.5 rounded-control px-3 py-2 no-underline ${blockClass(s, cancelled)}`}
+                    >
+                      <b className={`tabular-nums ${cancelled ? 'line-through' : ''}`}>
+                        {s.originalStartAt ? '↻ ' : ''}
+                        {formatTime(s.startAt)}–{formatTime(s.endAt)}
+                      </b>
+                      <span className="truncate text-sm font-medium">{s.className}</span>
+                      {note ? <span className="line-clamp-2 text-xs">{note}</span> : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

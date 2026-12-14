@@ -180,7 +180,7 @@ export default async function StudentHomePage() {
                         className="flex w-12 flex-none flex-col items-center rounded-control bg-brand-soft py-1.5 text-brand-ink"
                       >
                         <b className="text-lg leading-none">{formatLocalDate(day).slice(0, 2)}</b>
-                        <span className="text-[11px]">
+                        <span className="text-xs">
                           {vi.schedule.weekdaysShort[isoWeekday(day)]}
                         </span>
                       </span>
