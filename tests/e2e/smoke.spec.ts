@@ -178,7 +178,7 @@ test('the avatar menu switch turns dark mode on and it survives a reload', async
   await page.waitForLoadState('networkidle');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-    'rgb(15, 17, 24)',
+    'rgb(7, 9, 20)',
   );
   // "Theo thiết bị": the stored choice (attribute and cookie) goes away.
   await page.getByRole('button', { name: /Menu tài khoản/ }).click();
