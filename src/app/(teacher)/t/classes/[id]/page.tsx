@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
 
 import { Icon } from '@/components/shared/icon';
+import { NavContent, NavTransition } from '@/components/shared/nav-transition';
 import { BackLink } from '@/components/shared/page-header';
+import { TabNav } from '@/components/shared/tab-nav';
 import { classToneBg, ui } from '@/components/ui/styles';
 import { ClassStepper } from '@/features/classes/components/class-stepper';
 import { ClassFees, type FeeRowView } from '@/features/classes/components/class-fees';
@@ -17,14 +19,25 @@ import { getClass, locationOptions } from '@/features/classes/queries';
 import { classIdSchema } from '@/features/classes/schemas';
 import { requireRole } from '@/lib/auth/session';
 import { vi } from '@/lib/i18n/vi';
+import { parseTab } from '@/lib/tabs';
 import { formatVnd } from '@/lib/money';
 import { formatLocalDate, nowMs, todayLocalDate } from '@/lib/time';
 
 const c = vi.classes;
+const tabs = vi.teacher.tabs.class;
+const TABS = ['students', 'schedule', 'info'] as const;
 
-export default async function ClassDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const id = classIdSchema.safeParse((await params).id);
+export default async function ClassDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const [{ id: rawId }, sp] = await Promise.all([params, searchParams]);
+  const id = classIdSchema.safeParse(rawId);
   if (!id.success) notFound();
+  const tab = parseTab(sp.tab, TABS, 'students');
   // One parallel round with the auth check (OD-35: every round trip counts; RLS guards the reads).
   const [, klass, locations, roster, schedule, students] = await Promise.all([
     requireRole('teacher'),
@@ -69,6 +82,12 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
   ];
 
   const seatCount = roster.active.length;
+  const base = `/t/classes/${klass.id}`;
+  const tabItems = TABS.map((key) => ({
+    key,
+    label: tabs[key],
+    href: key === 'students' ? base : `${base}?tab=${key}`,
+  }));
 
   return (
     <>
@@ -110,65 +129,74 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
         </div>
       </section>
 
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-4">
-          <section className={`${ui.card} ${ui.cardBody}`}>
-            <h2 className={ui.cardTitle}>{vi.enrollments.roster.heading}</h2>
-            <ClassRoster
-              classId={klass.id}
-              classStatus={klass.status}
-              capacity={klass.capacity}
-              active={roster.active}
-              history={roster.history}
-              pending={roster.pending}
-              options={options}
-            />
-          </section>
+      <NavTransition>
+        <TabNav label={tabs.label} current={tab} tabs={tabItems} />
+        <NavContent viewKey={tab} className="flex flex-col gap-4">
+          {tab === 'students' ? (
+            <section className={`${ui.card} ${ui.cardBody}`}>
+              <h2 className={ui.cardTitle}>{vi.enrollments.roster.heading}</h2>
+              <ClassRoster
+                classId={klass.id}
+                classStatus={klass.status}
+                capacity={klass.capacity}
+                active={roster.active}
+                history={roster.history}
+                pending={roster.pending}
+                options={options}
+              />
+            </section>
+          ) : null}
 
-          <section className={`${ui.card} ${ui.cardBody}`}>
-            <h2 className={ui.cardTitle}>{vi.schedule.heading}</h2>
-            <ClassSchedule
-              classId={klass.id}
-              classStatus={klass.status}
-              startDate={klass.startDate}
-              endDate={klass.endDate}
-              today={today}
-              now={now}
-              slots={schedule.slots}
-              sessions={schedule.sessions}
-              locations={locations.filter((l) => l.isActive)}
-            />
-          </section>
+          {tab === 'schedule' ? (
+            <section className={`${ui.card} ${ui.cardBody}`}>
+              <h2 className={ui.cardTitle}>{vi.schedule.heading}</h2>
+              <ClassSchedule
+                classId={klass.id}
+                classStatus={klass.status}
+                startDate={klass.startDate}
+                endDate={klass.endDate}
+                today={today}
+                now={now}
+                slots={schedule.slots}
+                sessions={schedule.sessions}
+                locations={locations.filter((l) => l.isActive)}
+              />
+            </section>
+          ) : null}
 
-          <section className={`${ui.card} ${ui.cardBody}`}>
-            <h2 className={ui.cardTitle}>{c.form.heading}</h2>
-            <ClassForm
-              key={klass.status}
-              klass={klass}
-              locations={locationChoices}
-              readOnly={isReadOnly(klass.status)}
-            />
-          </section>
-        </div>
-
-        <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-4">
-          <section className={`${ui.card} ${ui.cardBody}`}>
-            <h2 className={ui.cardTitle}>{c.lifecycle.heading}</h2>
-            <ClassStatusForm classId={klass.id} status={klass.status} />
-          </section>
-
-          <section className={`${ui.card} ${ui.cardBody}`}>
-            <h2 className={ui.cardTitle}>{c.fees.heading}</h2>
-            <ClassFees
-              key={klass.status}
-              classId={klass.id}
-              rows={feeRows}
-              today={today}
-              readOnly={isReadOnly(klass.status)}
-            />
-          </section>
-        </div>
-      </div>
+          {tab === 'info' ? (
+            <div className="flex flex-wrap items-start gap-4">
+              <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-4">
+                <section className={`${ui.card} ${ui.cardBody}`}>
+                  <h2 className={ui.cardTitle}>{c.form.heading}</h2>
+                  <ClassForm
+                    key={klass.status}
+                    klass={klass}
+                    locations={locationChoices}
+                    readOnly={isReadOnly(klass.status)}
+                  />
+                </section>
+              </div>
+              <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-4">
+                <section className={`${ui.card} ${ui.cardBody}`}>
+                  <h2 className={ui.cardTitle}>{c.lifecycle.heading}</h2>
+                  <ClassStatusForm classId={klass.id} status={klass.status} />
+                </section>
+                <section className={`${ui.card} ${ui.cardBody}`}>
+                  <h2 className={ui.cardTitle}>{c.fees.heading}</h2>
+                  <ClassFees
+                    key={klass.status}
+                    classId={klass.id}
+                    rows={feeRows}
+                    today={today}
+                    readOnly={isReadOnly(klass.status)}
+                  />
+                </section>
+              </div>
+            </div>
+          ) : null}
+        </NavContent>
+      </NavTransition>
     </>
   );
 }

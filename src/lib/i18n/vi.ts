@@ -95,6 +95,12 @@ export const vi = {
   },
   teacher: {
     tabs: {
+      class: {
+        label: 'Các phần của lớp',
+        students: 'Học viên',
+        schedule: 'Lịch học',
+        info: 'Thông tin',
+      },
       assignment: {
         label: 'Các phần của bài tập',
         submissions: 'Bài nộp',
