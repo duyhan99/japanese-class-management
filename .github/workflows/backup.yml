@@ -110,7 +110,11 @@ jobs:
             inside && $0 == "\\." { printf "| %s | %d |\n", t, n; inside = 0; next }
             inside { n++ }
           ' "$DIR/data.sql" > counts.md
-          name="prod-$STAMP$( [ "$FILES" = yes ] && echo -files ).7z"
+          # Not `$( [ ... ] && echo -files )`: under `set -e` that substitution exits 1
+          # on every day without Storage files and stopped the backup (07–14 Dec 2026).
+          suffix=""
+          if [ "$FILES" = yes ]; then suffix="-files"; fi
+          name="prod-$STAMP$suffix.7z"
           # Contains personal data → only ever leaves the runner encrypted (AES-256, file names hidden).
           7z a -t7z -mhe=on -p"$BACKUP_PASSPHRASE" "$name" "$DIR" > /dev/null
           rm -rf "$DIR"
