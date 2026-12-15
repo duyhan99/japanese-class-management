@@ -226,6 +226,35 @@ test('the teacher previews a student CSV import', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Nhập 1 học viên/ })).toBeVisible();
 });
 
+// B3 (14-Dec-2026): the teacher's detail pages are split into tabs kept in the URL.
+test('the class and student pages open on their first tab and follow ?tab=', async ({ page }) => {
+  await signIn(page, TEACHER);
+  await page.waitForURL('**/t**');
+
+  await page.goto('/t/classes');
+  await page.locator('a[href^="/t/classes/"]:not([href$="/new"])').first().click();
+  await expect(page).toHaveURL(/\/t\/classes\/[0-9a-f-]{36}$/);
+  const classTabs = page.getByRole('navigation', { name: 'Các phần của lớp' });
+  await expect(classTabs.locator('[aria-current="page"]')).toHaveText('Học viên');
+  await classTabs.getByRole('link', { name: 'Thông tin' }).click();
+  await expect(page).toHaveURL(/\?tab=info$/);
+  await expect(page.getByRole('heading', { name: 'Thông tin lớp' })).toBeVisible();
+  await page.goto(page.url().split('?')[0] + '?tab=nonsense');
+  await expect(classTabs.locator('[aria-current="page"]')).toHaveText('Học viên');
+
+  await page.goto('/t/students');
+  await page
+    .getByRole('link', { name: /Nguyễn Thị Mai/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/t\/students\/[0-9a-f-]{36}$/);
+  const studentTabs = page.getByRole('navigation', { name: 'Các phần của hồ sơ' });
+  await expect(studentTabs.locator('[aria-current="page"]')).toHaveText('Hồ sơ');
+  await studentTabs.getByRole('link', { name: 'Tài khoản' }).click();
+  await expect(page).toHaveURL(/\?tab=account$/);
+  await expect(page.getByRole('heading', { name: 'Tài khoản đăng nhập' })).toBeVisible();
+});
+
 test('inactive account cannot sign in', async ({ page }) => {
   await signIn(page, INACTIVE);
   await expect(alertWith(page, 'Tài khoản đã bị khóa')).toBeVisible();
